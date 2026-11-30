@@ -41,6 +41,7 @@ private constructor(
     private val reason: JsonField<String>,
     private val retryAfter: JsonField<Long>,
     private val retryAfterMs: JsonField<Long>,
+    private val nextStep: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -53,7 +54,10 @@ private constructor(
         @JsonProperty("retryAfterMs")
         @ExcludeMissing
         retryAfterMs: JsonField<Long> = JsonMissing.of(),
-    ) : this(error, message, reason, retryAfter, retryAfterMs, mutableMapOf())
+        @JsonProperty("next_step")
+        @ExcludeMissing
+        nextStep: JsonField<String> = JsonMissing.of(),
+    ) : this(error, message, reason, retryAfter, retryAfterMs, nextStep, mutableMapOf())
 
     /**
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
@@ -88,6 +92,16 @@ private constructor(
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
     fun retryAfterMs(): Long? = retryAfterMs.getNullable("retryAfterMs")
+
+    /**
+     * What to do next. Every JSON error answer has one, except 499 when the caller already hung up.
+     * A temporary error says to wait, then send the same request again. Retry-After names the wait
+     * when sent. Any other error names the change it needs and says the same request fails the same
+     * way.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun nextStep(): String? = nextStep.getNullable("next_step")
 
     /**
      * Returns the raw JSON value of [error].
@@ -126,6 +140,13 @@ private constructor(
     @ExcludeMissing
     fun _retryAfterMs(): JsonField<Long> = retryAfterMs
 
+    /**
+     * Returns the raw JSON value of [nextStep].
+     *
+     * Unlike [nextStep], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -159,6 +180,7 @@ private constructor(
         private var reason: JsonField<String> = JsonMissing.of()
         private var retryAfter: JsonField<Long> = JsonMissing.of()
         private var retryAfterMs: JsonField<Long> = JsonMissing.of()
+        private var nextStep: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(error: Error) = apply {
@@ -167,6 +189,7 @@ private constructor(
             reason = error.reason
             retryAfter = error.retryAfter
             retryAfterMs = error.retryAfterMs
+            nextStep = error.nextStep
             additionalProperties = error.additionalProperties.toMutableMap()
         }
 
@@ -207,6 +230,17 @@ private constructor(
         /** Sets [Builder.retryAfterMs] to an arbitrary JSON value. */
         fun retryAfterMs(retryAfterMs: JsonField<Long>) = apply { this.retryAfterMs = retryAfterMs }
 
+        /**
+         * What to do next. Every JSON error answer has one, except 499 when the caller already hung
+         * up. A temporary error says to wait, then send the same request again. Retry-After names
+         * the wait when sent. Any other error names the change it needs and says the same request
+         * fails the same way.
+         */
+        fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
+
+        /** Sets [Builder.nextStep] to an arbitrary JSON value. */
+        fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -245,6 +279,7 @@ private constructor(
                 reason,
                 retryAfter,
                 retryAfterMs,
+                nextStep,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -269,6 +304,7 @@ private constructor(
         reason()
         retryAfter()
         retryAfterMs()
+        nextStep()
         validated = true
     }
 
@@ -285,7 +321,8 @@ private constructor(
             (if (message.asKnown() == null) 0 else 1) +
             (if (reason.asKnown() == null) 0 else 1) +
             (if (retryAfter.asKnown() == null) 0 else 1) +
-            (if (retryAfterMs.asKnown() == null) 0 else 1)
+            (if (retryAfterMs.asKnown() == null) 0 else 1) +
+            (if (nextStep.asKnown() == null) 0 else 1)
 
     @JsonDeserialize(using = InnerError.Deserializer::class)
     @JsonSerialize(using = InnerError.Serializer::class)
@@ -534,6 +571,16 @@ private constructor(
                 val INVALID_USERNAME = of("invalid_username")
 
                 val INVALID_JSON = of("invalid_json")
+
+                val INVALID_LANGUAGE = of("invalid_language")
+
+                val INVALID_LEAGUE = of("invalid_league")
+
+                val INVALID_GAME_ID = of("invalid_game_id")
+
+                val UNSUPPORTED_LEAGUE = of("unsupported_league")
+
+                val GAME_NOT_FOUND = of("game_not_found")
 
                 val INSUFFICIENT_CREDITS = of("insufficient_credits")
 
@@ -846,6 +893,11 @@ private constructor(
                 INVALID_USER_IDS,
                 INVALID_USERNAME,
                 INVALID_JSON,
+                INVALID_LANGUAGE,
+                INVALID_LEAGUE,
+                INVALID_GAME_ID,
+                UNSUPPORTED_LEAGUE,
+                GAME_NOT_FOUND,
                 INSUFFICIENT_CREDITS,
                 INSUFFICIENT_SCOPE,
                 JOB_NOT_FOUND,
@@ -1026,6 +1078,11 @@ private constructor(
                 INVALID_USER_IDS,
                 INVALID_USERNAME,
                 INVALID_JSON,
+                INVALID_LANGUAGE,
+                INVALID_LEAGUE,
+                INVALID_GAME_ID,
+                UNSUPPORTED_LEAGUE,
+                GAME_NOT_FOUND,
                 INSUFFICIENT_CREDITS,
                 INSUFFICIENT_SCOPE,
                 JOB_NOT_FOUND,
@@ -1208,6 +1265,11 @@ private constructor(
                     INVALID_USER_IDS -> Value.INVALID_USER_IDS
                     INVALID_USERNAME -> Value.INVALID_USERNAME
                     INVALID_JSON -> Value.INVALID_JSON
+                    INVALID_LANGUAGE -> Value.INVALID_LANGUAGE
+                    INVALID_LEAGUE -> Value.INVALID_LEAGUE
+                    INVALID_GAME_ID -> Value.INVALID_GAME_ID
+                    UNSUPPORTED_LEAGUE -> Value.UNSUPPORTED_LEAGUE
+                    GAME_NOT_FOUND -> Value.GAME_NOT_FOUND
                     INSUFFICIENT_CREDITS -> Value.INSUFFICIENT_CREDITS
                     INSUFFICIENT_SCOPE -> Value.INSUFFICIENT_SCOPE
                     JOB_NOT_FOUND -> Value.JOB_NOT_FOUND
@@ -1388,6 +1450,11 @@ private constructor(
                     INVALID_USER_IDS -> Known.INVALID_USER_IDS
                     INVALID_USERNAME -> Known.INVALID_USERNAME
                     INVALID_JSON -> Known.INVALID_JSON
+                    INVALID_LANGUAGE -> Known.INVALID_LANGUAGE
+                    INVALID_LEAGUE -> Known.INVALID_LEAGUE
+                    INVALID_GAME_ID -> Known.INVALID_GAME_ID
+                    UNSUPPORTED_LEAGUE -> Known.UNSUPPORTED_LEAGUE
+                    GAME_NOT_FOUND -> Known.GAME_NOT_FOUND
                     INSUFFICIENT_CREDITS -> Known.INSUFFICIENT_CREDITS
                     INSUFFICIENT_SCOPE -> Known.INSUFFICIENT_SCOPE
                     JOB_NOT_FOUND -> Known.JOB_NOT_FOUND
@@ -1848,6 +1915,16 @@ private constructor(
 
                     val INVALID_JSON = of("invalid_json")
 
+                    val INVALID_LANGUAGE = of("invalid_language")
+
+                    val INVALID_LEAGUE = of("invalid_league")
+
+                    val INVALID_GAME_ID = of("invalid_game_id")
+
+                    val UNSUPPORTED_LEAGUE = of("unsupported_league")
+
+                    val GAME_NOT_FOUND = of("game_not_found")
+
                     val INSUFFICIENT_CREDITS = of("insufficient_credits")
 
                     val INSUFFICIENT_SCOPE = of("insufficient_scope")
@@ -2159,6 +2236,11 @@ private constructor(
                     INVALID_USER_IDS,
                     INVALID_USERNAME,
                     INVALID_JSON,
+                    INVALID_LANGUAGE,
+                    INVALID_LEAGUE,
+                    INVALID_GAME_ID,
+                    UNSUPPORTED_LEAGUE,
+                    GAME_NOT_FOUND,
                     INSUFFICIENT_CREDITS,
                     INSUFFICIENT_SCOPE,
                     JOB_NOT_FOUND,
@@ -2339,6 +2421,11 @@ private constructor(
                     INVALID_USER_IDS,
                     INVALID_USERNAME,
                     INVALID_JSON,
+                    INVALID_LANGUAGE,
+                    INVALID_LEAGUE,
+                    INVALID_GAME_ID,
+                    UNSUPPORTED_LEAGUE,
+                    GAME_NOT_FOUND,
                     INSUFFICIENT_CREDITS,
                     INSUFFICIENT_SCOPE,
                     JOB_NOT_FOUND,
@@ -2520,6 +2607,11 @@ private constructor(
                         INVALID_USER_IDS -> Value.INVALID_USER_IDS
                         INVALID_USERNAME -> Value.INVALID_USERNAME
                         INVALID_JSON -> Value.INVALID_JSON
+                        INVALID_LANGUAGE -> Value.INVALID_LANGUAGE
+                        INVALID_LEAGUE -> Value.INVALID_LEAGUE
+                        INVALID_GAME_ID -> Value.INVALID_GAME_ID
+                        UNSUPPORTED_LEAGUE -> Value.UNSUPPORTED_LEAGUE
+                        GAME_NOT_FOUND -> Value.GAME_NOT_FOUND
                         INSUFFICIENT_CREDITS -> Value.INSUFFICIENT_CREDITS
                         INSUFFICIENT_SCOPE -> Value.INSUFFICIENT_SCOPE
                         JOB_NOT_FOUND -> Value.JOB_NOT_FOUND
@@ -2700,6 +2792,11 @@ private constructor(
                         INVALID_USER_IDS -> Known.INVALID_USER_IDS
                         INVALID_USERNAME -> Known.INVALID_USERNAME
                         INVALID_JSON -> Known.INVALID_JSON
+                        INVALID_LANGUAGE -> Known.INVALID_LANGUAGE
+                        INVALID_LEAGUE -> Known.INVALID_LEAGUE
+                        INVALID_GAME_ID -> Known.INVALID_GAME_ID
+                        UNSUPPORTED_LEAGUE -> Known.UNSUPPORTED_LEAGUE
+                        GAME_NOT_FOUND -> Known.GAME_NOT_FOUND
                         INSUFFICIENT_CREDITS -> Known.INSUFFICIENT_CREDITS
                         INSUFFICIENT_SCOPE -> Known.INSUFFICIENT_SCOPE
                         JOB_NOT_FOUND -> Known.JOB_NOT_FOUND
@@ -3076,15 +3173,24 @@ private constructor(
             reason == other.reason &&
             retryAfter == other.retryAfter &&
             retryAfterMs == other.retryAfterMs &&
+            nextStep == other.nextStep &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(error, message, reason, retryAfter, retryAfterMs, additionalProperties)
+        Objects.hash(
+            error,
+            message,
+            reason,
+            retryAfter,
+            retryAfterMs,
+            nextStep,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Error{error=$error, message=$message, reason=$reason, retryAfter=$retryAfter, retryAfterMs=$retryAfterMs, additionalProperties=$additionalProperties}"
+        "Error{error=$error, message=$message, reason=$reason, retryAfter=$retryAfter, retryAfterMs=$retryAfterMs, nextStep=$nextStep, additionalProperties=$additionalProperties}"
 }

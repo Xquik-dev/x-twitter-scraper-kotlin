@@ -26,6 +26,7 @@ private constructor(
     private val communities: JsonField<List<Community>>,
     private val hasNextPage: JsonField<Boolean>,
     private val nextCursor: JsonField<String>,
+    private val nextStep: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -40,7 +41,10 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
-    ) : this(communities, hasNextPage, nextCursor, mutableMapOf())
+        @JsonProperty("next_step")
+        @ExcludeMissing
+        nextStep: JsonField<String> = JsonMissing.of(),
+    ) : this(communities, hasNextPage, nextCursor, nextStep, mutableMapOf())
 
     /**
      * Communities in X's order
@@ -67,6 +71,13 @@ private constructor(
     fun nextCursor(): String = nextCursor.getRequired("next_cursor")
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun nextStep(): String? = nextStep.getNullable("next_step")
+
+    /**
      * Returns the raw JSON value of [communities].
      *
      * Unlike [communities], this method doesn't throw if the JSON field has an unexpected type.
@@ -90,6 +101,13 @@ private constructor(
      * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
+
+    /**
+     * Returns the raw JSON value of [nextStep].
+     *
+     * Unlike [nextStep], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -124,12 +142,14 @@ private constructor(
         private var communities: JsonField<MutableList<Community>>? = null
         private var hasNextPage: JsonField<Boolean>? = null
         private var nextCursor: JsonField<String>? = null
+        private var nextStep: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(communityPage: CommunityPage) = apply {
             communities = communityPage.communities.map { it.toMutableList() }
             hasNextPage = communityPage.hasNextPage
             nextCursor = communityPage.nextCursor
+            nextStep = communityPage.nextStep
             additionalProperties = communityPage.additionalProperties.toMutableMap()
         }
 
@@ -164,6 +184,12 @@ private constructor(
 
         /** Sets [Builder.nextCursor] to an arbitrary JSON value. */
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
+
+        /** What to do next. Only a page with more pages has it, and a final page leaves it out. */
+        fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
+
+        /** Sets [Builder.nextStep] to an arbitrary JSON value. */
+        fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -203,6 +229,7 @@ private constructor(
                 checkRequired("communities", communities).map { it.toImmutable() },
                 checkRequired("hasNextPage", hasNextPage),
                 checkRequired("nextCursor", nextCursor),
+                nextStep,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -225,6 +252,7 @@ private constructor(
         communities().forEach { it.validate() }
         hasNextPage()
         nextCursor()
+        nextStep()
         validated = true
     }
 
@@ -239,7 +267,8 @@ private constructor(
     internal fun validity(): Int =
         (communities.asKnown()?.sumOf { it.validity() } ?: 0) +
             (if (hasNextPage.asKnown() == null) 0 else 1) +
-            (if (nextCursor.asKnown() == null) 0 else 1)
+            (if (nextCursor.asKnown() == null) 0 else 1) +
+            (if (nextStep.asKnown() == null) 0 else 1)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -250,15 +279,16 @@ private constructor(
             communities == other.communities &&
             hasNextPage == other.hasNextPage &&
             nextCursor == other.nextCursor &&
+            nextStep == other.nextStep &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(communities, hasNextPage, nextCursor, additionalProperties)
+        Objects.hash(communities, hasNextPage, nextCursor, nextStep, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CommunityPage{communities=$communities, hasNextPage=$hasNextPage, nextCursor=$nextCursor, additionalProperties=$additionalProperties}"
+        "CommunityPage{communities=$communities, hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, additionalProperties=$additionalProperties}"
 }

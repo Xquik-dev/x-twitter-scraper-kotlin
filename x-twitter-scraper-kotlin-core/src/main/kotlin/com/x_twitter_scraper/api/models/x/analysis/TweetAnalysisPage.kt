@@ -44,6 +44,7 @@ private constructor(
     private val analysisSummary: JsonField<AnalysisSummary>,
     private val hasNextPage: JsonField<Boolean>,
     private val nextCursor: JsonField<String>,
+    private val nextStep: JsonField<String>,
     private val results: JsonField<List<Result>>,
     private val unanalyzed: JsonField<List<Unanalyzed>>,
     private val unprocessedIds: JsonField<List<String>>,
@@ -63,6 +64,9 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("next_step")
+        @ExcludeMissing
+        nextStep: JsonField<String> = JsonMissing.of(),
         @JsonProperty("results")
         @ExcludeMissing
         results: JsonField<List<Result>> = JsonMissing.of(),
@@ -82,6 +86,7 @@ private constructor(
         analysisSummary,
         hasNextPage,
         nextCursor,
+        nextStep,
         results,
         unanalyzed,
         unprocessedIds,
@@ -113,6 +118,13 @@ private constructor(
      *   unexpectedly missing or null.
      */
     fun nextCursor(): String = nextCursor.getRequired("next_cursor")
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun nextStep(): String? = nextStep.getNullable("next_step")
 
     /**
      * Each analyzed post with its answers.
@@ -162,6 +174,13 @@ private constructor(
      * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
+
+    /**
+     * Returns the raw JSON value of [nextStep].
+     *
+     * Unlike [nextStep], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
 
     /**
      * Returns the raw JSON value of [results].
@@ -256,6 +275,7 @@ private constructor(
         private var analysisSummary: JsonField<AnalysisSummary>? = null
         private var hasNextPage: JsonField<Boolean>? = null
         private var nextCursor: JsonField<String>? = null
+        private var nextStep: JsonField<String> = JsonMissing.of()
         private var results: JsonField<MutableList<Result>>? = null
         private var unanalyzed: JsonField<MutableList<Unanalyzed>>? = null
         private var unprocessedIds: JsonField<MutableList<String>>? = null
@@ -267,6 +287,7 @@ private constructor(
             analysisSummary = tweetAnalysisPage.analysisSummary
             hasNextPage = tweetAnalysisPage.hasNextPage
             nextCursor = tweetAnalysisPage.nextCursor
+            nextStep = tweetAnalysisPage.nextStep
             results = tweetAnalysisPage.results.map { it.toMutableList() }
             unanalyzed = tweetAnalysisPage.unanalyzed.map { it.toMutableList() }
             unprocessedIds = tweetAnalysisPage.unprocessedIds.map { it.toMutableList() }
@@ -295,6 +316,12 @@ private constructor(
 
         /** Sets [Builder.nextCursor] to an arbitrary JSON value. */
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
+
+        /** What to do next. Only a page with more pages has it, and a final page leaves it out. */
+        fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
+
+        /** Sets [Builder.nextStep] to an arbitrary JSON value. */
+        fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
 
         /** Each analyzed post with its answers. */
         fun results(results: List<Result>) = results(JsonField.of(results))
@@ -422,6 +449,7 @@ private constructor(
                 checkRequired("analysisSummary", analysisSummary),
                 checkRequired("hasNextPage", hasNextPage),
                 checkRequired("nextCursor", nextCursor),
+                nextStep,
                 checkRequired("results", results).map { it.toImmutable() },
                 checkRequired("unanalyzed", unanalyzed).map { it.toImmutable() },
                 (unprocessedIds ?: JsonMissing.of()).map { it.toImmutable() },
@@ -449,6 +477,7 @@ private constructor(
         analysisSummary().validate()
         hasNextPage()
         nextCursor()
+        nextStep()
         results().forEach { it.validate() }
         unanalyzed().forEach { it.validate() }
         unprocessedIds()
@@ -469,6 +498,7 @@ private constructor(
         (analysisSummary.asKnown()?.validity() ?: 0) +
             (if (hasNextPage.asKnown() == null) 0 else 1) +
             (if (nextCursor.asKnown() == null) 0 else 1) +
+            (if (nextStep.asKnown() == null) 0 else 1) +
             (results.asKnown()?.sumOf { it.validity() } ?: 0) +
             (unanalyzed.asKnown()?.sumOf { it.validity() } ?: 0) +
             (unprocessedIds.asKnown()?.size ?: 0) +
@@ -8022,6 +8052,7 @@ private constructor(
             analysisSummary == other.analysisSummary &&
             hasNextPage == other.hasNextPage &&
             nextCursor == other.nextCursor &&
+            nextStep == other.nextStep &&
             results == other.results &&
             unanalyzed == other.unanalyzed &&
             unprocessedIds == other.unprocessedIds &&
@@ -8035,6 +8066,7 @@ private constructor(
             analysisSummary,
             hasNextPage,
             nextCursor,
+            nextStep,
             results,
             unanalyzed,
             unprocessedIds,
@@ -8047,5 +8079,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TweetAnalysisPage{analysisSummary=$analysisSummary, hasNextPage=$hasNextPage, nextCursor=$nextCursor, results=$results, unanalyzed=$unanalyzed, unprocessedIds=$unprocessedIds, topicFilter=$topicFilter, imageFilter=$imageFilter, additionalProperties=$additionalProperties}"
+        "TweetAnalysisPage{analysisSummary=$analysisSummary, hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, results=$results, unanalyzed=$unanalyzed, unprocessedIds=$unprocessedIds, topicFilter=$topicFilter, imageFilter=$imageFilter, additionalProperties=$additionalProperties}"
 }

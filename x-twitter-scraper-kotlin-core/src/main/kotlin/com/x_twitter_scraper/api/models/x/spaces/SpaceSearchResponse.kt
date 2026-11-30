@@ -28,6 +28,7 @@ class SpaceSearchResponse
 private constructor(
     private val hasNextPage: JsonField<Boolean>,
     private val nextCursor: JsonField<String>,
+    private val nextStep: JsonField<String>,
     private val spaces: JsonField<List<Space>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -40,8 +41,11 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("next_step")
+        @ExcludeMissing
+        nextStep: JsonField<String> = JsonMissing.of(),
         @JsonProperty("spaces") @ExcludeMissing spaces: JsonField<List<Space>> = JsonMissing.of(),
-    ) : this(hasNextPage, nextCursor, spaces, mutableMapOf())
+    ) : this(hasNextPage, nextCursor, nextStep, spaces, mutableMapOf())
 
     /**
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
@@ -54,6 +58,13 @@ private constructor(
      *   unexpectedly missing or null.
      */
     fun nextCursor(): String = nextCursor.getRequired("next_cursor")
+
+    /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun nextStep(): String? = nextStep.getNullable("next_step")
 
     /**
      * Public Spaces, each once. Latest & Top list them in the order the posts share them. Live &
@@ -79,6 +90,13 @@ private constructor(
      * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
+
+    /**
+     * Returns the raw JSON value of [nextStep].
+     *
+     * Unlike [nextStep], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
 
     /**
      * Returns the raw JSON value of [spaces].
@@ -119,12 +137,14 @@ private constructor(
 
         private var hasNextPage: JsonField<Boolean>? = null
         private var nextCursor: JsonField<String>? = null
+        private var nextStep: JsonField<String> = JsonMissing.of()
         private var spaces: JsonField<MutableList<Space>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(spaceSearchResponse: SpaceSearchResponse) = apply {
             hasNextPage = spaceSearchResponse.hasNextPage
             nextCursor = spaceSearchResponse.nextCursor
+            nextStep = spaceSearchResponse.nextStep
             spaces = spaceSearchResponse.spaces.map { it.toMutableList() }
             additionalProperties = spaceSearchResponse.additionalProperties.toMutableMap()
         }
@@ -138,6 +158,12 @@ private constructor(
 
         /** Sets [Builder.nextCursor] to an arbitrary JSON value. */
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
+
+        /** What to do next. Only a page with more pages has it, and a final page leaves it out. */
+        fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
+
+        /** Sets [Builder.nextStep] to an arbitrary JSON value. */
+        fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
 
         /**
          * Public Spaces, each once. Latest & Top list them in the order the posts share them. Live
@@ -199,6 +225,7 @@ private constructor(
             SpaceSearchResponse(
                 checkRequired("hasNextPage", hasNextPage),
                 checkRequired("nextCursor", nextCursor),
+                nextStep,
                 checkRequired("spaces", spaces).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
@@ -221,6 +248,7 @@ private constructor(
 
         hasNextPage()
         nextCursor()
+        nextStep()
         spaces().forEach { it.validate() }
         validated = true
     }
@@ -236,6 +264,7 @@ private constructor(
     internal fun validity(): Int =
         (if (hasNextPage.asKnown() == null) 0 else 1) +
             (if (nextCursor.asKnown() == null) 0 else 1) +
+            (if (nextStep.asKnown() == null) 0 else 1) +
             (spaces.asKnown()?.sumOf { it.validity() } ?: 0)
 
     /** X Space */
@@ -5199,16 +5228,17 @@ private constructor(
         return other is SpaceSearchResponse &&
             hasNextPage == other.hasNextPage &&
             nextCursor == other.nextCursor &&
+            nextStep == other.nextStep &&
             spaces == other.spaces &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(hasNextPage, nextCursor, spaces, additionalProperties)
+        Objects.hash(hasNextPage, nextCursor, nextStep, spaces, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SpaceSearchResponse{hasNextPage=$hasNextPage, nextCursor=$nextCursor, spaces=$spaces, additionalProperties=$additionalProperties}"
+        "SpaceSearchResponse{hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, spaces=$spaces, additionalProperties=$additionalProperties}"
 }
