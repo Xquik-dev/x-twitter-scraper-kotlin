@@ -104,6 +104,7 @@ EOF
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"$FAKE_LOGS/leaks"
 case "$1" in
     publishAllPublicationsToLocalFileSystemRepository)
         mkdir -p build/local-maven-repo
@@ -153,6 +154,7 @@ EOF
     fake security <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/security"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks"
 case "\$*" in
     "find-generic-password -s example-token") echo '    "acct"<blob>="$token_username"' ;;
     "find-generic-password -s example-token -w") echo "$token_password" ;;
@@ -164,6 +166,7 @@ EOF
     fake gpg <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/gpg"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks"
 case "\$*" in
     *--export-secret-keys*)
         cat >>"\$FAKE_LOGS/gpg-stdin"
@@ -305,6 +308,21 @@ signingInMemoryKeyPassword=$signing_passphrase" "$(log_of gradlew-secrets)" "the
     assert_equal "$release" "$(log_of gh)" "the GitHub release calls"
     assert_equal "
 * Add the first note." "$(log_of notes)" "the release notes"
+}
+
+test_an_inherited_allexport_exports_no_secret() {
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "SHELLOPTS=allexport"
+    )
+
+    run_in_repo bin/release-local
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_contains "$(log_of gradlew)" "$upload" "the Gradle calls"
+    assert_equal "" "$(log_of leaks)" "the secrets that a command saw"
 }
 
 test_a_release_skips_the_upload_when_maven_central_already_has_the_version() {

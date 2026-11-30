@@ -6,6 +6,8 @@
 
 set -euo pipefail
 set +o xtrace
+# An inherited allexport would export each secret this script reads to every command it runs.
+set +o allexport
 
 cd -- "$(dirname -- "$0")/.."
 
