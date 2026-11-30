@@ -33,6 +33,31 @@ Or add the Maven dependency.
 </dependency>
 ```
 
+### Use the fixed Jackson
+
+Version 0.9.3 depends on Jackson 2.22.1, which has [7 known advisories](https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core), 5 of them high.
+Jackson 2.22.3 fixes all 7. Import its BOM to use it. Your code stays the same.
+
+```kotlin
+implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.3"))
+```
+
+With Maven, import the same BOM in `dependencyManagement`.
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson</groupId>
+      <artifactId>jackson-bom</artifactId>
+      <version>2.22.3</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
 ## Scrape tweets with the Twitter Kotlin client
 
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com) and export it.
