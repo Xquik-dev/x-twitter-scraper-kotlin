@@ -54,9 +54,7 @@ private constructor(
         @JsonProperty("retryAfterMs")
         @ExcludeMissing
         retryAfterMs: JsonField<Long> = JsonMissing.of(),
-        @JsonProperty("next_step")
-        @ExcludeMissing
-        nextStep: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("next_step") @ExcludeMissing nextStep: JsonField<String> = JsonMissing.of(),
     ) : this(error, message, reason, retryAfter, retryAfterMs, nextStep, mutableMapOf())
 
     /**

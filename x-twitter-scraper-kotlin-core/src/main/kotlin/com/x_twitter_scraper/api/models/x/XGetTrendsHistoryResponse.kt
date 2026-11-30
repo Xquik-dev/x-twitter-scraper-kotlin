@@ -47,9 +47,7 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("next_step")
-        @ExcludeMissing
-        nextStep: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("next_step") @ExcludeMissing nextStep: JsonField<String> = JsonMissing.of(),
         @JsonProperty("snapshots")
         @ExcludeMissing
         snapshots: JsonField<List<Snapshot>> = JsonMissing.of(),

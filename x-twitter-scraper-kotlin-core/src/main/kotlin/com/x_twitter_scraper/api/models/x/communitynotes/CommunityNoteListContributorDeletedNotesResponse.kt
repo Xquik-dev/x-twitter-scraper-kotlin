@@ -40,9 +40,7 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("next_step")
-        @ExcludeMissing
-        nextStep: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("next_step") @ExcludeMissing nextStep: JsonField<String> = JsonMissing.of(),
         @JsonProperty("notes") @ExcludeMissing notes: JsonField<List<Note>> = JsonMissing.of(),
     ) : this(hasNextPage, nextCursor, nextStep, notes, mutableMapOf())
 
