@@ -304,13 +304,7 @@ private constructor(
         fun companyImage(companyImage: UserWorkExperienceCompanyImage) =
             companyImage(JsonField.of(companyImage))
 
-        /**
-         * Sets [Builder.companyImage] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.companyImage] with a well-typed
-         * [UserWorkExperienceCompanyImage] value instead. This method is primarily for setting the
-         * field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.companyImage] to an arbitrary JSON value. */
         fun companyImage(companyImage: JsonField<UserWorkExperienceCompanyImage>) = apply {
             this.companyImage = companyImage
         }
@@ -318,26 +312,14 @@ private constructor(
         /** Employer or organization name. */
         fun companyName(companyName: String) = companyName(JsonField.of(companyName))
 
-        /**
-         * Sets [Builder.companyName] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.companyName] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
+        /** Sets [Builder.companyName] to an arbitrary JSON value. */
         fun companyName(companyName: JsonField<String>) = apply { this.companyName = companyName }
 
         /** X account linked to a work experience entry. */
         fun companyUser(companyUser: UserWorkExperienceCompanyUser) =
             companyUser(JsonField.of(companyUser))
 
-        /**
-         * Sets [Builder.companyUser] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.companyUser] with a well-typed
-         * [UserWorkExperienceCompanyUser] value instead. This method is primarily for setting the
-         * field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.companyUser] to an arbitrary JSON value. */
         fun companyUser(companyUser: JsonField<UserWorkExperienceCompanyUser>) = apply {
             this.companyUser = companyUser
         }
@@ -345,25 +327,13 @@ private constructor(
         /** Role summary text. */
         fun description(description: String) = description(JsonField.of(description))
 
-        /**
-         * Sets [Builder.description] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.description] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
+        /** Sets [Builder.description] to an arbitrary JSON value. */
         fun description(description: JsonField<String>) = apply { this.description = description }
 
         /** Employment type reported by X. */
         fun employmentType(employmentType: String) = employmentType(JsonField.of(employmentType))
 
-        /**
-         * Sets [Builder.employmentType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.employmentType] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
+        /** Sets [Builder.employmentType] to an arbitrary JSON value. */
         fun employmentType(employmentType: JsonField<String>) = apply {
             this.employmentType = employmentType
         }
@@ -371,78 +341,43 @@ private constructor(
         /** End month from 1 to 12. Omitted for current roles. */
         fun endMonth(endMonth: Long) = endMonth(JsonField.of(endMonth))
 
-        /**
-         * Sets [Builder.endMonth] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.endMonth] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.endMonth] to an arbitrary JSON value. */
         fun endMonth(endMonth: JsonField<Long>) = apply { this.endMonth = endMonth }
 
         /** End year. Omitted for current roles. */
         fun endYear(endYear: Long) = endYear(JsonField.of(endYear))
 
-        /**
-         * Sets [Builder.endYear] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.endYear] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.endYear] to an arbitrary JSON value. */
         fun endYear(endYear: JsonField<Long>) = apply { this.endYear = endYear }
 
         /** Entry ID assigned by X. */
         fun id(id: String) = id(JsonField.of(id))
 
-        /**
-         * Sets [Builder.id] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.id] to an arbitrary JSON value. */
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /** Job location text. */
         fun location(location: String) = location(JsonField.of(location))
 
-        /**
-         * Sets [Builder.location] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.location] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.location] to an arbitrary JSON value. */
         fun location(location: JsonField<String>) = apply { this.location = location }
 
         /** Start month from 1 to 12. */
         fun startMonth(startMonth: Long) = startMonth(JsonField.of(startMonth))
 
-        /**
-         * Sets [Builder.startMonth] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.startMonth] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.startMonth] to an arbitrary JSON value. */
         fun startMonth(startMonth: JsonField<Long>) = apply { this.startMonth = startMonth }
 
         /** Start year. */
         fun startYear(startYear: Long) = startYear(JsonField.of(startYear))
 
-        /**
-         * Sets [Builder.startYear] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.startYear] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.startYear] to an arbitrary JSON value. */
         fun startYear(startYear: JsonField<Long>) = apply { this.startYear = startYear }
 
         /** Job title or role. */
         fun title(title: String) = title(JsonField.of(title))
 
-        /**
-         * Sets [Builder.title] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.title] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.title] to an arbitrary JSON value. */
         fun title(title: JsonField<String>) = apply { this.title = title }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -464,11 +399,7 @@ private constructor(
             keys.forEach(::removeAdditionalProperty)
         }
 
-        /**
-         * Returns an immutable instance of [UserWorkExperienceEntry].
-         *
-         * Further updates to this [Builder] will not mutate the returned instance.
-         */
+        /** Returns an immutable instance of [UserWorkExperienceEntry]. */
         fun build(): UserWorkExperienceEntry =
             UserWorkExperienceEntry(
                 companyImage,
@@ -523,11 +454,6 @@ private constructor(
             false
         }
 
-    /**
-     * Returns a score indicating how many valid values are contained in this object recursively.
-     *
-     * Used for best match union deserialization.
-     */
     internal fun validity(): Int =
         (companyImage.asKnown()?.validity() ?: 0) +
             (if (companyName.asKnown() == null) 0 else 1) +

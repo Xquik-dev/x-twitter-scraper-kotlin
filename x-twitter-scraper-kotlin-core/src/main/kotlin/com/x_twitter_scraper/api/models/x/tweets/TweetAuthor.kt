@@ -2491,22 +2491,12 @@ private constructor(
         fun workExperience(workExperience: List<UserWorkExperienceEntry>) =
             workExperience(JsonField.of(workExperience))
 
-        /**
-         * Sets [Builder.workExperience] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.workExperience] with a well-typed
-         * `List<UserWorkExperienceEntry>` value instead. This method is primarily for setting the
-         * field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.workExperience] to an arbitrary JSON value. */
         fun workExperience(workExperience: JsonField<List<UserWorkExperienceEntry>>) = apply {
             this.workExperience = workExperience.map { it.toMutableList() }
         }
 
-        /**
-         * Adds a single [UserWorkExperienceEntry] to [Builder.workExperience].
-         *
-         * @throws IllegalStateException if the field was previously set to a non-list.
-         */
+        /** Adds a single [UserWorkExperienceEntry] to [workExperience]. */
         fun addWorkExperience(workExperience: UserWorkExperienceEntry) = apply {
             this.workExperience =
                 (this.workExperience ?: JsonField.of(mutableListOf())).also {

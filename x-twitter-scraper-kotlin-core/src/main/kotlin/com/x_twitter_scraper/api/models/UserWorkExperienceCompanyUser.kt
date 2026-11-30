@@ -181,35 +181,19 @@ private constructor(
 
         fun id(id: String) = id(JsonField.of(id))
 
-        /**
-         * Sets [Builder.id] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.id] to an arbitrary JSON value. */
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /** Display name of the linked company account. */
         fun name(name: String) = name(JsonField.of(name))
 
-        /**
-         * Sets [Builder.name] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.name] to an arbitrary JSON value. */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
         /** Profile picture URL at 48 px. */
         fun profilePicture(profilePicture: String) = profilePicture(JsonField.of(profilePicture))
 
-        /**
-         * Sets [Builder.profilePicture] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.profilePicture] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
+        /** Sets [Builder.profilePicture] to an arbitrary JSON value. */
         fun profilePicture(profilePicture: JsonField<String>) = apply {
             this.profilePicture = profilePicture
         }
@@ -218,37 +202,20 @@ private constructor(
         fun profilePictureOriginal(profilePictureOriginal: String) =
             profilePictureOriginal(JsonField.of(profilePictureOriginal))
 
-        /**
-         * Sets [Builder.profilePictureOriginal] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.profilePictureOriginal] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
+        /** Sets [Builder.profilePictureOriginal] to an arbitrary JSON value. */
         fun profilePictureOriginal(profilePictureOriginal: JsonField<String>) = apply {
             this.profilePictureOriginal = profilePictureOriginal
         }
 
         fun username(username: String) = username(JsonField.of(username))
 
-        /**
-         * Sets [Builder.username] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.username] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
+        /** Sets [Builder.username] to an arbitrary JSON value. */
         fun username(username: JsonField<String>) = apply { this.username = username }
 
         /** Verification category, such as Business. */
         fun verifiedType(verifiedType: String) = verifiedType(JsonField.of(verifiedType))
 
-        /**
-         * Sets [Builder.verifiedType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.verifiedType] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
+        /** Sets [Builder.verifiedType] to an arbitrary JSON value. */
         fun verifiedType(verifiedType: JsonField<String>) = apply {
             this.verifiedType = verifiedType
         }
@@ -272,11 +239,7 @@ private constructor(
             keys.forEach(::removeAdditionalProperty)
         }
 
-        /**
-         * Returns an immutable instance of [UserWorkExperienceCompanyUser].
-         *
-         * Further updates to this [Builder] will not mutate the returned instance.
-         */
+        /** Returns an immutable instance of [UserWorkExperienceCompanyUser]. */
         fun build(): UserWorkExperienceCompanyUser =
             UserWorkExperienceCompanyUser(
                 id,
@@ -319,11 +282,6 @@ private constructor(
             false
         }
 
-    /**
-     * Returns a score indicating how many valid values are contained in this object recursively.
-     *
-     * Used for best match union deserialization.
-     */
     internal fun validity(): Int =
         (if (id.asKnown() == null) 0 else 1) +
             (if (name.asKnown() == null) 0 else 1) +
