@@ -17,6 +17,7 @@ import com.x_twitter_scraper.api.core.checkRequired
 import com.x_twitter_scraper.api.core.toImmutable
 import com.x_twitter_scraper.api.errors.XTwitterScraperInvalidDataException
 import com.x_twitter_scraper.api.models.UserProfile
+import com.x_twitter_scraper.api.models.UserWorkExperienceEntry
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -105,6 +106,7 @@ private constructor(
     private val verifiedType: JsonField<String>,
     private val withheldInCountries: JsonField<List<String>>,
     private val withheldScope: JsonField<String>,
+    private val workExperience: JsonField<List<UserWorkExperienceEntry>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -318,6 +320,9 @@ private constructor(
         @JsonProperty("withheldScope")
         @ExcludeMissing
         withheldScope: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("workExperience")
+        @ExcludeMissing
+        workExperience: JsonField<List<UserWorkExperienceEntry>> = JsonMissing.of(),
     ) : this(
         id,
         name,
@@ -396,6 +401,7 @@ private constructor(
         verifiedType,
         withheldInCountries,
         withheldScope,
+        workExperience,
         mutableMapOf(),
     )
 
@@ -917,6 +923,14 @@ private constructor(
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
     fun withheldScope(): String? = withheldScope.getNullable("withheldScope")
+
+    /**
+     * Public work history entries shown on the profile.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun workExperience(): List<UserWorkExperienceEntry>? =
+        workExperience.getNullable("workExperience")
 
     /**
      * Returns the raw JSON value of [id].
@@ -1613,6 +1627,15 @@ private constructor(
     @ExcludeMissing
     fun _withheldScope(): JsonField<String> = withheldScope
 
+    /**
+     * Returns the raw JSON value of [workExperience].
+     *
+     * Unlike [workExperience], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("workExperience")
+    @ExcludeMissing
+    fun _workExperience(): JsonField<List<UserWorkExperienceEntry>> = workExperience
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -1722,6 +1745,7 @@ private constructor(
         private var verifiedType: JsonField<String> = JsonMissing.of()
         private var withheldInCountries: JsonField<MutableList<String>>? = null
         private var withheldScope: JsonField<String> = JsonMissing.of()
+        private var workExperience: JsonField<MutableList<UserWorkExperienceEntry>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(tweetAuthor: TweetAuthor) = apply {
@@ -1803,6 +1827,7 @@ private constructor(
             verifiedType = tweetAuthor.verifiedType
             withheldInCountries = tweetAuthor.withheldInCountries.map { it.toMutableList() }
             withheldScope = tweetAuthor.withheldScope
+            workExperience = tweetAuthor.workExperience.map { it.toMutableList() }
             additionalProperties = tweetAuthor.additionalProperties.toMutableMap()
         }
 
@@ -2462,6 +2487,33 @@ private constructor(
             this.withheldScope = withheldScope
         }
 
+        /** Public work history entries shown on the profile. */
+        fun workExperience(workExperience: List<UserWorkExperienceEntry>) =
+            workExperience(JsonField.of(workExperience))
+
+        /**
+         * Sets [Builder.workExperience] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.workExperience] with a well-typed
+         * `List<UserWorkExperienceEntry>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun workExperience(workExperience: JsonField<List<UserWorkExperienceEntry>>) = apply {
+            this.workExperience = workExperience.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [UserWorkExperienceEntry] to [Builder.workExperience].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addWorkExperience(workExperience: UserWorkExperienceEntry) = apply {
+            this.workExperience =
+                (this.workExperience ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("workExperience", it).add(workExperience)
+                }
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -2574,6 +2626,7 @@ private constructor(
                 verifiedType,
                 (withheldInCountries ?: JsonMissing.of()).map { it.toImmutable() },
                 withheldScope,
+                (workExperience ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
     }
@@ -2670,6 +2723,7 @@ private constructor(
         verifiedType()
         withheldInCountries()
         withheldScope()
+        workExperience()?.forEach { it.validate() }
         validated = true
     }
 
@@ -2758,7 +2812,8 @@ private constructor(
             (if (verified.asKnown() == null) 0 else 1) +
             (if (verifiedType.asKnown() == null) 0 else 1) +
             (withheldInCountries.asKnown()?.size ?: 0) +
-            (if (withheldScope.asKnown() == null) 0 else 1)
+            (if (withheldScope.asKnown() == null) 0 else 1) +
+            (workExperience.asKnown()?.sumOf { it.validity() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -2843,6 +2898,7 @@ private constructor(
             verifiedType == other.verifiedType &&
             withheldInCountries == other.withheldInCountries &&
             withheldScope == other.withheldScope &&
+            workExperience == other.workExperience &&
             additionalProperties == other.additionalProperties
     }
 
@@ -2925,6 +2981,7 @@ private constructor(
             verifiedType,
             withheldInCountries,
             withheldScope,
+            workExperience,
             additionalProperties,
         )
     }
@@ -2932,5 +2989,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TweetAuthor{id=$id, name=$name, username=$username, accountBasedIn=$accountBasedIn, accountBasedInAccurate=$accountBasedInAccurate, accountBasedInUnavailable=$accountBasedInUnavailable, advertiserAccountServiceLevels=$advertiserAccountServiceLevels, advertiserAccountType=$advertiserAccountType, affiliateUsername=$affiliateUsername, affiliatesHighlightedLabel=$affiliatesHighlightedLabel, automatedBy=$automatedBy, birthdate=$birthdate, businessAccountAffiliatesCount=$businessAccountAffiliatesCount, businessProfileState=$businessProfileState, communityRole=$communityRole, connectedVia=$connectedVia, connectedViaAccurate=$connectedViaAccurate, contactInfo=$contactInfo, coverPicture=$coverPicture, createdAt=$createdAt, creatorSubscriptionsCount=$creatorSubscriptionsCount, defaultProfile=$defaultProfile, defaultProfileImage=$defaultProfileImage, description=$description, email=$email, fastFollowersCount=$fastFollowersCount, favouritesCount=$favouritesCount, followers=$followers, following=$following, geoEnabled=$geoEnabled, grokTranslatedBio=$grokTranslatedBio, hasCustomTimelines=$hasCustomTimelines, hasExtendedProfile=$hasExtendedProfile, hasGraduatedAccess=$hasGraduatedAccess, hasHiddenSubscriptionsOnProfile=$hasHiddenSubscriptionsOnProfile, highlightsInfo=$highlightsInfo, identityVerification=$identityVerification, isAutomated=$isAutomated, isBlueVerified=$isBlueVerified, isProfileTranslatable=$isProfileTranslatable, isTranslationEnabled=$isTranslationEnabled, isTranslator=$isTranslator, isVerified=$isVerified, listedCount=$listedCount, location=$location, mediaCount=$mediaCount, normalFollowersCount=$normalFollowersCount, parodyCommentaryFanLabel=$parodyCommentaryFanLabel, pinnedTweetIds=$pinnedTweetIds, possiblySensitive=$possiblySensitive, professional=$professional, profileBannerUrl=$profileBannerUrl, profileDescriptionLanguage=$profileDescriptionLanguage, profileImageShape=$profileImageShape, profileInterstitialType=$profileInterstitialType, profilePicture=$profilePicture, profilePictureOriginal=$profilePictureOriginal, profileSortEnabled=$profileSortEnabled, profileTranslatorType=$profileTranslatorType, profileBio=$profileBio, protected=$protected, redirectsToUsername=$redirectsToUsername, retweetedAt=$retweetedAt, statusesCount=$statusesCount, subscribersCount=$subscribersCount, superFollowEligible=$superFollowEligible, superFollowsUserProfileActive=$superFollowsUserProfileActive, tipJar=$tipJar, unavailable=$unavailable, unavailableReason=$unavailableReason, url=$url, usernameChanges=$usernameChanges, verificationReason=$verificationReason, verified=$verified, verifiedType=$verifiedType, withheldInCountries=$withheldInCountries, withheldScope=$withheldScope, additionalProperties=$additionalProperties}"
+        "TweetAuthor{id=$id, name=$name, username=$username, accountBasedIn=$accountBasedIn, accountBasedInAccurate=$accountBasedInAccurate, accountBasedInUnavailable=$accountBasedInUnavailable, advertiserAccountServiceLevels=$advertiserAccountServiceLevels, advertiserAccountType=$advertiserAccountType, affiliateUsername=$affiliateUsername, affiliatesHighlightedLabel=$affiliatesHighlightedLabel, automatedBy=$automatedBy, birthdate=$birthdate, businessAccountAffiliatesCount=$businessAccountAffiliatesCount, businessProfileState=$businessProfileState, communityRole=$communityRole, connectedVia=$connectedVia, connectedViaAccurate=$connectedViaAccurate, contactInfo=$contactInfo, coverPicture=$coverPicture, createdAt=$createdAt, creatorSubscriptionsCount=$creatorSubscriptionsCount, defaultProfile=$defaultProfile, defaultProfileImage=$defaultProfileImage, description=$description, email=$email, fastFollowersCount=$fastFollowersCount, favouritesCount=$favouritesCount, followers=$followers, following=$following, geoEnabled=$geoEnabled, grokTranslatedBio=$grokTranslatedBio, hasCustomTimelines=$hasCustomTimelines, hasExtendedProfile=$hasExtendedProfile, hasGraduatedAccess=$hasGraduatedAccess, hasHiddenSubscriptionsOnProfile=$hasHiddenSubscriptionsOnProfile, highlightsInfo=$highlightsInfo, identityVerification=$identityVerification, isAutomated=$isAutomated, isBlueVerified=$isBlueVerified, isProfileTranslatable=$isProfileTranslatable, isTranslationEnabled=$isTranslationEnabled, isTranslator=$isTranslator, isVerified=$isVerified, listedCount=$listedCount, location=$location, mediaCount=$mediaCount, normalFollowersCount=$normalFollowersCount, parodyCommentaryFanLabel=$parodyCommentaryFanLabel, pinnedTweetIds=$pinnedTweetIds, possiblySensitive=$possiblySensitive, professional=$professional, profileBannerUrl=$profileBannerUrl, profileDescriptionLanguage=$profileDescriptionLanguage, profileImageShape=$profileImageShape, profileInterstitialType=$profileInterstitialType, profilePicture=$profilePicture, profilePictureOriginal=$profilePictureOriginal, profileSortEnabled=$profileSortEnabled, profileTranslatorType=$profileTranslatorType, profileBio=$profileBio, protected=$protected, redirectsToUsername=$redirectsToUsername, retweetedAt=$retweetedAt, statusesCount=$statusesCount, subscribersCount=$subscribersCount, superFollowEligible=$superFollowEligible, superFollowsUserProfileActive=$superFollowsUserProfileActive, tipJar=$tipJar, unavailable=$unavailable, unavailableReason=$unavailableReason, url=$url, usernameChanges=$usernameChanges, verificationReason=$verificationReason, verified=$verified, verifiedType=$verifiedType, withheldInCountries=$withheldInCountries, withheldScope=$withheldScope, workExperience=$workExperience, additionalProperties=$additionalProperties}"
 }
