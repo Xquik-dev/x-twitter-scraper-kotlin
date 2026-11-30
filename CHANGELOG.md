@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `UserProfile` reads `workExperience()`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `title()`, `companyName()`, `employmentType()`, `location()`, `description()`, start and end month and year, the `companyImage()` and the linked `companyUser()` account. A current role has no `endMonth()` or `endYear()`. A Community's `Creator` and a post's `TweetAuthor` read it too.
+
 ## 0.10.0 (2026-11-24)
 
 [Full changelog from v0.9.3 to v0.10.0](https://github.com/Xquik-dev/x-twitter-scraper-kotlin/compare/v0.9.3...v0.10.0)
