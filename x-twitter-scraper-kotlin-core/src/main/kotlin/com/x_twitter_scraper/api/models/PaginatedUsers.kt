@@ -34,6 +34,8 @@ private constructor(
     private val scanLimit: JsonField<ScanLimit>,
     private val diagnostic:
         JsonField<UserRetrieveFollowersResponse.UserListCoverageResponse.Diagnostic>,
+    private val windowComplete: JsonField<Boolean>,
+    private val endReason: JsonField<CoverageEndReason>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -58,7 +60,23 @@ private constructor(
         @ExcludeMissing
         diagnostic: JsonField<UserRetrieveFollowersResponse.UserListCoverageResponse.Diagnostic> =
             JsonMissing.of(),
-    ) : this(hasNextPage, nextCursor, users, filteredCount, scanLimit, diagnostic, mutableMapOf())
+        @JsonProperty("windowComplete")
+        @ExcludeMissing
+        windowComplete: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("endReason")
+        @ExcludeMissing
+        endReason: JsonField<CoverageEndReason> = JsonMissing.of(),
+    ) : this(
+        hasNextPage,
+        nextCursor,
+        users,
+        filteredCount,
+        scanLimit,
+        diagnostic,
+        windowComplete,
+        endReason,
+        mutableMapOf(),
+    )
 
     /**
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
@@ -141,6 +159,39 @@ private constructor(
     fun _diagnostic():
         JsonField<UserRetrieveFollowersResponse.UserListCoverageResponse.Diagnostic> = diagnostic
 
+    /**
+     * Present on the last page of an empty list whose profile counts 0 accounts in it.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun windowComplete(): Boolean? = windowComplete.getNullable("windowComplete")
+
+    /**
+     * Present on a last page that X cut short. `stalled` means X returned no new results 2 times in
+     * a row, 30 s apart. The list may hold more. Read it again later without cursor.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun endReason(): CoverageEndReason? = endReason.getNullable("endReason")
+
+    /**
+     * Returns the raw JSON value of [windowComplete].
+     *
+     * Unlike [windowComplete], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("windowComplete")
+    @ExcludeMissing
+    fun _windowComplete(): JsonField<Boolean> = windowComplete
+
+    /**
+     * Returns the raw JSON value of [endReason].
+     *
+     * Unlike [endReason], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("endReason")
+    @ExcludeMissing
+    fun _endReason(): JsonField<CoverageEndReason> = endReason
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -179,6 +230,8 @@ private constructor(
         private var diagnostic:
             JsonField<UserRetrieveFollowersResponse.UserListCoverageResponse.Diagnostic> =
             JsonMissing.of()
+        private var windowComplete: JsonField<Boolean> = JsonMissing.of()
+        private var endReason: JsonField<CoverageEndReason> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(paginatedUsers: PaginatedUsers) = apply {
@@ -188,6 +241,8 @@ private constructor(
             filteredCount = paginatedUsers.filteredCount
             scanLimit = paginatedUsers.scanLimit
             diagnostic = paginatedUsers.diagnostic
+            windowComplete = paginatedUsers.windowComplete
+            endReason = paginatedUsers.endReason
             additionalProperties = paginatedUsers.additionalProperties.toMutableMap()
         }
 
@@ -242,6 +297,37 @@ private constructor(
             diagnostic: JsonField<UserRetrieveFollowersResponse.UserListCoverageResponse.Diagnostic>
         ) = apply { this.diagnostic = diagnostic }
 
+        /** Present on the last page of an empty list whose profile counts 0 accounts in it. */
+        fun windowComplete(windowComplete: Boolean) = windowComplete(JsonField.of(windowComplete))
+
+        /**
+         * Present on a last page that X cut short. `stalled` means X returned no new results 2
+         * times in a row, 30 s apart. The list may hold more. Read it again later without cursor.
+         */
+        fun endReason(endReason: CoverageEndReason) = endReason(JsonField.of(endReason))
+
+        /**
+         * Sets [Builder.windowComplete] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.windowComplete] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun windowComplete(windowComplete: JsonField<Boolean>) = apply {
+            this.windowComplete = windowComplete
+        }
+
+        /**
+         * Sets [Builder.endReason] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.endReason] with a well-typed [CoverageEndReason] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun endReason(endReason: JsonField<CoverageEndReason>) = apply {
+            this.endReason = endReason
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -283,6 +369,8 @@ private constructor(
                 filteredCount,
                 scanLimit,
                 diagnostic,
+                windowComplete,
+                endReason,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -308,6 +396,8 @@ private constructor(
         filteredCount()
         scanLimit()?.validate()
         diagnostic()?.validate()
+        windowComplete()
+        endReason()?.validate()
         validated = true
     }
 
@@ -325,7 +415,9 @@ private constructor(
             (if (hasNextPage.asKnown() == null) 0 else 1) +
             (if (nextCursor.asKnown() == null) 0 else 1) +
             (users.asKnown()?.sumOf { it.validity() } ?: 0) +
-            (if (filteredCount.asKnown() == null) 0 else 1)
+            (if (filteredCount.asKnown() == null) 0 else 1) +
+            (if (windowComplete.asKnown() == null) 0 else 1) +
+            (endReason.asKnown()?.validity() ?: 0)
 
     class ScanLimit
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -493,6 +585,8 @@ private constructor(
             filteredCount == other.filteredCount &&
             scanLimit == other.scanLimit &&
             diagnostic == other.diagnostic &&
+            windowComplete == other.windowComplete &&
+            endReason == other.endReason &&
             additionalProperties == other.additionalProperties
     }
 
@@ -504,6 +598,8 @@ private constructor(
             filteredCount,
             scanLimit,
             diagnostic,
+            windowComplete,
+            endReason,
             additionalProperties,
         )
     }
@@ -511,5 +607,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PaginatedUsers{hasNextPage=$hasNextPage, nextCursor=$nextCursor, users=$users, filteredCount=$filteredCount, scanLimit=$scanLimit, diagnostic=$diagnostic, additionalProperties=$additionalProperties}"
+        "PaginatedUsers{hasNextPage=$hasNextPage, nextCursor=$nextCursor, users=$users, filteredCount=$filteredCount, scanLimit=$scanLimit, diagnostic=$diagnostic, windowComplete=$windowComplete, endReason=$endReason, additionalProperties=$additionalProperties}"
 }

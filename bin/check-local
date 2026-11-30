@@ -6,6 +6,11 @@
 
 set -euo pipefail
 
+runner="$(git -C "$(dirname -- "$0")/.." config --get checklocal.runner || true)"
+if [[ -n "$runner" && "${CHECK_LOCAL_HERE:-}" != 1 ]]; then
+    exec "$runner" "$(cd -- "$(dirname -- "$0")/.." && pwd -P)" "$@"
+fi
+
 cd -- "$(dirname -- "$0")/.."
 
 readonly repository="Xquik-dev/x-twitter-scraper-kotlin"
@@ -124,7 +129,7 @@ start_check "Kotlin and Java formatting" "lint" "Run ./scripts/format, then reru
 pass_check
 
 start_check "Shell scripts" "shellcheck" "Fix the shellcheck findings above, then rerun."
-shell_scripts=()
+shell_scripts=(gradlew)
 for script in bin/* scripts/* scripts/tests/*; do
     if [[ -f "$script" && "$(head -n 1 "$script")" == "#!/usr/bin/env bash" ]]; then
         shell_scripts+=("$script")

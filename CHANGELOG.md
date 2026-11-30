@@ -2,8 +2,46 @@
 
 ## Unreleased
 
+- `UserProfile` reads `workExperience()`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `title()`, `companyName()`, `employmentType()`, `location()`, `description()`, start and end month and year, the `companyImage()` and the linked `companyUser()` account. A current role has no `endMonth()` or `endYear()`. A Community's `Creator` and a post's `TweetAuthor` read it too.
+
+## 0.10.0 (2026-11-24)
+
+[Full changelog from v0.9.3 to v0.10.0](https://github.com/Xquik-dev/x-twitter-scraper-kotlin/compare/v0.9.3...v0.10.0)
+
+### Breaking changes
+
+* `UserRetrieveBatchResponse.builder()` requires `notFoundIds` and `suspendedIds`, and `UserRetrieveBatchTweetsResponse.builder()` requires those and `protectedIds`, which the API always sends. Code that builds either response by hand must set them.
+* `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` drop `TOO_MANY_IDS`, `TOO_MANY_TWEETS` and 1 older code, since the API no longer sends them. A download now returns the posts it had no time to read in `unprocessedTweetIds()`. Code that names a dropped constant must drop it too.
+* `x().accounts().reauth()` returns 1 of 3 variants instead of the account. `asSanitizedXAccount()` holds the account, `asXAccountConnectionAttemptPending()` holds an attempt to poll with `x().accountConnectionAttempts().retrieve()`, and `asXAccountConnectionChallenge()` holds a challenge to answer. Code that read `id()` or `xUsername()` on the response calls `asSanitizedXAccount()` first.
+* `TweetSearchParams.q` is optional, since `fromUser`, `keywords` or another field can form the search. `q()` returns `String?` instead of `String`, and `builder()` no longer requires it.
+* `ExtractionJob.builder()` requires `url`, which the API always sends. Code that builds the job by hand must set it.
+* `CreditTopupBalanceResponse.builder()` requires `chargedCurrency` and `chargedMinorUnits`, which the API always sends. Code that builds the response by hand must set both.
+* `AccountBulkRetryParams._body()` returns `AccountBulkRetryParams.Body?` instead of `Map<String, JsonValue>?`. Code that calls `_body()` must change, and compiled callers must rebuild.
+* `UserRetrieveInsightsResponse.Insights.builder()` requires `medianViews`, which the API always sends. Code that builds it by hand must set it.
+* `FootballScheduleGame.builder()` requires `rankings`, which the API always sends. Code that builds a game by hand must set it.
+
+### Security
+
+* Update jackson-core & jackson-databind from 2.22.1 to 2.22.3, which fixes 7 advisories, 5 high & 2 moderate.
+* The jackson-core fixes are GHSA-7hhh-6rmp-j9qf & GHSA-p6pp-m3f8-5c89.
+* The jackson-databind fixes are GHSA-cxp5-3px4-pw24, GHSA-q4xh-88c3-wmh7, GHSA-wv8q-qhhj-9h54, GHSA-gx83-3vf8-gh7j & GHSA-wjgm-6hv5-3cvf.
+* The SDK's own JSON handling does not use the affected features. Your application gets the same Jackson version through the SDK, so update if it parses untrusted JSON with Jackson.
+
 ### Features
 
+* `Timeout.request()` now defaults to 80 seconds, up from 1 minute, since some API reads take longer than a minute to answer. The read and write timeouts follow it. The connect timeout and a stream's read timeout stay at 1 minute.
+* `SearchTweet`, `EmbeddedTweet` and `TweetDetail` read `communityUnavailable()` when X shows no Community for the post, with X's reason in `reason()` as X writes it, so parent, quoted and retweeted posts carry it too. Each `FootballScheduleGame` from `x().sports().listGames()` reads `rankings()`, the teams X ranks in its college football poll with their `rank()`, empty when X ranks neither team & for the NFL.
+* `x().users().retrieveBatch()` returns `notFoundIds()` and `suspendedIds()`, and `retrieveBatchTweets()` returns those and `protectedIds()`. They split `unavailableIds()` by X's answer. `notFoundIds()` holds accounts that were deactivated or deleted, `suspendedIds()` the accounts X suspended, and `protectedIds()` the users whose posts only approved followers see.
+* `x().accountConnectionLinks().list()` pages through your connect links, newest first, as `AccountConnectionLinkListResponse`. Pass `nextCursor()` back as `cursor` while `hasMore()` is true.
+* `AccountConnectionLink` and `AccountConnectionLinkCreateResponse` carry `apiKeyId()`, the API key that made the link, null when a dashboard session made it. With `list()` it finds the links a leaked key made, so you can revoke them.
+* `PaginatedTweets`, `PaginatedUsers`, `SportsGamePosts`, `TweetGetRepliesResponse` and `TweetSearchCoverageResponse` carry `endReason()`, a `CoverageEndReason` present on a last page that X cut short. `STALLED` means X returned no new results 2 times in a row, so the list may hold more. Read it again later without `cursor`.
+* `TweetAnalysisPage` carries `unprocessedIds()`, the IDs of the posts or texts the time ran out for. Send them again in `tweetIds`, or those texts in `texts`. They cost nothing.
+* The 6 `x.analysis` params take `threadOf`, `repliesBy`, `mediaBy` and `likedBy`, which analyze 1 post's thread or 1 account's replies, media or likes, and `usernames`, `listIds` and `queries`, which analyze several accounts, Lists or X searches as 1 search.
+* The 6 `x.analysis` params take `topic()` and `imageShows()`, and `TweetAnalysisPage` carries `topicFilter()` and `imageFilter()`, with the cutoff and counts of each filter.
+* `UserRetrieveMentionsParams` takes `ownThreads()`. With `replies` set to `exclude`, `exclude` here also leaves out replies to the author's own posts.
+* `PaginatedTweets`, `SportsGamePosts`, `TweetSearchCoverageResponse` and `TweetGetRepliesResponse` carry `hiddenTimeline()`, present on an empty last page when X shows the account's timeline to nobody, so the page doesn't mean the account posted nothing.
+* Follower, following, verified follower, list member and list follower pages carry `windowComplete()`, present on the last page of an empty list whose profile counts 0 accounts in it.
+* A replies strategy's `stopReason()` can be `REPORTED_HELD`, which says the read already holds every reply X reports.
 * Extraction tool types gain `USER_AFFILIATES`.
 * `x().tweets().search()` and `x().users().retrieveTweets()`, `retrieveReplies()` and `retrieveMedia()` take `topic` and `imageShows`, which keep only posts about a topic or posts whose photos show something. The page returns `topicFilter()` or `imageFilter()`, and each kept post returns `topicScore()` or `imageScore()`.
 * `extractions().run()` and `estimateCost()` take `topic` and `imageShows`, and each extraction job returns `topicFilter()` or `imageFilter()`.
@@ -17,33 +55,6 @@
 * Extraction results return `isDeleted()`, and `x().getArticle()` returns the article's `unknownCounts()`.
 * `x().accountConnectionLinks().create()` makes a link to a page Xquik hosts, where a person connects an X account with no Xquik signup. `retrieve()` reads the link and its status, and `delete()` revokes it. Error codes add `X_ACCOUNT_CONNECT_PERMISSION_REQUIRED` and `X_ACCOUNT_MISMATCH`.
 * `x().tweets().create()` takes `mediaIds`, the IDs that `POST /x/media` returns. Send `media` or `mediaIds`, not both. Error codes add `MEDIA_NOT_UPLOADED`.
-
-### Breaking changes
-
-* `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` drop `TOO_MANY_IDS`, `TOO_MANY_TWEETS` and 1 older code, since the API no longer sends them. A download now returns the posts it had no time to read in `unprocessedTweetIds()`. Code that names a dropped constant must drop it too.
-* `x().accounts().reauth()` returns 1 of 3 variants instead of the account. `asSanitizedXAccount()` holds the account, `asXAccountConnectionAttemptPending()` holds an attempt to poll with `x().accountConnectionAttempts().retrieve()`, and `asXAccountConnectionChallenge()` holds a challenge to answer. Code that read `id()` or `xUsername()` on the response calls `asSanitizedXAccount()` first.
-
-## 0.10.0 (2026-11-04)
-
-[Full changelog from v0.9.3 to v0.10.0](https://github.com/Xquik-dev/x-twitter-scraper-kotlin/compare/v0.9.3...v0.10.0)
-
-### Breaking changes
-
-* `TweetSearchParams.q` is optional, since `fromUser`, `keywords` or another field can form the search. `q()` returns `String?` instead of `String`, and `builder()` no longer requires it.
-* `ExtractionJob.builder()` requires `url`, which the API always sends. Code that builds the job by hand must set it.
-* `CreditTopupBalanceResponse.builder()` requires `chargedCurrency` and `chargedMinorUnits`, which the API always sends. Code that builds the response by hand must set both.
-* `AccountBulkRetryParams._body()` returns `AccountBulkRetryParams.Body?` instead of `Map<String, JsonValue>?`. Code that calls `_body()` must change, and compiled callers must rebuild.
-* `UserRetrieveInsightsResponse.Insights.builder()` requires `medianViews`, which the API always sends. Code that builds it by hand must set it.
-
-### Security
-
-* Update jackson-core & jackson-databind from 2.22.1 to 2.22.3, which fixes 7 advisories, 5 high & 2 moderate.
-* The jackson-core fixes are GHSA-7hhh-6rmp-j9qf & GHSA-p6pp-m3f8-5c89.
-* The jackson-databind fixes are GHSA-cxp5-3px4-pw24, GHSA-q4xh-88c3-wmh7, GHSA-wv8q-qhhj-9h54, GHSA-gx83-3vf8-gh7j & GHSA-wjgm-6hv5-3cvf.
-* The SDK's own JSON handling does not use the affected features. Your application gets the same Jackson version through the SDK, so update if it parses untrusted JSON with Jackson.
-
-### Features
-
 * `x().tweets().bookmark()` adds `create` and `delete`, which bookmark a post and remove the bookmark through a connected account.
 * `x().users().block()` and `x().users().mute()` add `create` and `delete`, which block, unblock, mute and unmute a user through a connected account.
 * Each write response's `Action` adds `BOOKMARK`, `UNBOOKMARK`, `BLOCK`, `UNBLOCK`, `MUTE` and `UNMUTE`.

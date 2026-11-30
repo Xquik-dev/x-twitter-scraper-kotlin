@@ -101,6 +101,27 @@ private constructor(
     fun queryType(): QueryType? = body.queryType()
 
     /**
+     * Keep only posts about this topic, the same as the Actors' topic input. AI-powered analysis
+     * asks "Is this post about <topic>?" of each post & keeps scores of 0.5 or more. Only kept
+     * posts are analyzed & cost 2 credits each, & a post the filter drops costs nothing.
+     * topicFilter states the cutoff & counts. Send topic or imageShows, not both.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun topic(): String? = body.topic()
+
+    /**
+     * Keep only posts whose photos show this, the same as the Actors' imageShows input. Send
+     * charts, screenshots, product_photos, memes or people, or describe it in words, such as a
+     * rocket. AI-powered analysis checks posts with photos X doesn't mark sensitive & keeps scores
+     * of 0.5 or more. Only kept posts are analyzed & cost 2 credits each. imageFilter states the
+     * cutoff & counts. Send topic or imageShows, not both.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun imageShows(): String? = body.imageShows()
+
+    /**
      * Analyze the quotes of 1 post. Send its ID or URL.
      *
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
@@ -113,6 +134,40 @@ private constructor(
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
     fun repliesTo(): String? = body.repliesTo()
+
+    /**
+     * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID or URL. Send
+     * no other posts or search with it.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun threadOf(): String? = body.threadOf()
+
+    /**
+     * Analyze 1 account's posts & replies, as its Replies tab shows them. /x/users/{id}/replies
+     * reads the same posts. Send a handle, with or without @, a user ID or a profile URL. Send no
+     * other posts or search with it.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun repliesBy(): String? = body.repliesBy()
+
+    /**
+     * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+     * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a user ID or a
+     * profile URL. Send no other posts or search with it.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun mediaBy(): String? = body.mediaBy()
+
+    /**
+     * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a handle, with or
+     * without @, a user ID or a profile URL. Send no other posts or search with it.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun likedBy(): String? = body.likedBy()
 
     /**
      * Inclusive start of the search, such as 2026-09-25T00:00:00Z. Unix seconds also work. A time
@@ -136,6 +191,31 @@ private constructor(
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
     fun tweetIds(): List<String>? = body.tweetIds()
+
+    /**
+     * Analyze the posts of several accounts in 1 search. Send handles, with or without @, or
+     * profile URLs. username, when sent, joins them.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun usernames(): List<String>? = body.usernames()
+
+    /**
+     * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs. listId, when
+     * sent, joins them.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun listIds(): List<String>? = body.listIds()
+
+    /**
+     * X searches to analyze as 1 search. A post matching any of them counts. Each takes the
+     * operators of query. query, when sent, joins them. X searches up to 512 characters, counted
+     * with the other search fields.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun queries(): List<String>? = body.queries()
 
     /**
      * Exclusive end of the search, such as 2026-09-26T00:00:00Z. Unix seconds also work. A time
@@ -202,6 +282,20 @@ private constructor(
     fun _queryType(): JsonField<QueryType> = body._queryType()
 
     /**
+     * Returns the raw JSON value of [topic].
+     *
+     * Unlike [topic], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _topic(): JsonField<String> = body._topic()
+
+    /**
+     * Returns the raw JSON value of [imageShows].
+     *
+     * Unlike [imageShows], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _imageShows(): JsonField<String> = body._imageShows()
+
+    /**
      * Returns the raw JSON value of [quotesOf].
      *
      * Unlike [quotesOf], this method doesn't throw if the JSON field has an unexpected type.
@@ -214,6 +308,34 @@ private constructor(
      * Unlike [repliesTo], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _repliesTo(): JsonField<String> = body._repliesTo()
+
+    /**
+     * Returns the raw JSON value of [threadOf].
+     *
+     * Unlike [threadOf], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _threadOf(): JsonField<String> = body._threadOf()
+
+    /**
+     * Returns the raw JSON value of [repliesBy].
+     *
+     * Unlike [repliesBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _repliesBy(): JsonField<String> = body._repliesBy()
+
+    /**
+     * Returns the raw JSON value of [mediaBy].
+     *
+     * Unlike [mediaBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _mediaBy(): JsonField<String> = body._mediaBy()
+
+    /**
+     * Returns the raw JSON value of [likedBy].
+     *
+     * Unlike [likedBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _likedBy(): JsonField<String> = body._likedBy()
 
     /**
      * Returns the raw JSON value of [sinceTime].
@@ -235,6 +357,27 @@ private constructor(
      * Unlike [tweetIds], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _tweetIds(): JsonField<List<String>> = body._tweetIds()
+
+    /**
+     * Returns the raw JSON value of [usernames].
+     *
+     * Unlike [usernames], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _usernames(): JsonField<List<String>> = body._usernames()
+
+    /**
+     * Returns the raw JSON value of [listIds].
+     *
+     * Unlike [listIds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _listIds(): JsonField<List<String>> = body._listIds()
+
+    /**
+     * Returns the raw JSON value of [queries].
+     *
+     * Unlike [queries], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _queries(): JsonField<List<String>> = body._queries()
 
     /**
      * Returns the raw JSON value of [untilTime].
@@ -345,8 +488,31 @@ private constructor(
         /** Sets [Builder.queryType] to an arbitrary JSON value. */
         fun queryType(queryType: JsonField<QueryType>) = apply { body.queryType(queryType) }
 
+        /**
+         * Keep only posts about this topic, the same as the Actors' topic input. AI-powered
+         * analysis asks "Is this post about <topic>?" of each post & keeps scores of 0.5 or more.
+         * Only kept posts are analyzed & cost 2 credits each, & a post the filter drops costs
+         * nothing. topicFilter states the cutoff & counts. Send topic or imageShows, not both.
+         */
+        fun topic(topic: String) = apply { body.topic(topic) }
+
+        /**
+         * Keep only posts whose photos show this, the same as the Actors' imageShows input. Send
+         * charts, screenshots, product_photos, memes or people, or describe it in words, such as a
+         * rocket. AI-powered analysis checks posts with photos X doesn't mark sensitive & keeps
+         * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each. imageFilter
+         * states the cutoff & counts. Send topic or imageShows, not both.
+         */
+        fun imageShows(imageShows: String) = apply { body.imageShows(imageShows) }
+
         /** Analyze the quotes of 1 post. Send its ID or URL. */
         fun quotesOf(quotesOf: String) = apply { body.quotesOf(quotesOf) }
+
+        /** Sets [Builder.topic] to an arbitrary JSON value. */
+        fun topic(topic: JsonField<String>) = apply { body.topic(topic) }
+
+        /** Sets [Builder.imageShows] to an arbitrary JSON value. */
+        fun imageShows(imageShows: JsonField<String>) = apply { body.imageShows(imageShows) }
 
         /** Sets [Builder.quotesOf] to an arbitrary JSON value. */
         fun quotesOf(quotesOf: JsonField<String>) = apply { body.quotesOf(quotesOf) }
@@ -354,8 +520,46 @@ private constructor(
         /** Analyze the replies in 1 post's conversation. Send its ID or URL. */
         fun repliesTo(repliesTo: String) = apply { body.repliesTo(repliesTo) }
 
+        /**
+         * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID or URL.
+         * Send no other posts or search with it.
+         */
+        fun threadOf(threadOf: String) = apply { body.threadOf(threadOf) }
+
+        /**
+         * Analyze 1 account's posts & replies, as its Replies tab shows them. /x/users/{id}/replies
+         * reads the same posts. Send a handle, with or without @, a user ID or a profile URL. Send
+         * no other posts or search with it.
+         */
+        fun repliesBy(repliesBy: String) = apply { body.repliesBy(repliesBy) }
+
+        /**
+         * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+         * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a user ID or
+         * a profile URL. Send no other posts or search with it.
+         */
+        fun mediaBy(mediaBy: String) = apply { body.mediaBy(mediaBy) }
+
+        /**
+         * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a handle, with
+         * or without @, a user ID or a profile URL. Send no other posts or search with it.
+         */
+        fun likedBy(likedBy: String) = apply { body.likedBy(likedBy) }
+
         /** Sets [Builder.repliesTo] to an arbitrary JSON value. */
         fun repliesTo(repliesTo: JsonField<String>) = apply { body.repliesTo(repliesTo) }
+
+        /** Sets [Builder.threadOf] to an arbitrary JSON value. */
+        fun threadOf(threadOf: JsonField<String>) = apply { body.threadOf(threadOf) }
+
+        /** Sets [Builder.repliesBy] to an arbitrary JSON value. */
+        fun repliesBy(repliesBy: JsonField<String>) = apply { body.repliesBy(repliesBy) }
+
+        /** Sets [Builder.mediaBy] to an arbitrary JSON value. */
+        fun mediaBy(mediaBy: JsonField<String>) = apply { body.mediaBy(mediaBy) }
+
+        /** Sets [Builder.likedBy] to an arbitrary JSON value. */
+        fun likedBy(likedBy: JsonField<String>) = apply { body.likedBy(likedBy) }
 
         /**
          * Inclusive start of the search, such as 2026-09-25T00:00:00Z. Unix seconds also work. A
@@ -391,8 +595,36 @@ private constructor(
         /** Post IDs or post URLs to analyze, up to 100. */
         fun tweetIds(tweetIds: List<String>) = apply { body.tweetIds(tweetIds) }
 
+        /**
+         * Analyze the posts of several accounts in 1 search. Send handles, with or without @, or
+         * profile URLs. username, when sent, joins them.
+         */
+        fun usernames(usernames: List<String>) = apply { body.usernames(usernames) }
+
+        /**
+         * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs. listId,
+         * when sent, joins them.
+         */
+        fun listIds(listIds: List<String>) = apply { body.listIds(listIds) }
+
+        /**
+         * X searches to analyze as 1 search. A post matching any of them counts. Each takes the
+         * operators of query. query, when sent, joins them. X searches up to 512 characters,
+         * counted with the other search fields.
+         */
+        fun queries(queries: List<String>) = apply { body.queries(queries) }
+
         /** Sets [Builder.tweetIds] to an arbitrary JSON value. */
         fun tweetIds(tweetIds: JsonField<List<String>>) = apply { body.tweetIds(tweetIds) }
+
+        /** Sets [Builder.usernames] to an arbitrary JSON value. */
+        fun usernames(usernames: JsonField<List<String>>) = apply { body.usernames(usernames) }
+
+        /** Sets [Builder.listIds] to an arbitrary JSON value. */
+        fun listIds(listIds: JsonField<List<String>>) = apply { body.listIds(listIds) }
+
+        /** Sets [Builder.queries] to an arbitrary JSON value. */
+        fun queries(queries: JsonField<List<String>>) = apply { body.queries(queries) }
 
         /**
          * Adds a single [String] to [tweetIds].
@@ -400,6 +632,27 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addTweetId(tweetId: String) = apply { body.addTweetId(tweetId) }
+
+        /**
+         * Adds a single [String] to [usernames].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addUsername(username: String) = apply { body.addUsername(username) }
+
+        /**
+         * Adds a single [String] to [listIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addListId(listId: String) = apply { body.addListId(listId) }
+
+        /**
+         * Adds a single [String] to [queries].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addQuery(query: String) = apply { body.addQuery(query) }
 
         /**
          * Exclusive end of the search, such as 2026-09-26T00:00:00Z. Unix seconds also work. A time
@@ -568,11 +821,20 @@ private constructor(
         private val listId: JsonField<String>,
         private val query: JsonField<String>,
         private val queryType: JsonField<QueryType>,
+        private val topic: JsonField<String>,
+        private val imageShows: JsonField<String>,
         private val quotesOf: JsonField<String>,
         private val repliesTo: JsonField<String>,
+        private val threadOf: JsonField<String>,
+        private val repliesBy: JsonField<String>,
+        private val mediaBy: JsonField<String>,
+        private val likedBy: JsonField<String>,
         private val sinceTime: JsonField<SinceTime>,
         private val texts: JsonField<List<String>>,
         private val tweetIds: JsonField<List<String>>,
+        private val usernames: JsonField<List<String>>,
+        private val listIds: JsonField<List<String>>,
+        private val queries: JsonField<List<String>>,
         private val untilTime: JsonField<UntilTime>,
         private val username: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -593,12 +855,24 @@ private constructor(
             @JsonProperty("queryType")
             @ExcludeMissing
             queryType: JsonField<QueryType> = JsonMissing.of(),
+            @JsonProperty("topic") @ExcludeMissing topic: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("imageShows")
+            @ExcludeMissing
+            imageShows: JsonField<String> = JsonMissing.of(),
             @JsonProperty("quotesOf")
             @ExcludeMissing
             quotesOf: JsonField<String> = JsonMissing.of(),
             @JsonProperty("repliesTo")
             @ExcludeMissing
             repliesTo: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("threadOf")
+            @ExcludeMissing
+            threadOf: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("repliesBy")
+            @ExcludeMissing
+            repliesBy: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("mediaBy") @ExcludeMissing mediaBy: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("likedBy") @ExcludeMissing likedBy: JsonField<String> = JsonMissing.of(),
             @JsonProperty("sinceTime")
             @ExcludeMissing
             sinceTime: JsonField<SinceTime> = JsonMissing.of(),
@@ -608,6 +882,15 @@ private constructor(
             @JsonProperty("tweetIds")
             @ExcludeMissing
             tweetIds: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("usernames")
+            @ExcludeMissing
+            usernames: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("listIds")
+            @ExcludeMissing
+            listIds: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("queries")
+            @ExcludeMissing
+            queries: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("untilTime")
             @ExcludeMissing
             untilTime: JsonField<UntilTime> = JsonMissing.of(),
@@ -622,11 +905,20 @@ private constructor(
             listId,
             query,
             queryType,
+            topic,
+            imageShows,
             quotesOf,
             repliesTo,
+            threadOf,
+            repliesBy,
+            mediaBy,
+            likedBy,
             sinceTime,
             texts,
             tweetIds,
+            usernames,
+            listIds,
+            queries,
             untilTime,
             username,
             mutableMapOf(),
@@ -688,6 +980,27 @@ private constructor(
         fun queryType(): QueryType? = queryType.getNullable("queryType")
 
         /**
+         * Keep only posts about this topic, the same as the Actors' topic input. AI-powered
+         * analysis asks "Is this post about <topic>?" of each post & keeps scores of 0.5 or more.
+         * Only kept posts are analyzed & cost 2 credits each, & a post the filter drops costs
+         * nothing. topicFilter states the cutoff & counts. Send topic or imageShows, not both.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun topic(): String? = topic.getNullable("topic")
+
+        /**
+         * Keep only posts whose photos show this, the same as the Actors' imageShows input. Send
+         * charts, screenshots, product_photos, memes or people, or describe it in words, such as a
+         * rocket. AI-powered analysis checks posts with photos X doesn't mark sensitive & keeps
+         * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each. imageFilter
+         * states the cutoff & counts. Send topic or imageShows, not both.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun imageShows(): String? = imageShows.getNullable("imageShows")
+
+        /**
          * Analyze the quotes of 1 post. Send its ID or URL.
          *
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
@@ -700,6 +1013,40 @@ private constructor(
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
          */
         fun repliesTo(): String? = repliesTo.getNullable("repliesTo")
+
+        /**
+         * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID or URL.
+         * Send no other posts or search with it.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun threadOf(): String? = threadOf.getNullable("threadOf")
+
+        /**
+         * Analyze 1 account's posts & replies, as its Replies tab shows them. /x/users/{id}/replies
+         * reads the same posts. Send a handle, with or without @, a user ID or a profile URL. Send
+         * no other posts or search with it.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun repliesBy(): String? = repliesBy.getNullable("repliesBy")
+
+        /**
+         * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+         * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a user ID or
+         * a profile URL. Send no other posts or search with it.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun mediaBy(): String? = mediaBy.getNullable("mediaBy")
+
+        /**
+         * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a handle, with
+         * or without @, a user ID or a profile URL. Send no other posts or search with it.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun likedBy(): String? = likedBy.getNullable("likedBy")
 
         /**
          * Inclusive start of the search, such as 2026-09-25T00:00:00Z. Unix seconds also work. A
@@ -723,6 +1070,31 @@ private constructor(
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
          */
         fun tweetIds(): List<String>? = tweetIds.getNullable("tweetIds")
+
+        /**
+         * Analyze the posts of several accounts in 1 search. Send handles, with or without @, or
+         * profile URLs. username, when sent, joins them.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun usernames(): List<String>? = usernames.getNullable("usernames")
+
+        /**
+         * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs. listId,
+         * when sent, joins them.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun listIds(): List<String>? = listIds.getNullable("listIds")
+
+        /**
+         * X searches to analyze as 1 search. A post matching any of them counts. Each takes the
+         * operators of query. query, when sent, joins them. X searches up to 512 characters,
+         * counted with the other search fields.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun queries(): List<String>? = queries.getNullable("queries")
 
         /**
          * Exclusive end of the search, such as 2026-09-26T00:00:00Z. Unix seconds also work. A time
@@ -793,6 +1165,22 @@ private constructor(
         fun _queryType(): JsonField<QueryType> = queryType
 
         /**
+         * Returns the raw JSON value of [topic].
+         *
+         * Unlike [topic], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("topic") @ExcludeMissing fun _topic(): JsonField<String> = topic
+
+        /**
+         * Returns the raw JSON value of [imageShows].
+         *
+         * Unlike [imageShows], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("imageShows")
+        @ExcludeMissing
+        fun _imageShows(): JsonField<String> = imageShows
+
+        /**
          * Returns the raw JSON value of [quotesOf].
          *
          * Unlike [quotesOf], this method doesn't throw if the JSON field has an unexpected type.
@@ -805,6 +1193,34 @@ private constructor(
          * Unlike [repliesTo], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("repliesTo") @ExcludeMissing fun _repliesTo(): JsonField<String> = repliesTo
+
+        /**
+         * Returns the raw JSON value of [threadOf].
+         *
+         * Unlike [threadOf], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("threadOf") @ExcludeMissing fun _threadOf(): JsonField<String> = threadOf
+
+        /**
+         * Returns the raw JSON value of [repliesBy].
+         *
+         * Unlike [repliesBy], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("repliesBy") @ExcludeMissing fun _repliesBy(): JsonField<String> = repliesBy
+
+        /**
+         * Returns the raw JSON value of [mediaBy].
+         *
+         * Unlike [mediaBy], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("mediaBy") @ExcludeMissing fun _mediaBy(): JsonField<String> = mediaBy
+
+        /**
+         * Returns the raw JSON value of [likedBy].
+         *
+         * Unlike [likedBy], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("likedBy") @ExcludeMissing fun _likedBy(): JsonField<String> = likedBy
 
         /**
          * Returns the raw JSON value of [sinceTime].
@@ -830,6 +1246,29 @@ private constructor(
         @JsonProperty("tweetIds")
         @ExcludeMissing
         fun _tweetIds(): JsonField<List<String>> = tweetIds
+
+        /**
+         * Returns the raw JSON value of [usernames].
+         *
+         * Unlike [usernames], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("usernames")
+        @ExcludeMissing
+        fun _usernames(): JsonField<List<String>> = usernames
+
+        /**
+         * Returns the raw JSON value of [listIds].
+         *
+         * Unlike [listIds], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("listIds") @ExcludeMissing fun _listIds(): JsonField<List<String>> = listIds
+
+        /**
+         * Returns the raw JSON value of [queries].
+         *
+         * Unlike [queries], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("queries") @ExcludeMissing fun _queries(): JsonField<List<String>> = queries
 
         /**
          * Returns the raw JSON value of [untilTime].
@@ -875,11 +1314,20 @@ private constructor(
             private var listId: JsonField<String> = JsonMissing.of()
             private var query: JsonField<String> = JsonMissing.of()
             private var queryType: JsonField<QueryType> = JsonMissing.of()
+            private var topic: JsonField<String> = JsonMissing.of()
+            private var imageShows: JsonField<String> = JsonMissing.of()
             private var quotesOf: JsonField<String> = JsonMissing.of()
             private var repliesTo: JsonField<String> = JsonMissing.of()
+            private var threadOf: JsonField<String> = JsonMissing.of()
+            private var repliesBy: JsonField<String> = JsonMissing.of()
+            private var mediaBy: JsonField<String> = JsonMissing.of()
+            private var likedBy: JsonField<String> = JsonMissing.of()
             private var sinceTime: JsonField<SinceTime> = JsonMissing.of()
             private var texts: JsonField<MutableList<String>>? = null
             private var tweetIds: JsonField<MutableList<String>>? = null
+            private var usernames: JsonField<MutableList<String>>? = null
+            private var listIds: JsonField<MutableList<String>>? = null
+            private var queries: JsonField<MutableList<String>>? = null
             private var untilTime: JsonField<UntilTime> = JsonMissing.of()
             private var username: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -892,11 +1340,20 @@ private constructor(
                 listId = body.listId
                 query = body.query
                 queryType = body.queryType
+                topic = body.topic
+                imageShows = body.imageShows
                 quotesOf = body.quotesOf
                 repliesTo = body.repliesTo
+                threadOf = body.threadOf
+                repliesBy = body.repliesBy
+                mediaBy = body.mediaBy
+                likedBy = body.likedBy
                 sinceTime = body.sinceTime
                 texts = body.texts.map { it.toMutableList() }
                 tweetIds = body.tweetIds.map { it.toMutableList() }
+                usernames = body.usernames.map { it.toMutableList() }
+                listIds = body.listIds.map { it.toMutableList() }
+                queries = body.queries.map { it.toMutableList() }
                 untilTime = body.untilTime
                 username = body.username
                 additionalProperties = body.additionalProperties.toMutableMap()
@@ -970,8 +1427,33 @@ private constructor(
             /** Sets [Builder.queryType] to an arbitrary JSON value. */
             fun queryType(queryType: JsonField<QueryType>) = apply { this.queryType = queryType }
 
+            /**
+             * Keep only posts about this topic, the same as the Actors' topic input. AI-powered
+             * analysis asks "Is this post about <topic>?" of each post & keeps scores of 0.5 or
+             * more. Only kept posts are analyzed & cost 2 credits each, & a post the filter drops
+             * costs nothing. topicFilter states the cutoff & counts. Send topic or imageShows, not
+             * both.
+             */
+            fun topic(topic: String) = topic(JsonField.of(topic))
+
+            /**
+             * Keep only posts whose photos show this, the same as the Actors' imageShows input.
+             * Send charts, screenshots, product_photos, memes or people, or describe it in words,
+             * such as a rocket. AI-powered analysis checks posts with photos X doesn't mark
+             * sensitive & keeps scores of 0.5 or more. Only kept posts are analyzed & cost 2
+             * credits each. imageFilter states the cutoff & counts. Send topic or imageShows, not
+             * both.
+             */
+            fun imageShows(imageShows: String) = imageShows(JsonField.of(imageShows))
+
             /** Analyze the quotes of 1 post. Send its ID or URL. */
             fun quotesOf(quotesOf: String) = quotesOf(JsonField.of(quotesOf))
+
+            /** Sets [Builder.topic] to an arbitrary JSON value. */
+            fun topic(topic: JsonField<String>) = apply { this.topic = topic }
+
+            /** Sets [Builder.imageShows] to an arbitrary JSON value. */
+            fun imageShows(imageShows: JsonField<String>) = apply { this.imageShows = imageShows }
 
             /** Sets [Builder.quotesOf] to an arbitrary JSON value. */
             fun quotesOf(quotesOf: JsonField<String>) = apply { this.quotesOf = quotesOf }
@@ -979,8 +1461,46 @@ private constructor(
             /** Analyze the replies in 1 post's conversation. Send its ID or URL. */
             fun repliesTo(repliesTo: String) = repliesTo(JsonField.of(repliesTo))
 
+            /**
+             * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID or
+             * URL. Send no other posts or search with it.
+             */
+            fun threadOf(threadOf: String) = threadOf(JsonField.of(threadOf))
+
+            /**
+             * Analyze 1 account's posts & replies, as its Replies tab shows them.
+             * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a user
+             * ID or a profile URL. Send no other posts or search with it.
+             */
+            fun repliesBy(repliesBy: String) = repliesBy(JsonField.of(repliesBy))
+
+            /**
+             * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+             * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a user ID
+             * or a profile URL. Send no other posts or search with it.
+             */
+            fun mediaBy(mediaBy: String) = mediaBy(JsonField.of(mediaBy))
+
+            /**
+             * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a handle,
+             * with or without @, a user ID or a profile URL. Send no other posts or search with it.
+             */
+            fun likedBy(likedBy: String) = likedBy(JsonField.of(likedBy))
+
             /** Sets [Builder.repliesTo] to an arbitrary JSON value. */
             fun repliesTo(repliesTo: JsonField<String>) = apply { this.repliesTo = repliesTo }
+
+            /** Sets [Builder.threadOf] to an arbitrary JSON value. */
+            fun threadOf(threadOf: JsonField<String>) = apply { this.threadOf = threadOf }
+
+            /** Sets [Builder.repliesBy] to an arbitrary JSON value. */
+            fun repliesBy(repliesBy: JsonField<String>) = apply { this.repliesBy = repliesBy }
+
+            /** Sets [Builder.mediaBy] to an arbitrary JSON value. */
+            fun mediaBy(mediaBy: JsonField<String>) = apply { this.mediaBy = mediaBy }
+
+            /** Sets [Builder.likedBy] to an arbitrary JSON value. */
+            fun likedBy(likedBy: JsonField<String>) = apply { this.likedBy = likedBy }
 
             /**
              * Inclusive start of the search, such as 2026-09-25T00:00:00Z. Unix seconds also work.
@@ -1023,9 +1543,43 @@ private constructor(
             /** Post IDs or post URLs to analyze, up to 100. */
             fun tweetIds(tweetIds: List<String>) = tweetIds(JsonField.of(tweetIds))
 
+            /**
+             * Analyze the posts of several accounts in 1 search. Send handles, with or without @,
+             * or profile URLs. username, when sent, joins them.
+             */
+            fun usernames(usernames: List<String>) = usernames(JsonField.of(usernames))
+
+            /**
+             * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+             * listId, when sent, joins them.
+             */
+            fun listIds(listIds: List<String>) = listIds(JsonField.of(listIds))
+
+            /**
+             * X searches to analyze as 1 search. A post matching any of them counts. Each takes the
+             * operators of query. query, when sent, joins them. X searches up to 512 characters,
+             * counted with the other search fields.
+             */
+            fun queries(queries: List<String>) = queries(JsonField.of(queries))
+
             /** Sets [Builder.tweetIds] to an arbitrary JSON value. */
             fun tweetIds(tweetIds: JsonField<List<String>>) = apply {
                 this.tweetIds = tweetIds.map { it.toMutableList() }
+            }
+
+            /** Sets [Builder.usernames] to an arbitrary JSON value. */
+            fun usernames(usernames: JsonField<List<String>>) = apply {
+                this.usernames = usernames.map { it.toMutableList() }
+            }
+
+            /** Sets [Builder.listIds] to an arbitrary JSON value. */
+            fun listIds(listIds: JsonField<List<String>>) = apply {
+                this.listIds = listIds.map { it.toMutableList() }
+            }
+
+            /** Sets [Builder.queries] to an arbitrary JSON value. */
+            fun queries(queries: JsonField<List<String>>) = apply {
+                this.queries = queries.map { it.toMutableList() }
             }
 
             /**
@@ -1037,6 +1591,42 @@ private constructor(
                 tweetIds =
                     (tweetIds ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tweetIds", it).add(tweetId)
+                    }
+            }
+
+            /**
+             * Adds a single [String] to [usernames].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addUsername(username: String) = apply {
+                usernames =
+                    (usernames ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("usernames", it).add(username)
+                    }
+            }
+
+            /**
+             * Adds a single [String] to [listIds].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addListId(listId: String) = apply {
+                listIds =
+                    (listIds ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("listIds", it).add(listId)
+                    }
+            }
+
+            /**
+             * Adds a single [String] to [queries].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addQuery(query: String) = apply {
+                queries =
+                    (queries ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("queries", it).add(query)
                     }
             }
 
@@ -1094,11 +1684,20 @@ private constructor(
                     listId,
                     query,
                     queryType,
+                    topic,
+                    imageShows,
                     quotesOf,
                     repliesTo,
+                    threadOf,
+                    repliesBy,
+                    mediaBy,
+                    likedBy,
                     sinceTime,
                     (texts ?: JsonMissing.of()).map { it.toImmutable() },
                     (tweetIds ?: JsonMissing.of()).map { it.toImmutable() },
+                    (usernames ?: JsonMissing.of()).map { it.toImmutable() },
+                    (listIds ?: JsonMissing.of()).map { it.toImmutable() },
+                    (queries ?: JsonMissing.of()).map { it.toImmutable() },
                     untilTime,
                     username,
                     additionalProperties.toMutableMap(),
@@ -1128,11 +1727,20 @@ private constructor(
             listId()
             query()
             queryType()?.validate()
+            topic()
+            imageShows()
             quotesOf()
             repliesTo()
+            threadOf()
+            repliesBy()
+            mediaBy()
+            likedBy()
             sinceTime()?.validate()
             texts()
             tweetIds()
+            usernames()
+            listIds()
+            queries()
             untilTime()?.validate()
             username()
             validated = true
@@ -1154,11 +1762,20 @@ private constructor(
                 (if (listId.asKnown() == null) 0 else 1) +
                 (if (query.asKnown() == null) 0 else 1) +
                 (queryType.asKnown()?.validity() ?: 0) +
+                (if (topic.asKnown() == null) 0 else 1) +
+                (if (imageShows.asKnown() == null) 0 else 1) +
                 (if (quotesOf.asKnown() == null) 0 else 1) +
                 (if (repliesTo.asKnown() == null) 0 else 1) +
+                (if (threadOf.asKnown() == null) 0 else 1) +
+                (if (repliesBy.asKnown() == null) 0 else 1) +
+                (if (mediaBy.asKnown() == null) 0 else 1) +
+                (if (likedBy.asKnown() == null) 0 else 1) +
                 (sinceTime.asKnown()?.validity() ?: 0) +
                 (texts.asKnown()?.size ?: 0) +
                 (tweetIds.asKnown()?.size ?: 0) +
+                (usernames.asKnown()?.size ?: 0) +
+                (listIds.asKnown()?.size ?: 0) +
+                (queries.asKnown()?.size ?: 0) +
                 (untilTime.asKnown()?.validity() ?: 0) +
                 (if (username.asKnown() == null) 0 else 1)
 
@@ -1175,11 +1792,20 @@ private constructor(
                 listId == other.listId &&
                 query == other.query &&
                 queryType == other.queryType &&
+                topic == other.topic &&
+                imageShows == other.imageShows &&
                 quotesOf == other.quotesOf &&
                 repliesTo == other.repliesTo &&
+                threadOf == other.threadOf &&
+                repliesBy == other.repliesBy &&
+                mediaBy == other.mediaBy &&
+                likedBy == other.likedBy &&
                 sinceTime == other.sinceTime &&
                 texts == other.texts &&
                 tweetIds == other.tweetIds &&
+                usernames == other.usernames &&
+                listIds == other.listIds &&
+                queries == other.queries &&
                 untilTime == other.untilTime &&
                 username == other.username &&
                 additionalProperties == other.additionalProperties
@@ -1194,11 +1820,20 @@ private constructor(
                 listId,
                 query,
                 queryType,
+                topic,
+                imageShows,
                 quotesOf,
                 repliesTo,
+                threadOf,
+                repliesBy,
+                mediaBy,
+                likedBy,
                 sinceTime,
                 texts,
                 tweetIds,
+                usernames,
+                listIds,
+                queries,
                 untilTime,
                 username,
                 additionalProperties,
@@ -1208,7 +1843,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{analysis=$analysis, baseline=$baseline, cursor=$cursor, limit=$limit, listId=$listId, query=$query, queryType=$queryType, quotesOf=$quotesOf, repliesTo=$repliesTo, sinceTime=$sinceTime, texts=$texts, tweetIds=$tweetIds, untilTime=$untilTime, username=$username, additionalProperties=$additionalProperties}"
+            "Body{analysis=$analysis, baseline=$baseline, cursor=$cursor, limit=$limit, listId=$listId, query=$query, queryType=$queryType, topic=$topic, imageShows=$imageShows, quotesOf=$quotesOf, repliesTo=$repliesTo, threadOf=$threadOf, repliesBy=$repliesBy, mediaBy=$mediaBy, likedBy=$likedBy, sinceTime=$sinceTime, texts=$texts, tweetIds=$tweetIds, usernames=$usernames, listIds=$listIds, queries=$queries, untilTime=$untilTime, username=$username, additionalProperties=$additionalProperties}"
     }
 
     /**
