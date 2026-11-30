@@ -15,6 +15,7 @@ readonly module="x-twitter-scraper-kotlin"
 readonly central_url="https://repo.maven.apache.org/maven2/com/xquik/api/$module"
 readonly local_repository="build/local-maven-repo"
 readonly signing_key_id="D2037E4157E62A59"
+readonly check_runner="burak-bayir"
 readonly version_pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
 
 dry_run=false
@@ -35,6 +36,23 @@ step() {
 refuse() {
     echo "$1" >&2
     exit 1
+}
+
+# The newest status that the check runner posted on the exact commit decides.
+# An older pass and another account's status never count.
+require_passed_check() {
+    local commit="$1" statuses login state
+    statuses="$(
+        gh api "repos/$repository/commits/$commit/statuses" --paginate \
+            --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"'
+    )" || refuse "GitHub did not return the statuses of $commit. Run gh auth status, then rerun."
+    while read -r login state; do
+        [[ "$login" == "$check_runner" ]] || continue
+        [[ "$state" == "success" ]] ||
+            refuse "The newest xquik-local-checks status of $commit is $state. Release after its checks pass."
+        return 0
+    done <<<"$statuses"
+    refuse "$commit has no xquik-local-checks status from $check_runner. Release after its checks pass."
 }
 
 if [[ "$dry_run" == false ]]; then
@@ -102,9 +120,9 @@ upload_to_central() {
 }
 
 step "Checking required tools"
-required_tools=(curl git jq unzip xmllint)
+required_tools=(curl gh git jq unzip xmllint)
 if [[ "$dry_run" == false ]]; then
-    required_tools+=(gh gpg security)
+    required_tools+=(gpg security)
 fi
 for tool in "${required_tools[@]}"; do
     command -v "$tool" >/dev/null 2>&1 || refuse "$tool is not installed. Install it, then rerun."
@@ -157,11 +175,9 @@ awk -v version="$version" '
 grep -q '[^[:space:]]' "$notes_file" ||
     refuse "CHANGELOG.md has no section for $version. Add one, then rerun."
 
-if [[ "$dry_run" == false ]]; then
-    step "Checking GitHub CLI access"
-    gh auth status --hostname github.com >/dev/null 2>&1 ||
-        refuse "The GitHub CLI is not signed in. Run gh auth login, then rerun."
-fi
+step "Checking GitHub CLI access"
+gh auth status --hostname github.com >/dev/null 2>&1 ||
+    refuse "The GitHub CLI is not signed in. Run gh auth login, then rerun."
 
 step "Checking Maven Central for $group $version"
 if central_has_version; then
@@ -181,8 +197,8 @@ else
     fi
 fi
 
-step "Running bin/check-local"
-bin/check-local
+step "Checking that the checks passed on this commit"
+require_passed_check "$(git rev-parse HEAD)"
 
 step "Auditing dependencies for known vulnerabilities"
 ./scripts/audit

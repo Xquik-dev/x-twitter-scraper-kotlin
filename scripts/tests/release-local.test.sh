@@ -174,6 +174,18 @@ esac
 EOF
     fake gh <<'EOF'
 #!/bin/sh
+if [ "$1" = "api" ]; then
+    echo "$2" >>"$FAKE_LOGS/gh-api"
+    [ -z "${FAKE_API_FAILS:-}" ] || exit 1
+    passed='[{"context":"xquik-local-checks","state":"success","creator":{"login":"burak-bayir"}}]'
+    previous=""
+    for argument in "$@"; do
+        [ "$previous" != "--jq" ] || filter="$argument"
+        previous="$argument"
+    done
+    printf '%s' "${FAKE_STATUSES:-$passed}" | jq -r "$filter"
+    exit
+fi
 [ "$1" = "release" ] || exit 0
 line=""
 previous=""
@@ -256,7 +268,7 @@ test_a_dry_run_needs_no_keychain_variable_prints_the_listing_and_releases_nothin
 $listing
 Dry run finished. Nothing was published, tagged or released." "stdout"
     assert_contains "$run_stdout" "Maven Central does not have com.xquik.api 9.9.9 yet. A release uploads it." "stdout"
-    assert_equal "ran" "$(log_of check-local)" "the check runs"
+    assert_equal "" "$(log_of check-local)" "the check runs"
     assert_equal "ran" "$(log_of audit)" "the audit runs"
     assert_equal "$local_build" "$(log_of gradlew)" "the Gradle calls"
     assert_equal "" "$(log_of security)" "the Keychain calls"
@@ -274,7 +286,7 @@ test_a_release_uploads_with_secrets_in_the_environment_then_verifies_tags_and_re
     assert_equal 0 "$run_status" "the exit code"
     assert_contains "$run_stdout" "$listing" "stdout"
     assert_ends_with "$run_stdout" "Released com.xquik.api 9.9.9 to Maven Central and GitHub." "stdout"
-    assert_equal "ran" "$(log_of check-local)" "the check runs"
+    assert_equal "" "$(log_of check-local)" "the check runs"
     assert_equal "ran" "$(log_of audit)" "the audit runs"
     assert_equal "$local_build
 $upload" "$(log_of gradlew)" "the Gradle calls"
@@ -286,6 +298,8 @@ signingInMemoryKeyPassword=$signing_passphrase" "$(log_of gradlew-secrets)" "the
     assert_no_secret_leaked
     assert_equal "https://repo.maven.apache.org/maven2/com/xquik/api/x-twitter-scraper-kotlin/9.9.9/x-twitter-scraper-kotlin-9.9.9.pom" \
         "$(log_of curl)" "the Maven Central lookup"
+    assert_equal "repos/Xquik-dev/x-twitter-scraper-kotlin/commits/$(sandbox_git rev-parse HEAD)/statuses" \
+        "$(log_of gh-api)" "the status lookup"
     assert_equal "v9.9.9" "$(log_of verify-release-signature)" "the signature checks"
     assert_equal "$release_tags" "$(origin_tags)" "the tags on origin"
     assert_equal "$release" "$(log_of gh)" "the GitHub release calls"
@@ -357,6 +371,90 @@ test_a_central_error_stops_the_release_before_the_checks() {
     assert_equal "Maven Central answered HTTP 503. Retry later." "$run_stderr" "stderr"
     assert_equal "" "$(log_of check-local)" "the check runs"
     assert_nothing_released
+}
+
+commit_status() {
+    printf '{"context":"%s","state":"%s","creator":{"login":"%s"}}' "$1" "$2" "$3"
+}
+
+release_stops_on_statuses() {
+    local statuses="$1" message="$2"
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "FAKE_STATUSES=[$statuses]"
+    )
+
+    run_in_repo bin/release-local
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "${message//COMMIT/$(sandbox_git rev-parse HEAD)}" "$run_stderr" "stderr"
+    assert_equal "" "$(log_of check-local)" "the check runs"
+    assert_equal "" "$(log_of audit)" "the audit runs"
+    assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+    assert_nothing_released
+}
+
+readonly no_status="COMMIT has no xquik-local-checks status from burak-bayir. Release after its checks pass."
+
+test_a_commit_without_a_status_stops_the_release() {
+    release_stops_on_statuses "" "$no_status"
+}
+
+test_a_pass_from_another_account_stops_the_release() {
+    release_stops_on_statuses "$(commit_status xquik-local-checks success someone-else)" "$no_status"
+}
+
+test_a_pass_of_another_context_stops_the_release() {
+    release_stops_on_statuses "$(commit_status another-check success burak-bayir)" "$no_status"
+}
+
+test_a_failure_newer_than_a_pass_stops_the_release() {
+    release_stops_on_statuses \
+        "$(commit_status xquik-local-checks failure burak-bayir),$(commit_status xquik-local-checks success burak-bayir)" \
+        "The newest xquik-local-checks status of COMMIT is failure. Release after its checks pass."
+}
+
+test_checks_that_still_run_stop_the_release() {
+    release_stops_on_statuses \
+        "$(commit_status xquik-local-checks pending burak-bayir),$(commit_status xquik-local-checks success burak-bayir)" \
+        "The newest xquik-local-checks status of COMMIT is pending. Release after its checks pass."
+}
+
+test_a_failure_from_another_account_does_not_hide_the_pass() {
+    prepare_release
+    run_env+=(
+        "FAKE_STATUSES=[$(commit_status xquik-local-checks failure someone-else),$(commit_status xquik-local-checks success burak-bayir)]"
+    )
+
+    run_in_repo bin/release-local --dry-run
+
+    assert_equal "" "$run_stderr" "stderr"
+    assert_equal 0 "$run_status" "the exit code"
+}
+
+test_a_dry_run_also_needs_the_recorded_pass() {
+    prepare_release
+    run_env+=("FAKE_STATUSES=[]")
+
+    run_in_repo bin/release-local --dry-run
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "${no_status//COMMIT/$(sandbox_git rev-parse HEAD)}" "$run_stderr" "stderr"
+    assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+}
+
+test_a_github_error_stops_the_release() {
+    prepare_release
+    run_env+=("FAKE_API_FAILS=1")
+
+    run_in_repo bin/release-local --dry-run
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "GitHub did not return the statuses of $(sandbox_git rev-parse HEAD). Run gh auth status, then rerun." \
+        "$run_stderr" "stderr"
+    assert_equal "" "$(log_of gradlew)" "the Gradle calls"
 }
 
 test_a_tag_that_origin_already_has_stops_the_run() {
