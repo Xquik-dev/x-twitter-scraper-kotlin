@@ -104,7 +104,7 @@ EOF
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"$FAKE_LOGS/leaks"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"$FAKE_LOGS/leaks" || true
 case "$1" in
     publishAllPublicationsToLocalFileSystemRepository)
         mkdir -p build/local-maven-repo
@@ -154,7 +154,7 @@ EOF
     fake security <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/security"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     "find-generic-password -s example-token") echo '    "acct"<blob>="$token_username"' ;;
     "find-generic-password -s example-token -w") echo "$token_password" ;;
@@ -166,7 +166,7 @@ EOF
     fake gpg <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/gpg"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks"
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     *--export-secret-keys*)
         cat >>"\$FAKE_LOGS/gpg-stdin"
