@@ -105,6 +105,26 @@ test_a_readme_without_the_note_stops_before_any_build() {
     assert_equal "" "$(log_of gradlew)" "the Gradle calls"
 }
 
+test_preparing_puts_the_readme_into_the_project_and_builds_nothing() {
+    prepare_published
+
+    run_in_repo scripts/check-published --prepare
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_contains "$(cat "$sandbox_repo/published/build.gradle.kts")" 'implementation("com.example:sdk:1.0.0")' "the Gradle build"
+    assert_contains "$(cat "$sandbox_repo/published/src/main/kotlin/ReadmeSearch.kt")" "Client.run();" "the README program"
+    assert_equal "" "$(log_of gradlew)$(log_of curl)" "the builds and downloads"
+}
+
+test_an_unknown_option_stops_with_the_usage_line() {
+    prepare_published
+
+    run_in_repo scripts/check-published --force
+
+    assert_equal 2 "$run_status" "the exit code"
+    assert_equal "Unknown option --force. Run scripts/check-published or scripts/check-published --prepare." "$run_stderr" "stderr"
+}
+
 test_a_build_that_resolves_another_jackson_fails() {
     prepare_published
     run_env+=("FAKE_JACKSON=2.22.1")

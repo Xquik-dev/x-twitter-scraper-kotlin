@@ -20,6 +20,17 @@ fail() {
     exit 1
 }
 
+prepare_only=false
+for argument in "$@"; do
+    case "$argument" in
+        --prepare) prepare_only=true ;;
+        *)
+            echo "Unknown option $argument. Run scripts/check-published or scripts/check-published --prepare." >&2
+            exit 2
+            ;;
+    esac
+done
+
 sha512() {
     if command -v sha512sum >/dev/null 2>&1; then
         sha512sum "$@"
@@ -54,14 +65,26 @@ search="$(fenced "Scrape tweets" kotlin 1)"
 jackson="$(sed -n 's/.*jackson-bom:\([0-9.]*\)".*/\1/p' <<<"$gradle_platform")"
 [[ -n "$jackson" ]] || fail "The Gradle block for Jackson names no jackson-bom version. Fix README.md, then rerun."
 
+# Puts the README's lines and program into the customer project in folder $1.
+prepare() {
+    local project="$1"
+    {
+        echo 'package readme.search'
+        echo "$search"
+    } >"$project/src/main/kotlin/ReadmeSearch.kt"
+    place "$project/build.gradle.kts" "    // The README's Gradle lines go here." "$gradle_dependency"$'\n'"$gradle_platform"
+    place "$project/pom.xml" "    <!-- The README's dependency goes here. -->" "$maven_dependency"
+    place "$project/pom.xml" "  <!-- The README's dependencyManagement goes here. -->" "$maven_platform"
+}
+
+# CodeQL prepares the project in its own copy of the repository, so its traced build compiles it.
+if [[ "$prepare_only" == true ]]; then
+    prepare published
+    exit 0
+fi
+
 cp -R published "$workspace/gradle"
-{
-    echo 'package readme.search'
-    echo "$search"
-} >"$workspace/gradle/src/main/kotlin/ReadmeSearch.kt"
-place "$workspace/gradle/build.gradle.kts" "    // The README's Gradle lines go here." "$gradle_dependency"$'\n'"$gradle_platform"
-place "$workspace/gradle/pom.xml" "    <!-- The README's dependency goes here. -->" "$maven_dependency"
-place "$workspace/gradle/pom.xml" "  <!-- The README's dependencyManagement goes here. -->" "$maven_platform"
+prepare "$workspace/gradle"
 
 # Compares what the customer program printed with what it must print.
 verify() {
