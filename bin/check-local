@@ -173,6 +173,10 @@ start_check "Reproducible Maven artifacts" "reproducible artifacts" "Remove the 
 ./scripts/check-reproducible
 pass_check
 
+start_check "Customer project on the published artifact" "published artifact" "Fix the customer project or the README lines it names above, then rerun."
+./scripts/check-published
+pass_check
+
 start_check "CodeQL security-extended queries" "CodeQL" "Fix the CodeQL error or results above, then rerun."
 ./scripts/codeql
 pass_check

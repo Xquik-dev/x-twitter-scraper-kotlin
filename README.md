@@ -20,7 +20,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 Add the Gradle dependency from [Maven Central](https://central.sonatype.com/artifact/com.xquik.api/x-twitter-scraper-kotlin).
 
 ```kotlin
-implementation("com.xquik.api:x-twitter-scraper-kotlin:0.10.0")
+implementation("com.xquik.api:x-twitter-scraper-kotlin:0.9.3")
 ```
 
 Or add the Maven dependency.
@@ -29,8 +29,33 @@ Or add the Maven dependency.
 <dependency>
   <groupId>com.xquik.api</groupId>
   <artifactId>x-twitter-scraper-kotlin</artifactId>
-  <version>0.10.0</version>
+  <version>0.9.3</version>
 </dependency>
+```
+
+### Use the fixed Jackson
+
+Version 0.9.3 depends on Jackson 2.22.1, which has [7 known advisories](https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core), 5 of them high.
+Jackson 2.22.3 fixes all 7. Import its BOM to use it. Your code stays the same.
+
+```kotlin
+implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.3"))
+```
+
+With Maven, import the same BOM in `dependencyManagement`.
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson</groupId>
+      <artifactId>jackson-bom</artifactId>
+      <version>2.22.3</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
 ```
 
 ## Scrape tweets with the Twitter Kotlin client

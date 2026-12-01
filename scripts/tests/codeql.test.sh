@@ -11,6 +11,11 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/support.sh"
 
 prepare_codeql() {
     copy_file scripts/codeql
+    stub scripts/check-published <<'EOF'
+#!/bin/sh
+echo "$PWD $*" >>"$FAKE_LOGS/check-published"
+[ -z "${FAKE_PREPARE_FAILS:-}" ]
+EOF
     write_file example-core/src/main/kotlin/Client.kt <<'EOF'
 class Client
 EOF
@@ -98,13 +103,15 @@ test_codeql_scans_a_copy_and_leaves_the_working_tree_alone() {
     assert_equal "codeql/java-queries@1.11.12:codeql-suites/java-security-extended.qls" "$(log_of codeql-suite)" "the query suite"
     assert_equal "codeql/no-code-comments" "$(log_of codeql-pack-install)" "the installed comment queries"
     assert_equal "codeql/no-code-comments" "$(log_of codeql-comment-queries)" "the comment queries"
-    assert_equal "./gradlew clean classes --no-daemon --no-build-cache --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process" \
-        "$(log_of codeql-build)" "the traced build"
+    assert_equal "./scripts/codeql-build" "$(log_of codeql-build)" "the traced build"
+    assert_equal "$(cd -- "$sandbox/tmp" && pwd -P)" "$(log_of check-published | sed 's|/xquik-[^/]*/source --prepare$||')" \
+        "the folder that holds the prepared copy"
     assert_equal "./.gitignore
 ./example-core/src/main/java/Options.java
 ./example-core/src/main/kotlin/Client.kt
 ./example-core/src/test/kotlin/ClientTest.kt
 ./notes-in-progress.txt
+./scripts/check-published
 ./scripts/codeql" "$(log_of codeql-copied-files)" "the copied files"
     assert_not_contains "$(log_of codeql-source-root)" "$sandbox_repo" "the scanned folder"
     assert_equal "$tree_before" "$(sandbox_git status --porcelain)" "the working tree"
@@ -187,6 +194,32 @@ test_a_build_that_compiles_no_kotlin_file_fails_the_run() {
     assert_equal "CodeQL scanned 1 of 2 Java and Kotlin source files. Fix the build above so it compiles every file." \
         "$run_stderr" "stderr"
     assert_equal "" "$(log_of codeql-suite)" "the query runs"
+}
+
+test_the_traced_build_compiles_the_sdk_and_the_customer_project() {
+    copy_file scripts/codeql-build
+    stub gradlew <<'EOF'
+#!/bin/sh
+echo "$*" >>"$FAKE_LOGS/gradlew"
+EOF
+    commit_repo
+
+    run_in_repo scripts/codeql-build
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "clean classes --no-daemon --no-build-cache --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process
+-p published classes --no-daemon --no-build-cache --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process" \
+        "$(log_of gradlew)" "the Gradle calls"
+}
+
+test_a_project_that_cannot_be_prepared_fails_the_run() {
+    prepare_codeql
+    run_env+=("FAKE_PREPARE_FAILS=1")
+
+    run_in_repo scripts/codeql
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "" "$(log_of codeql-build)" "the traced build"
 }
 
 test_a_failing_traced_build_fails_the_run() {
