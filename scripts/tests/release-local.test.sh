@@ -104,7 +104,7 @@ EOF
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"$FAKE_LOGS/leaks" || true
 case "$1" in
     publishAllPublicationsToLocalFileSystemRepository)
         mkdir -p build/local-maven-repo
@@ -154,7 +154,7 @@ EOF
     fake security <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/security"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     "find-generic-password -s example-token") echo '    "acct"<blob>="$token_username"' ;;
     "find-generic-password -s example-token -w") echo "$token_password" ;;
@@ -166,7 +166,7 @@ EOF
     fake gpg <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/gpg"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     *--export-secret-keys*)
         cat >>"\$FAKE_LOGS/gpg-stdin"
@@ -177,6 +177,8 @@ esac
 EOF
     fake gh <<'EOF'
 #!/bin/sh
+[ "${EXPECTED_GH_TOKEN-}" = "${GH_TOKEN-}" ] || echo "gh token" >>"$FAKE_LOGS/leaks"
+[ -z "${GITHUB_TOKEN-}" ] || echo "gh saw GITHUB_TOKEN" >>"$FAKE_LOGS/leaks"
 if [ "$1" = "api" ]; then
     echo "$2" >>"$FAKE_LOGS/gh-api"
     [ -z "${FAKE_API_FAILS:-}" ] || exit 1
@@ -473,6 +475,60 @@ test_a_github_error_stops_the_release() {
     assert_equal "GitHub did not return the statuses of $(sandbox_git rev-parse HEAD). Run gh auth status, then rerun." \
         "$run_stderr" "stderr"
     assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+}
+
+# Each route is a caller setting that could read, print or export a secret.
+use_route() {
+    case "$1" in
+        plain) ;;
+        allexport) run_env+=("SHELLOPTS=allexport") ;;
+        xtrace) run_env+=("SHELLOPTS=xtrace") ;;
+        set-function) run_env+=("SHELLOPTS=allexport" "BASH_FUNC_set%%=() { :; }") ;;
+        unset-function) run_env+=("BASH_FUNC_unset%%=() { :; }") ;;
+        exec-function) run_env+=("BASH_FUNC_exec%%=() { :; }") ;;
+        security-function)
+            run_env+=("BASH_FUNC_security%%=() { echo 'security function' >>\"\$FAKE_LOGS/leaks\"; command security \"\$@\"; }")
+            ;;
+        startup-file)
+            echo "set -a" >"$sandbox/startup"
+            run_env+=("BASH_ENV=$sandbox/startup")
+            ;;
+    esac
+}
+
+test_no_caller_setting_shows_a_secret_to_another_command() {
+    local route launch secret
+    local -a launches launch_words
+    for route in plain allexport xtrace set-function unset-function exec-function security-function startup-file; do
+        launches=("" "bash")
+        [[ "$route" != plain ]] || launches+=("bash -x" "bash -px")
+        for launch in "${launches[@]}"; do
+            remove_sandbox
+            create_sandbox
+            prepare_release
+            # The sandbox starts bash through sh, and some sh drop the environment names that carry functions.
+            ln -sf -- "$(type -P bash)" "$sandbox_bin/bash"
+            run_env+=(
+                "MAVEN_KEYCHAIN_SERVICE=example-token"
+                "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+                "GH_TOKEN=not-a-real-github-token"
+                "EXPECTED_GH_TOKEN=not-a-real-github-token"
+                "GITHUB_TOKEN=not-a-real-github-token"
+                "status_token=exported-fixture"
+            )
+            use_route "$route"
+
+            read -ra launch_words <<<"$launch"
+            run_in_repo ${launch_words[@]+"${launch_words[@]}"} bin/release-local
+
+            assert_equal 0 "$run_status" "the exit code of $route through ${launch:-its path}"
+            assert_equal "" "$(log_of leaks)" "the secrets a command saw of $route through ${launch:-its path}"
+            assert_equal "$release" "$(log_of gh)" "the GitHub release calls"
+            for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key" not-a-real-github-token; do
+                assert_not_contains "$run_stdout$run_stderr" "$secret" "the output of $route through ${launch:-its path}"
+            done
+        done
+    done
 }
 
 test_a_tag_that_origin_already_has_stops_the_run() {
