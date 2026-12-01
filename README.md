@@ -151,16 +151,21 @@ System properties override environment variables.
 Call `async()` to use suspending methods.
 
 ```kotlin
+import com.x_twitter_scraper.api.client.okhttp.XTwitterScraperOkHttpClient
 import com.x_twitter_scraper.api.models.x.tweets.TweetSearchParams
-import kotlinx.coroutines.runBlocking
 
-val params = TweetSearchParams.builder()
-    .q("from:NASA")
-    .limit(10L)
-    .build()
+suspend fun main() {
+    val client = XTwitterScraperOkHttpClient.fromEnv()
 
-val result = runBlocking { client.async().x().tweets().search(params) }
-println(result)
+    val params = TweetSearchParams.builder()
+        .q("from:NASA")
+        .limit(10L)
+        .build()
+
+    println(client.async().x().tweets().search(params))
+
+    client.close()
+}
 ```
 
 ## Configure retries
