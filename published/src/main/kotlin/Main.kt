@@ -17,7 +17,7 @@ const val MONITOR =
 fun jar(name: String) =
     println("JACKSON " + File(Class.forName(name).protectionDomain.codeSource.location.toURI()).name)
 
-fun main() {
+suspend fun main() {
     jar("com.fasterxml.jackson.core.JsonFactory")
     jar("com.fasterxml.jackson.databind.ObjectMapper")
     jar("com.fasterxml.jackson.annotation.JsonProperty")
@@ -48,6 +48,7 @@ fun main() {
     System.setProperty("xtwitterscraper.baseUrl", "http://127.0.0.1:${server.address.port}/api/v1")
 
     readme.search.main()
+    readme.coroutines.main()
 
     val client: XTwitterScraperClient = XTwitterScraperOkHttpClient.fromEnv()
     val result: TweetSearchResponse =

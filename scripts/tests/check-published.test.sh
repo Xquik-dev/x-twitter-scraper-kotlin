@@ -41,6 +41,12 @@ $1
 import example.Client;
 Client.run();
 \`\`\`
+
+## Use coroutines
+
+\`\`\`kotlin
+Client.suspend();
+\`\`\`
 EOF
 }
 
@@ -51,11 +57,12 @@ prepare_published() {
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
-cat "$2/build.gradle.kts" "$2/pom.xml" "$2/src/main/kotlin/ReadmeSearch.kt" >>"$FAKE_LOGS/project"
+cat "$2/build.gradle.kts" "$2/pom.xml" "$2/src/main/kotlin/ReadmeSearch.kt" "$2/src/main/kotlin/ReadmeCoroutines.kt" >>"$FAKE_LOGS/project"
 version="${FAKE_JACKSON:-2.22.3}"
 for name in core databind datatype-jdk8 datatype-jsr310 module-kotlin; do
     echo "JACKSON jackson-$name-$version.jar"
 done
+echo "REQUEST GET /api/v1/x/tweets/search?q=from%3ANASA&limit=10 "
 echo "TWEET ${FAKE_TWEET:-4772c3bcc39f6520f09f9a80}"
 echo "MONITOR 2026-11-30T10:00Z [tweet.new]"
 echo "ERROR NotFoundException 404"
@@ -82,6 +89,7 @@ test_the_customer_project_holds_the_lines_of_the_readme() {
     assert_contains "$(log_of project)" "<dependencyManagement></dependencyManagement>" "the Maven build"
     assert_contains "$(log_of project)" "<dependency></dependency>" "the Maven build"
     assert_contains "$(log_of project)" "Client.run();" "the README program"
+    assert_contains "$(log_of project)" "Client.suspend();" "the README coroutine program"
     assert_not_contains "$(log_of project)" "go here" "the marks"
 }
 
