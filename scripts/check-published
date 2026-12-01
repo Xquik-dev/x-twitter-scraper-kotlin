@@ -87,6 +87,7 @@ cp -R published "$workspace/gradle"
 prepare "$workspace/gradle"
 
 # Compares what the customer program printed with what it must print.
+# The program prints the tweet as UTF-8 bytes in hexadecimal, so the locale of the machine changes no line.
 verify() {
     local name="$1" output="$2" wanted
     cat -- "$output"
@@ -96,7 +97,7 @@ verify() {
         "JACKSON jackson-datatype-jdk8-$jackson.jar" \
         "JACKSON jackson-datatype-jsr310-$jackson.jar" \
         "JACKSON jackson-module-kotlin-$jackson.jar" \
-        "TWEET Grüße 🚀" \
+        "TWEET 4772c3bcc39f6520f09f9a80" \
         "MONITOR 2026-11-30T10:00Z [tweet.new]" \
         "ERROR NotFoundException 404"; do
         grep -qxF -- "$wanted" "$output" || fail "The customer project built with $name did not print $wanted."
@@ -110,7 +111,7 @@ verify Gradle "$workspace/gradle.out"
 
 echo "==> Building the same project with Maven"
 mkdir "$workspace/maven"
-curl --fail --silent --show-error --location --retry 3 --proto '=https' --output "$workspace/maven.tar.gz" "$maven_url" ||
+curl --fail --silent --show-error --location --connect-timeout 10 --max-time 300 --retry 3 --proto '=https' --output "$workspace/maven.tar.gz" "$maven_url" ||
     fail "Maven $maven_version did not download. Check the network, then rerun."
 echo "$maven_sha512  $workspace/maven.tar.gz" | sha512 --check --status ||
     fail "The Maven $maven_version archive does not have the pinned SHA-512. Nothing in it was run."

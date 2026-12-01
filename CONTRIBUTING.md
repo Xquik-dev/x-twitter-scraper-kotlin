@@ -251,6 +251,7 @@ It runs the dependency audit, then builds the Maven artifacts.
 It signs and uploads them to Maven Central, or skips the upload when Maven Central already has that version.
 It verifies the published signature, then pushes the tag.
 Last, it creates the GitHub release from the matching CHANGELOG section.
+The README names the new version in a commit after the upload, since `scripts/check-published` needs that version on Maven Central.
 
 Run `bin/release-local --dry-run` first.
 It needs the same recorded pass, audits the dependencies, builds the artifacts, and prints the coordinates, the POM listing fields, and the files of each module.
