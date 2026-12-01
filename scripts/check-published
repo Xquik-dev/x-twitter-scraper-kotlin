@@ -66,6 +66,21 @@ coroutines="$(fenced "Use coroutines" kotlin 1)"
 jackson="$(sed -n 's/.*jackson-bom:\([0-9.]*\)".*/\1/p' <<<"$gradle_platform")"
 [[ -n "$jackson" ]] || fail "The Gradle block for Jackson names no jackson-bom version. Fix README.md, then rerun."
 
+# A release moves every version the README names at once, so each one must equal the install line's.
+sdk="$(sed -n 's/^implementation("[^"]*:\([0-9][0-9.]*\)")$/\1/p' <<<"$gradle_dependency")"
+[[ -n "$sdk" ]] || fail "The Gradle install line names no version. Fix README.md, then rerun."
+same_version() {
+    local found
+    while read -r found; do
+        [[ "$found" == "$sdk" ]] ||
+            fail "README.md names version $found in its $1, but its install line names $sdk. Make them equal, then rerun."
+    done
+}
+same_version "Maven dependency" < <(sed -n 's#.*<version>\([0-9][0-9.]*\)</version>.*#\1#p' <<<"$maven_dependency")
+same_version "signature commands" < <(sed -n 's/^version=\([0-9][0-9.]*\)$/\1/p' README.md)
+same_version "Jackson note" < <(sed -n 's/^Version \([0-9][0-9.]*\) depends on Jackson.*/\1/p' README.md)
+same_version "API reference link" < <(grep -o 'x-twitter-scraper-[a-z]*-core/[0-9][0-9.]*' README.md | sed 's#.*/##')
+
 # Puts the README's lines and program into the customer project in folder $1.
 prepare() {
     local project="$1"
