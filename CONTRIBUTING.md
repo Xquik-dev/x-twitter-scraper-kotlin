@@ -123,7 +123,7 @@ The status counts the checks that passed, and it reports success only after ever
 Pass `--no-status` to skip the status.
 
 When `git config checklocal.runner` names a command, `bin/check-local` runs that command with the checkout path and its own arguments instead, so a maintainer can run the checks on another machine.
-`bin/release-local` runs its checks the same way.
+`bin/release-local` doesn't run it and needs its recorded pass instead.
 Set `CHECK_LOCAL_HERE=1` to run them here anyway.
 
 Run a single gate with its script in `scripts/`.
@@ -246,13 +246,15 @@ GitHub Actions does not publish packages.
 
 The script refuses unless `main` is clean and matches `origin/main`.
 It reads the version from `build.gradle.kts` and refuses when its `v*` tag already exists.
-It runs `bin/check-local` and the dependency audit, then builds the Maven artifacts.
+It also refuses unless the newest `xquik-local-checks` status that the maintainer account posted on that exact commit is a success, so run `bin/check-local` on `main` first.
+It runs the dependency audit, then builds the Maven artifacts.
 It signs and uploads them to Maven Central, or skips the upload when Maven Central already has that version.
 It verifies the published signature, then pushes the tag.
 Last, it creates the GitHub release from the matching CHANGELOG section.
+The README names the new version in a commit after the upload, since `scripts/check-published` needs that version on Maven Central.
 
 Run `bin/release-local --dry-run` first.
-It runs every check, builds the artifacts, and prints the coordinates, the POM listing fields, and the files of each module.
+It needs the same recorded pass, audits the dependencies, builds the artifacts, and prints the coordinates, the POM listing fields, and the files of each module.
 It uploads, tags, and releases nothing.
 
 The Central Portal token and the signing key passphrase come from 2 macOS Keychain items.

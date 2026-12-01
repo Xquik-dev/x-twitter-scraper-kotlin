@@ -54,7 +54,8 @@ suspend fun main() {
     val result: TweetSearchResponse =
         client.x().tweets().search(TweetSearchParams.builder().q("from:elonmusk").build())
     result.validate()
-    println("TWEET ${result.asPaginatedTweets().tweets()[0].text()}")
+    val text = result.asPaginatedTweets().tweets()[0].text()
+    println("TWEET " + java.util.HexFormat.of().formatHex(text.encodeToByteArray()))
 
     val monitor =
         client.monitors().create(

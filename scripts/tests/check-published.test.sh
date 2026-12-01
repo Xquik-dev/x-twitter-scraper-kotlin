@@ -63,7 +63,7 @@ for name in core databind datatype-jdk8 datatype-jsr310 module-kotlin; do
     echo "JACKSON jackson-$name-$version.jar"
 done
 echo "REQUEST GET /api/v1/x/tweets/search?q=from%3ANASA&limit=10 "
-echo "TWEET Grüße 🚀"
+echo "TWEET ${FAKE_TWEET:-4772c3bcc39f6520f09f9a80}"
 echo "MONITOR 2026-11-30T10:00Z [tweet.new]"
 echo "ERROR NotFoundException 404"
 EOF
@@ -142,6 +142,16 @@ test_a_build_that_resolves_another_jackson_fails() {
     assert_equal 1 "$run_status" "the exit code"
     assert_equal "The customer project built with Gradle did not print JACKSON jackson-core-2.22.3.jar." "$run_stderr" "stderr"
     assert_equal "" "$(log_of curl)" "the downloads"
+}
+
+test_a_program_that_reads_another_text_fails() {
+    prepare_published
+    run_env+=("FAKE_TWEET=47723f3f65203f")
+
+    run_in_repo scripts/check-published
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "The customer project built with Gradle did not print TWEET 4772c3bcc39f6520f09f9a80." "$run_stderr" "stderr"
 }
 
 run_tests
