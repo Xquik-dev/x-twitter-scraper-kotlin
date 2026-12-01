@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Xquik contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+
+readonly flags=(--no-daemon --no-build-cache --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process)
+
+./gradlew clean classes "${flags[@]}"
+./gradlew -p published classes "${flags[@]}"

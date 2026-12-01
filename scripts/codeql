@@ -32,12 +32,15 @@ git ls-files --cached --others --exclude-standard -z |
     tar --null -T - -cf - |
     tar -xf - -C "$source_root"
 
+echo "==> Preparing the customer project in the copy"
+(cd -- "$source_root" && ./scripts/check-published --prepare)
+
 echo "==> Building the CodeQL database"
 codeql database create "$database" \
     --language=java-kotlin \
     --source-root="$source_root" \
     --threads=0 \
-    --command="./gradlew clean classes --no-daemon --no-build-cache --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process"
+    --command="./scripts/codeql-build"
 
 source_count="$(
     find "$source_root" -path '*/src/main/*' -type f \( -name '*.kt' -o -name '*.java' \) |

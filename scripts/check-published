@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Xquik contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+
+workspace="$(mktemp -d "${TMPDIR:-/tmp}/xquik-kotlin-published.XXXXXX")"
+trap 'rm -rf -- "${workspace:?}"' EXIT
+
+readonly maven_version="3.9.16"
+readonly maven_sha512="831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6"
+readonly maven_url="https://repo1.maven.org/maven2/org/apache/maven/apache-maven/$maven_version/apache-maven-$maven_version-bin.tar.gz"
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+prepare_only=false
+for argument in "$@"; do
+    case "$argument" in
+        --prepare) prepare_only=true ;;
+        *)
+            echo "Unknown option $argument. Run scripts/check-published or scripts/check-published --prepare." >&2
+            exit 2
+            ;;
+    esac
+done
+
+sha512() {
+    if command -v sha512sum >/dev/null 2>&1; then
+        sha512sum "$@"
+    else
+        shasum -a 512 "$@"
+    fi
+}
+
+# Prints fenced block number $3 of language $2 from the README section whose heading starts with $1.
+fenced() {
+    awk -v heading="## $1" -v fence="\`\`\`$2" -v wanted="$3" '
+        /^## / && !open { inside = index($0, heading) == 1 }
+        inside && $0 == fence { open = 1; seen++; next }
+        open && $0 == "```" { open = 0; next }
+        open && seen == wanted { print; found = 1 }
+        END { exit !found }
+    ' README.md || fail "README.md has no $2 block $3 under its heading that starts with $1. Add it, or update scripts/check-published."
+}
+
+# Replaces the line $2 of file $1 with the text $3.
+place() {
+    grep -qxF -- "$2" "$1" || fail "$1 has no line that reads $2. Add it, then rerun."
+    BLOCK="$3" awk -v mark="$2" '$0 == mark { print ENVIRON["BLOCK"]; next } { print }' "$1" >"$1.placed"
+    mv -- "$1.placed" "$1"
+}
+
+gradle_dependency="$(fenced "Install" kotlin 1)"
+gradle_platform="$(fenced "Install" kotlin 2)"
+maven_dependency="$(fenced "Install" xml 1)"
+maven_platform="$(fenced "Install" xml 2)"
+search="$(fenced "Scrape tweets" kotlin 1)"
+jackson="$(sed -n 's/.*jackson-bom:\([0-9.]*\)".*/\1/p' <<<"$gradle_platform")"
+[[ -n "$jackson" ]] || fail "The Gradle block for Jackson names no jackson-bom version. Fix README.md, then rerun."
+
+# Puts the README's lines and program into the customer project in folder $1.
+prepare() {
+    local project="$1"
+    {
+        echo 'package readme.search'
+        echo "$search"
+    } >"$project/src/main/kotlin/ReadmeSearch.kt"
+    place "$project/build.gradle.kts" "    // The README's Gradle lines go here." "$gradle_dependency"$'\n'"$gradle_platform"
+    place "$project/pom.xml" "    <!-- The README's dependency goes here. -->" "$maven_dependency"
+    place "$project/pom.xml" "  <!-- The README's dependencyManagement goes here. -->" "$maven_platform"
+}
+
+# CodeQL prepares the project in its own copy of the repository, so its traced build compiles it.
+if [[ "$prepare_only" == true ]]; then
+    prepare published
+    exit 0
+fi
+
+cp -R published "$workspace/gradle"
+prepare "$workspace/gradle"
+
+# Compares what the customer program printed with what it must print.
+verify() {
+    local name="$1" output="$2" wanted
+    cat -- "$output"
+    for wanted in \
+        "JACKSON jackson-core-$jackson.jar" \
+        "JACKSON jackson-databind-$jackson.jar" \
+        "JACKSON jackson-datatype-jdk8-$jackson.jar" \
+        "JACKSON jackson-datatype-jsr310-$jackson.jar" \
+        "JACKSON jackson-module-kotlin-$jackson.jar" \
+        "TWEET Grüße 🚀" \
+        "MONITOR 2026-11-30T10:00Z [tweet.new]" \
+        "ERROR NotFoundException 404"; do
+        grep -qxF -- "$wanted" "$output" || fail "The customer project built with $name did not print $wanted."
+    done
+}
+
+echo "==> Building a customer project on the published SDK with Gradle"
+./gradlew -p "$workspace/gradle" --no-daemon --no-build-cache --no-configuration-cache -q run >"$workspace/gradle.out" ||
+    fail "The customer project did not build or run with Gradle. Fix the errors above, then rerun."
+verify Gradle "$workspace/gradle.out"
+
+echo "==> Building the same project with Maven"
+mkdir "$workspace/maven"
+curl --fail --silent --show-error --location --retry 3 --proto '=https' --output "$workspace/maven.tar.gz" "$maven_url" ||
+    fail "Maven $maven_version did not download. Check the network, then rerun."
+echo "$maven_sha512  $workspace/maven.tar.gz" | sha512 --check --status ||
+    fail "The Maven $maven_version archive does not have the pinned SHA-512. Nothing in it was run."
+tar -xzf "$workspace/maven.tar.gz" -C "$workspace/maven"
+"$workspace/maven/apache-maven-$maven_version/bin/mvn" -q -B -f "$workspace/gradle/pom.xml" \
+    "-Dmaven.repo.local=$workspace/m2" package \
+    org.apache.maven.plugins:maven-dependency-plugin:3.11.0:build-classpath "-Dmdep.outputFile=$workspace/classpath" ||
+    fail "The customer project did not build with Maven. Fix the errors above, then rerun."
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$workspace/gradle/target/classes:$(<"$workspace/classpath")" MainKt >"$workspace/maven.out" ||
+    fail "The customer project did not run with Maven's classpath. Fix the errors above, then rerun."
+verify Maven "$workspace/maven.out"
