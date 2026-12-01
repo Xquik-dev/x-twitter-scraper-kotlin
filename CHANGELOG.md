@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `UserProfile` reads `workExperience()`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `title()`, `companyName()`, `employmentType()`, `location()`, `description()`, start and end month and year, the `companyImage()` and the linked `companyUser()` account. A current role has no `endMonth()` or `endYear()`. A Community's `Creator` and a post's `TweetAuthor` read it too.
+- A streamed response's `asSequence()` keeps the response open while a reader iterates it, so a garbage collection mid-read no longer closes the stream and ends the sequence before its last event. A response that nothing reads still closes after a garbage collection.
 
 ## 0.10.0 (2026-11-24)
 
