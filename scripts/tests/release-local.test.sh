@@ -484,6 +484,7 @@ use_route() {
         allexport) run_env+=("SHELLOPTS=allexport") ;;
         xtrace) run_env+=("SHELLOPTS=xtrace") ;;
         set-function) run_env+=("SHELLOPTS=allexport" "BASH_FUNC_set%%=() { :; }") ;;
+        traced-set-function) run_env+=("SHELLOPTS=xtrace" "BASH_FUNC_set%%=() { :; }") ;;
         unset-function) run_env+=("BASH_FUNC_unset%%=() { :; }") ;;
         exec-function) run_env+=("BASH_FUNC_exec%%=() { :; }") ;;
         security-function)
@@ -496,39 +497,88 @@ use_route() {
     esac
 }
 
-test_no_caller_setting_shows_a_secret_to_another_command() {
-    local route launch secret
-    local -a launches launch_words
-    for route in plain allexport xtrace set-function unset-function exec-function security-function startup-file; do
-        launches=("" "bash")
-        [[ "$route" != plain ]] || launches+=("bash -x" "bash -px")
-        for launch in "${launches[@]}"; do
-            remove_sandbox
-            create_sandbox
-            prepare_release
-            # The sandbox starts bash through sh, and some sh drop the environment names that carry functions.
-            ln -sf -- "$(type -P bash)" "$sandbox_bin/bash"
-            run_env+=(
-                "MAVEN_KEYCHAIN_SERVICE=example-token"
-                "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
-                "GH_TOKEN=not-a-real-github-token"
-                "EXPECTED_GH_TOKEN=not-a-real-github-token"
-                "GITHUB_TOKEN=not-a-real-github-token"
-                "status_token=exported-fixture"
-            )
-            use_route "$route"
+start_release_as_a_caller() {
+    local launch="$1"
+    local -a launch_words
+    # The sandbox starts bash through sh, and some sh drop the environment names that carry functions.
+    ln -sf -- "$(type -P bash)" "$sandbox_bin/bash"
+    read -ra launch_words <<<"$launch"
+    run_in_repo ${launch_words[@]+"${launch_words[@]}"} bin/release-local
+}
 
-            read -ra launch_words <<<"$launch"
-            run_in_repo ${launch_words[@]+"${launch_words[@]}"} bin/release-local
+# Starts a release by its path and with bash, and a traced bash too, under route $1.
+route_shows_no_secret() {
+    local route="$1" launch secret
+    for launch in "" "bash" "bash -x" "bash -px"; do
+        remove_sandbox
+        create_sandbox
+        prepare_release
+        run_env+=("MAVEN_KEYCHAIN_SERVICE=example-token" "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing")
+        use_route "$route"
 
-            assert_equal 0 "$run_status" "the exit code of $route through ${launch:-its path}"
-            assert_equal "" "$(log_of leaks)" "the secrets a command saw of $route through ${launch:-its path}"
-            assert_equal "$release" "$(log_of gh)" "the GitHub release calls"
-            for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key" not-a-real-github-token; do
-                assert_not_contains "$run_stdout$run_stderr" "$secret" "the output of $route through ${launch:-its path}"
-            done
+        start_release_as_a_caller "$launch"
+
+        assert_equal 0 "$run_status" "the exit code through ${launch:-its path}"
+        assert_equal "" "$(log_of leaks)" "the secrets a command saw through ${launch:-its path}"
+        assert_equal "$release" "$(log_of gh)" "the GitHub release calls through ${launch:-its path}"
+        for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key"; do
+            assert_not_contains "$run_stdout$run_stderr" "$secret" "the output through ${launch:-its path}"
         done
     done
+}
+
+test_a_plain_start_shows_no_secret() {
+    route_shows_no_secret plain
+}
+
+test_an_inherited_allexport_shows_no_secret() {
+    route_shows_no_secret allexport
+}
+
+test_an_inherited_xtrace_shows_no_secret() {
+    route_shows_no_secret xtrace
+}
+
+test_an_allexport_with_an_exported_set_function_shows_no_secret() {
+    route_shows_no_secret set-function
+}
+
+test_an_xtrace_with_an_exported_set_function_shows_no_secret() {
+    route_shows_no_secret traced-set-function
+}
+
+test_an_exported_unset_function_shows_no_secret() {
+    route_shows_no_secret unset-function
+}
+
+test_an_exported_exec_function_shows_no_secret() {
+    route_shows_no_secret exec-function
+}
+
+test_an_exported_security_function_shows_no_secret() {
+    route_shows_no_secret security-function
+}
+
+test_a_startup_file_shows_no_secret() {
+    route_shows_no_secret startup-file
+}
+
+test_an_inherited_github_token_reaches_only_gh() {
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "GH_TOKEN=not-a-real-github-token"
+        "EXPECTED_GH_TOKEN=not-a-real-github-token"
+        "GITHUB_TOKEN=not-a-real-github-token"
+        "status_token=exported-fixture"
+    )
+
+    start_release_as_a_caller ""
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "" "$(log_of leaks)" "the tokens another command saw"
+    assert_not_contains "$run_stdout$run_stderr" "not-a-real-github-token" "the output"
 }
 
 test_a_tag_that_origin_already_has_stops_the_run() {
