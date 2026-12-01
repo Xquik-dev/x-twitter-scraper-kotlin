@@ -1,15 +1,31 @@
-#!/usr/bin/env bash
+#!/usr/bin/env -S bash -p
 
 # SPDX-FileCopyrightText: 2026 Xquik contributors
 #
 # SPDX-License-Identifier: Apache-2.0
 
+# Privileged mode ignores the caller's exported functions, SHELLOPTS and BASH_ENV, any of which could read, print or export a secret.
+# Until it is on, only keywords and a command with a slash run, since no function can replace those.
+# https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+if [[ $- != *p* ]]; then
+    /usr/bin/env bash -p "$0" "$@"
+else
+set +xa
 set -euo pipefail
-set +o xtrace
-# An inherited allexport would export each secret this script reads to every command it runs.
-set +o allexport
 
 cd -- "$(dirname -- "$0")/.."
+
+unset status_token
+status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+unset GITHUB_TOKEN GH_TOKEN
+
+github() {
+    if [[ -n "$status_token" ]]; then
+        GH_TOKEN=$status_token gh "$@"
+    else
+        gh "$@"
+    fi
+}
 
 readonly repository="Xquik-dev/x-twitter-scraper-kotlin"
 readonly group="com.xquik.api"
@@ -45,7 +61,7 @@ refuse() {
 require_passed_check() {
     local commit="$1" statuses login state
     statuses="$(
-        gh api "repos/$repository/commits/$commit/statuses" --paginate \
+        github api "repos/$repository/commits/$commit/statuses" --paginate \
             --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"'
     )" || refuse "GitHub did not return the statuses of $commit. Run gh auth status, then rerun."
     while read -r login state; do
@@ -178,7 +194,7 @@ grep -q '[^[:space:]]' "$notes_file" ||
     refuse "CHANGELOG.md has no section for $version. Add one, then rerun."
 
 step "Checking GitHub CLI access"
-gh auth status --hostname github.com >/dev/null 2>&1 ||
+github auth status --hostname github.com >/dev/null 2>&1 ||
     refuse "The GitHub CLI is not signed in. Run gh auth login, then rerun."
 
 step "Checking Maven Central for $group $version"
@@ -243,7 +259,7 @@ else
 fi
 
 step "Creating GitHub release $tag"
-gh release create "$tag" \
+github release create "$tag" \
     --repo "$repository" \
     --title "$tag" \
     --notes-file "$notes_file" \
@@ -251,3 +267,4 @@ gh release create "$tag" \
     "${release_flags[@]}"
 
 echo "Released $group $version to Maven Central and GitHub."
+fi
