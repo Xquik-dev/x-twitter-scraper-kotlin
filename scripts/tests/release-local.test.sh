@@ -154,7 +154,7 @@ EOF
     fake security <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/security"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN|ORG_GRADLE_PROJECT_[A-Za-z]+)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     "find-generic-password -s example-token") echo '    "acct"<blob>="$token_username"' ;;
     "find-generic-password -s example-token -w") echo "$token_password" ;;
@@ -166,7 +166,7 @@ EOF
     fake gpg <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/gpg"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN|ORG_GRADLE_PROJECT_[A-Za-z]+)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     *--export-secret-keys*)
         cat >>"\$FAKE_LOGS/gpg-stdin"
@@ -579,6 +579,31 @@ test_an_inherited_github_token_reaches_only_gh() {
     assert_equal 0 "$run_status" "the exit code"
     assert_equal "" "$(log_of leaks)" "the tokens another command saw"
     assert_not_contains "$run_stdout$run_stderr" "not-a-real-github-token" "the output"
+}
+
+test_inherited_maven_secret_names_reach_no_other_command() {
+    local secret
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "token_username=exported-fixture"
+        "token_password=exported-fixture"
+        "signing_passphrase=exported-fixture"
+        "signing_key=exported-fixture"
+        "ORG_GRADLE_PROJECT_mavenCentralUsername=exported-fixture"
+        "ORG_GRADLE_PROJECT_mavenCentralPassword=exported-fixture"
+        "ORG_GRADLE_PROJECT_signingInMemoryKey=exported-fixture"
+        "ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=exported-fixture"
+    )
+
+    start_release_as_a_caller ""
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "" "$(log_of leaks)" "the secrets another command saw"
+    for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key"; do
+        assert_not_contains "$run_stdout$run_stderr" "$secret" "the output"
+    done
 }
 
 test_a_tag_that_origin_already_has_stops_the_run() {

@@ -15,9 +15,10 @@ set -euo pipefail
 
 cd -- "$(dirname -- "$0")/.."
 
-unset status_token
+unset status_token token_username token_password signing_passphrase signing_key
 status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
-unset GITHUB_TOKEN GH_TOKEN
+unset GITHUB_TOKEN GH_TOKEN ORG_GRADLE_PROJECT_mavenCentralUsername ORG_GRADLE_PROJECT_mavenCentralPassword \
+    ORG_GRADLE_PROJECT_signingInMemoryKey ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
 
 github() {
     if [[ -n "$status_token" ]]; then
