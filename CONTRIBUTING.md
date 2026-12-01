@@ -88,6 +88,9 @@ REUSE 6.2.0 runs through `uvx` on every run.
 CodeQL and REUSE are required, and any finding fails the run.
 A file that CodeQL reads only in part, or skips, fails it too.
 CodeQL traces a Gradle build of a copy of the source files, so your working tree and its checksum metadata stay unchanged.
+`scripts/check-published` builds `published/`, a customer project, with Gradle and with Maven.
+The project takes its dependencies and its sample from the README, runs against a local stub, and needs the network to download the published SDK.
+CodeQL compiles it too.
 The run fails when a check changed or added files in a clean working tree.
 
 The dependency audit checks licenses, then scans every lockfile with OSV Scanner.
@@ -248,6 +251,7 @@ It runs the dependency audit, then builds the Maven artifacts.
 It signs and uploads them to Maven Central, or skips the upload when Maven Central already has that version.
 It verifies the published signature, then pushes the tag.
 Last, it creates the GitHub release from the matching CHANGELOG section.
+The README names the new version in a commit after the upload, since `scripts/check-published` needs that version on Maven Central.
 
 Run `bin/release-local --dry-run` first.
 It needs the same recorded pass, audits the dependencies, builds the artifacts, and prints the coordinates, the POM listing fields, and the files of each module.
