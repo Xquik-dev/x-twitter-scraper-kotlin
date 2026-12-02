@@ -25,6 +25,7 @@ private constructor(
     private val folders: JsonField<List<Folder>>,
     private val hasNextPage: JsonField<Boolean>,
     private val nextCursor: JsonField<String>,
+    private val nextStep: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -39,7 +40,8 @@ private constructor(
         @JsonProperty("next_cursor")
         @ExcludeMissing
         nextCursor: JsonField<String> = JsonMissing.of(),
-    ) : this(folders, hasNextPage, nextCursor, mutableMapOf())
+        @JsonProperty("next_step") @ExcludeMissing nextStep: JsonField<String> = JsonMissing.of(),
+    ) : this(folders, hasNextPage, nextCursor, nextStep, mutableMapOf())
 
     /**
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
@@ -64,6 +66,13 @@ private constructor(
     fun nextCursor(): String = nextCursor.getRequired("next_cursor")
 
     /**
+     * What to do next. Only a page with more pages has it, and a final page leaves it out.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun nextStep(): String? = nextStep.getNullable("next_step")
+
+    /**
      * Returns the raw JSON value of [folders].
      *
      * Unlike [folders], this method doesn't throw if the JSON field has an unexpected type.
@@ -85,6 +94,13 @@ private constructor(
      * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
+
+    /**
+     * Returns the raw JSON value of [nextStep].
+     *
+     * Unlike [nextStep], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -120,6 +136,7 @@ private constructor(
         private var folders: JsonField<MutableList<Folder>>? = null
         private var hasNextPage: JsonField<Boolean>? = null
         private var nextCursor: JsonField<String>? = null
+        private var nextStep: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(bookmarkRetrieveFoldersResponse: BookmarkRetrieveFoldersResponse) =
@@ -127,6 +144,7 @@ private constructor(
                 folders = bookmarkRetrieveFoldersResponse.folders.map { it.toMutableList() }
                 hasNextPage = bookmarkRetrieveFoldersResponse.hasNextPage
                 nextCursor = bookmarkRetrieveFoldersResponse.nextCursor
+                nextStep = bookmarkRetrieveFoldersResponse.nextStep
                 additionalProperties =
                     bookmarkRetrieveFoldersResponse.additionalProperties.toMutableMap()
             }
@@ -161,6 +179,12 @@ private constructor(
 
         /** Sets [Builder.nextCursor] to an arbitrary JSON value. */
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
+
+        /** What to do next. Only a page with more pages has it, and a final page leaves it out. */
+        fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
+
+        /** Sets [Builder.nextStep] to an arbitrary JSON value. */
+        fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -200,6 +224,7 @@ private constructor(
                 checkRequired("folders", folders).map { it.toImmutable() },
                 checkRequired("hasNextPage", hasNextPage),
                 checkRequired("nextCursor", nextCursor),
+                nextStep,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -222,6 +247,7 @@ private constructor(
         folders().forEach { it.validate() }
         hasNextPage()
         nextCursor()
+        nextStep()
         validated = true
     }
 
@@ -236,7 +262,8 @@ private constructor(
     internal fun validity(): Int =
         (folders.asKnown()?.sumOf { it.validity() } ?: 0) +
             (if (hasNextPage.asKnown() == null) 0 else 1) +
-            (if (nextCursor.asKnown() == null) 0 else 1)
+            (if (nextCursor.asKnown() == null) 0 else 1) +
+            (if (nextStep.asKnown() == null) 0 else 1)
 
     /** Bookmark folder and its optional public cover image. */
     class Folder
@@ -1250,15 +1277,16 @@ private constructor(
             folders == other.folders &&
             hasNextPage == other.hasNextPage &&
             nextCursor == other.nextCursor &&
+            nextStep == other.nextStep &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(folders, hasNextPage, nextCursor, additionalProperties)
+        Objects.hash(folders, hasNextPage, nextCursor, nextStep, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BookmarkRetrieveFoldersResponse{folders=$folders, hasNextPage=$hasNextPage, nextCursor=$nextCursor, additionalProperties=$additionalProperties}"
+        "BookmarkRetrieveFoldersResponse{folders=$folders, hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, additionalProperties=$additionalProperties}"
 }
