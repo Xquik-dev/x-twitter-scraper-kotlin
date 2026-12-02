@@ -41,6 +41,18 @@ $1
 import example.Client;
 Client.run();
 \`\`\`
+
+## Use coroutines
+
+\`\`\`kotlin
+Client.suspend();
+\`\`\`
+
+## Verify Maven signatures
+
+\`\`\`sh
+version=1.0.0
+\`\`\`
 EOF
 }
 
@@ -51,11 +63,12 @@ prepare_published() {
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
-cat "$2/build.gradle.kts" "$2/pom.xml" "$2/src/main/kotlin/ReadmeSearch.kt" >>"$FAKE_LOGS/project"
+cat "$2/build.gradle.kts" "$2/pom.xml" "$2/src/main/kotlin/ReadmeSearch.kt" "$2/src/main/kotlin/ReadmeCoroutines.kt" >>"$FAKE_LOGS/project"
 version="${FAKE_JACKSON:-2.22.3}"
 for name in core databind datatype-jdk8 datatype-jsr310 module-kotlin; do
     echo "JACKSON jackson-$name-$version.jar"
 done
+echo "REQUEST GET /api/v1/x/tweets/search?q=from%3ANASA&limit=10 "
 echo "TWEET ${FAKE_TWEET:-4772c3bcc39f6520f09f9a80}"
 echo "MONITOR 2026-11-30T10:00Z [tweet.new]"
 echo "ERROR NotFoundException 404"
@@ -82,6 +95,7 @@ test_the_customer_project_holds_the_lines_of_the_readme() {
     assert_contains "$(log_of project)" "<dependencyManagement></dependencyManagement>" "the Maven build"
     assert_contains "$(log_of project)" "<dependency></dependency>" "the Maven build"
     assert_contains "$(log_of project)" "Client.run();" "the README program"
+    assert_contains "$(log_of project)" "Client.suspend();" "the README coroutine program"
     assert_not_contains "$(log_of project)" "go here" "the marks"
 }
 
@@ -102,6 +116,29 @@ test_a_readme_without_the_note_stops_before_any_build() {
 
     assert_equal 1 "$run_status" "the exit code"
     assert_contains "$run_stderr" "README.md has no kotlin block 2 under its heading that starts with Install." "stderr"
+    assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+}
+
+test_a_readme_that_names_another_version_stops_before_any_build() {
+    prepare_published
+    sed -i.bak 's/^version=1.0.0$/version=0.9.9/' "$sandbox_repo/README.md"
+
+    run_in_repo scripts/check-published
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "README.md names version 0.9.9 in its signature commands, but its install line names 1.0.0. Make them equal, then rerun." "$run_stderr" "stderr"
+    assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+}
+
+test_a_jackson_note_for_another_version_stops_before_any_build() {
+    prepare_published "Version 0.9.9 depends on Jackson 2.22.1.
+
+$note"
+
+    run_in_repo scripts/check-published
+
+    assert_equal 1 "$run_status" "the exit code"
+    assert_equal "README.md names version 0.9.9 in its Jackson note, but its install line names 1.0.0. Make them equal, then rerun." "$run_stderr" "stderr"
     assert_equal "" "$(log_of gradlew)" "the Gradle calls"
 }
 

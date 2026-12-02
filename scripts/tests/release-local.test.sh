@@ -104,7 +104,7 @@ EOF
     stub gradlew <<'EOF'
 #!/bin/sh
 echo "$*" >>"$FAKE_LOGS/gradlew"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN)=' >>"$FAKE_LOGS/leaks" || true
 case "$1" in
     publishAllPublicationsToLocalFileSystemRepository)
         mkdir -p build/local-maven-repo
@@ -154,7 +154,7 @@ EOF
     fake security <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/security"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN|ORG_GRADLE_PROJECT_[A-Za-z]+)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     "find-generic-password -s example-token") echo '    "acct"<blob>="$token_username"' ;;
     "find-generic-password -s example-token -w") echo "$token_password" ;;
@@ -166,7 +166,7 @@ EOF
     fake gpg <<EOF
 #!/bin/sh
 echo "\$*" >>"\$FAKE_LOGS/gpg"
-env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key)=' >>"\$FAKE_LOGS/leaks" || true
+env | grep -oE '^(token_username|token_password|signing_passphrase|signing_key|status_token|GH_TOKEN|GITHUB_TOKEN|ORG_GRADLE_PROJECT_[A-Za-z]+)=' >>"\$FAKE_LOGS/leaks" || true
 case "\$*" in
     *--export-secret-keys*)
         cat >>"\$FAKE_LOGS/gpg-stdin"
@@ -177,6 +177,8 @@ esac
 EOF
     fake gh <<'EOF'
 #!/bin/sh
+[ "${EXPECTED_GH_TOKEN-}" = "${GH_TOKEN-}" ] || echo "gh token" >>"$FAKE_LOGS/leaks"
+[ -z "${GITHUB_TOKEN-}" ] || echo "gh saw GITHUB_TOKEN" >>"$FAKE_LOGS/leaks"
 if [ "$1" = "api" ]; then
     echo "$2" >>"$FAKE_LOGS/gh-api"
     [ -z "${FAKE_API_FAILS:-}" ] || exit 1
@@ -473,6 +475,135 @@ test_a_github_error_stops_the_release() {
     assert_equal "GitHub did not return the statuses of $(sandbox_git rev-parse HEAD). Run gh auth status, then rerun." \
         "$run_stderr" "stderr"
     assert_equal "" "$(log_of gradlew)" "the Gradle calls"
+}
+
+# Each route is a caller setting that could read, print or export a secret.
+use_route() {
+    case "$1" in
+        plain) ;;
+        allexport) run_env+=("SHELLOPTS=allexport") ;;
+        xtrace) run_env+=("SHELLOPTS=xtrace") ;;
+        set-function) run_env+=("SHELLOPTS=allexport" "BASH_FUNC_set%%=() { :; }") ;;
+        traced-set-function) run_env+=("SHELLOPTS=xtrace" "BASH_FUNC_set%%=() { :; }") ;;
+        unset-function) run_env+=("BASH_FUNC_unset%%=() { :; }") ;;
+        exec-function) run_env+=("BASH_FUNC_exec%%=() { :; }") ;;
+        security-function)
+            run_env+=("BASH_FUNC_security%%=() { echo 'security function' >>\"\$FAKE_LOGS/leaks\"; command security \"\$@\"; }")
+            ;;
+        startup-file)
+            echo "set -a" >"$sandbox/startup"
+            run_env+=("BASH_ENV=$sandbox/startup")
+            ;;
+    esac
+}
+
+start_release_as_a_caller() {
+    local launch="$1"
+    local -a launch_words
+    # The sandbox starts bash through sh, and some sh drop the environment names that carry functions.
+    ln -sf -- "$(type -P bash)" "$sandbox_bin/bash"
+    read -ra launch_words <<<"$launch"
+    run_in_repo ${launch_words[@]+"${launch_words[@]}"} bin/release-local
+}
+
+# Starts a release by its path and with bash, and a traced bash too, under route $1.
+route_shows_no_secret() {
+    local route="$1" launch secret
+    for launch in "" "bash" "bash -x" "bash -px"; do
+        remove_sandbox
+        create_sandbox
+        prepare_release
+        run_env+=("MAVEN_KEYCHAIN_SERVICE=example-token" "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing")
+        use_route "$route"
+
+        start_release_as_a_caller "$launch"
+
+        assert_equal 0 "$run_status" "the exit code through ${launch:-its path}"
+        assert_equal "" "$(log_of leaks)" "the secrets a command saw through ${launch:-its path}"
+        assert_equal "$release" "$(log_of gh)" "the GitHub release calls through ${launch:-its path}"
+        for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key"; do
+            assert_not_contains "$run_stdout$run_stderr" "$secret" "the output through ${launch:-its path}"
+        done
+    done
+}
+
+test_a_plain_start_shows_no_secret() {
+    route_shows_no_secret plain
+}
+
+test_an_inherited_allexport_shows_no_secret() {
+    route_shows_no_secret allexport
+}
+
+test_an_inherited_xtrace_shows_no_secret() {
+    route_shows_no_secret xtrace
+}
+
+test_an_allexport_with_an_exported_set_function_shows_no_secret() {
+    route_shows_no_secret set-function
+}
+
+test_an_xtrace_with_an_exported_set_function_shows_no_secret() {
+    route_shows_no_secret traced-set-function
+}
+
+test_an_exported_unset_function_shows_no_secret() {
+    route_shows_no_secret unset-function
+}
+
+test_an_exported_exec_function_shows_no_secret() {
+    route_shows_no_secret exec-function
+}
+
+test_an_exported_security_function_shows_no_secret() {
+    route_shows_no_secret security-function
+}
+
+test_a_startup_file_shows_no_secret() {
+    route_shows_no_secret startup-file
+}
+
+test_an_inherited_github_token_reaches_only_gh() {
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "GH_TOKEN=not-a-real-github-token"
+        "EXPECTED_GH_TOKEN=not-a-real-github-token"
+        "GITHUB_TOKEN=not-a-real-github-token"
+        "status_token=exported-fixture"
+    )
+
+    start_release_as_a_caller ""
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "" "$(log_of leaks)" "the tokens another command saw"
+    assert_not_contains "$run_stdout$run_stderr" "not-a-real-github-token" "the output"
+}
+
+test_inherited_maven_secret_names_reach_no_other_command() {
+    local secret
+    prepare_release
+    run_env+=(
+        "MAVEN_KEYCHAIN_SERVICE=example-token"
+        "MAVEN_SIGNING_KEYCHAIN_SERVICE=example-signing"
+        "token_username=exported-fixture"
+        "token_password=exported-fixture"
+        "signing_passphrase=exported-fixture"
+        "signing_key=exported-fixture"
+        "ORG_GRADLE_PROJECT_mavenCentralUsername=exported-fixture"
+        "ORG_GRADLE_PROJECT_mavenCentralPassword=exported-fixture"
+        "ORG_GRADLE_PROJECT_signingInMemoryKey=exported-fixture"
+        "ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=exported-fixture"
+    )
+
+    start_release_as_a_caller ""
+
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "" "$(log_of leaks)" "the secrets another command saw"
+    for secret in "$token_username" "$token_password" "$signing_passphrase" "$signing_key"; do
+        assert_not_contains "$run_stdout$run_stderr" "$secret" "the output"
+    done
 }
 
 test_a_tag_that_origin_already_has_stops_the_run() {

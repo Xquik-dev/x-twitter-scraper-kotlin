@@ -131,9 +131,10 @@ pass_check
 start_check "Shell scripts" "shellcheck" "Fix the shellcheck findings above, then rerun."
 shell_scripts=(gradlew)
 for script in bin/* scripts/* scripts/tests/*; do
-    if [[ -f "$script" && "$(head -n 1 "$script")" == "#!/usr/bin/env bash" ]]; then
-        shell_scripts+=("$script")
-    fi
+    [[ -f "$script" ]] || continue
+    case "$(head -n 1 "$script")" in
+        '#!/usr/bin/env bash' | '#!/usr/bin/env -S bash -p') shell_scripts+=("$script") ;;
+    esac
 done
 shellcheck --external-sources "${shell_scripts[@]}"
 pass_check

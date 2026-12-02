@@ -1,5 +1,9 @@
 # Kotlin X (Twitter) API SDK & Scraper by Xquik
 
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+This Kotlin SDK calls the Xquik API.
+
 Use this X (Twitter) scraper Kotlin SDK by Xquik to search tweets & posts.
 Blocking & coroutine clients return typed models.
 Public reads need no X (Twitter) developer account.
@@ -125,10 +129,10 @@ Checked on 2026-11-30. See each number with its date & source on [xquik.com/benc
 
 ## Verify Maven signatures
 
-Every Maven Central file has a detached OpenPGP signature. Set `VERSION`, then verify the artifact.
+Every Maven Central file has a detached OpenPGP signature. Run these commands to verify the artifact.
 
 ```sh
-version=VERSION
+version=0.9.3
 artifact="x-twitter-scraper-kotlin-$version.jar"
 base="https://repo.maven.apache.org/maven2/com/xquik/api/x-twitter-scraper-kotlin/$version"
 curl --fail --location --remote-name "$base/$artifact"
@@ -172,7 +176,21 @@ System properties override environment variables.
 Call `async()` to use suspending methods.
 
 ```kotlin
-val result = client.async().x().tweets().search(params)
+import com.x_twitter_scraper.api.client.okhttp.XTwitterScraperOkHttpClient
+import com.x_twitter_scraper.api.models.x.tweets.TweetSearchParams
+
+suspend fun main() {
+    val client = XTwitterScraperOkHttpClient.fromEnv()
+
+    val params = TweetSearchParams.builder()
+        .q("from:NASA")
+        .limit(10L)
+        .build()
+
+    println(client.async().x().tweets().search(params))
+
+    client.close()
+}
 ```
 
 ## Configure retries

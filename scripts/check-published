@@ -62,8 +62,24 @@ gradle_platform="$(fenced "Install" kotlin 2)"
 maven_dependency="$(fenced "Install" xml 1)"
 maven_platform="$(fenced "Install" xml 2)"
 search="$(fenced "Scrape tweets" kotlin 1)"
+coroutines="$(fenced "Use coroutines" kotlin 1)"
 jackson="$(sed -n 's/.*jackson-bom:\([0-9.]*\)".*/\1/p' <<<"$gradle_platform")"
 [[ -n "$jackson" ]] || fail "The Gradle block for Jackson names no jackson-bom version. Fix README.md, then rerun."
+
+# A release moves every version the README names at once, so each one must equal the install line's.
+sdk="$(sed -n 's/^implementation("[^"]*:\([0-9][0-9.]*\)")$/\1/p' <<<"$gradle_dependency")"
+[[ -n "$sdk" ]] || fail "The Gradle install line names no version. Fix README.md, then rerun."
+same_version() {
+    local found
+    while read -r found; do
+        [[ "$found" == "$sdk" ]] ||
+            fail "README.md names version $found in its $1, but its install line names $sdk. Make them equal, then rerun."
+    done
+}
+same_version "Maven dependency" < <(sed -n 's#.*<version>\([0-9][0-9.]*\)</version>.*#\1#p' <<<"$maven_dependency")
+same_version "signature commands" < <(sed -n 's/^version=\([0-9][0-9.]*\)$/\1/p' README.md)
+same_version "Jackson note" < <(sed -n 's/^Version \([0-9][0-9.]*\) depends on Jackson.*/\1/p' README.md)
+same_version "API reference link" < <(grep -o 'x-twitter-scraper-[a-z]*-core/[0-9][0-9.]*' README.md | sed 's#.*/##')
 
 # Puts the README's lines and program into the customer project in folder $1.
 prepare() {
@@ -72,6 +88,10 @@ prepare() {
         echo 'package readme.search'
         echo "$search"
     } >"$project/src/main/kotlin/ReadmeSearch.kt"
+    {
+        echo 'package readme.coroutines'
+        echo "$coroutines"
+    } >"$project/src/main/kotlin/ReadmeCoroutines.kt"
     place "$project/build.gradle.kts" "    // The README's Gradle lines go here." "$gradle_dependency"$'\n'"$gradle_platform"
     place "$project/pom.xml" "    <!-- The README's dependency goes here. -->" "$maven_dependency"
     place "$project/pom.xml" "  <!-- The README's dependencyManagement goes here. -->" "$maven_platform"
@@ -97,6 +117,7 @@ verify() {
         "JACKSON jackson-datatype-jdk8-$jackson.jar" \
         "JACKSON jackson-datatype-jsr310-$jackson.jar" \
         "JACKSON jackson-module-kotlin-$jackson.jar" \
+        "REQUEST GET /api/v1/x/tweets/search?q=from%3ANASA&limit=10 " \
         "TWEET 4772c3bcc39f6520f09f9a80" \
         "MONITOR 2026-11-30T10:00Z [tweet.new]" \
         "ERROR NotFoundException 404"; do
