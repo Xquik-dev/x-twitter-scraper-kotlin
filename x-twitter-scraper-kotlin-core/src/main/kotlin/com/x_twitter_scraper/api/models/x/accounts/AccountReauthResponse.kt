@@ -1507,6 +1507,7 @@ private constructor(
         private val status: JsonValue,
         private val xUserId: JsonField<String>,
         private val xUsername: JsonField<String>,
+        private val challengeId: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -1533,6 +1534,9 @@ private constructor(
             @JsonProperty("xUsername")
             @ExcludeMissing
             xUsername: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("challengeId")
+            @ExcludeMissing
+            challengeId: JsonField<String> = JsonMissing.of(),
         ) : this(
             id,
             expiresAt,
@@ -1545,6 +1549,7 @@ private constructor(
             status,
             xUserId,
             xUsername,
+            challengeId,
             mutableMapOf(),
         )
 
@@ -1672,6 +1677,13 @@ private constructor(
          */
         @JsonProperty("xUsername") @ExcludeMissing fun _xUsername(): JsonField<String> = xUsername
 
+        /** Use this ID to submit the email code. */
+        fun challengeId(): String = challengeId.getRequired("challengeId")
+
+        @JsonProperty("challengeId")
+        @ExcludeMissing
+        fun _challengeId(): JsonField<String> = challengeId
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -1693,6 +1705,7 @@ private constructor(
              * The following fields are required:
              * ```kotlin
              * .id()
+             * .challengeId()
              * .expiresAt()
              * .message()
              * .username()
@@ -1715,6 +1728,7 @@ private constructor(
             private var status: JsonValue = JsonValue.from("requires_email_code")
             private var xUserId: JsonField<String> = JsonMissing.of()
             private var xUsername: JsonField<String> = JsonMissing.of()
+            private var challengeId: JsonField<String>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(xAccountConnectionChallenge: XAccountConnectionChallenge) = apply {
@@ -1729,6 +1743,7 @@ private constructor(
                 status = xAccountConnectionChallenge.status
                 xUserId = xAccountConnectionChallenge.xUserId
                 xUsername = xAccountConnectionChallenge.xUsername
+                challengeId = xAccountConnectionChallenge.challengeId
                 additionalProperties =
                     xAccountConnectionChallenge.additionalProperties.toMutableMap()
             }
@@ -1802,6 +1817,12 @@ private constructor(
             /** Sets [Builder.xUsername] to an arbitrary JSON value. */
             fun xUsername(xUsername: JsonField<String>) = apply { this.xUsername = xUsername }
 
+            fun challengeId(challengeId: String) = challengeId(JsonField.of(challengeId))
+
+            fun challengeId(challengeId: JsonField<String>) = apply {
+                this.challengeId = challengeId
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1829,6 +1850,7 @@ private constructor(
              * The following fields are required:
              * ```kotlin
              * .id()
+             * .challengeId()
              * .expiresAt()
              * .message()
              * .username()
@@ -1849,6 +1871,7 @@ private constructor(
                     status,
                     xUserId,
                     xUsername,
+                    checkRequired("challengeId", challengeId),
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1888,6 +1911,7 @@ private constructor(
             }
             xUserId()
             xUsername()
+            challengeId()
             validated = true
         }
 
@@ -1900,7 +1924,8 @@ private constructor(
             }
 
         internal fun validity(): Int =
-            (if (id.asKnown() == null) 0 else 1) +
+            (if (challengeId.asKnown() == null) 0 else 1) +
+                (if (id.asKnown() == null) 0 else 1) +
                 (if (expiresAt.asKnown() == null) 0 else 1) +
                 (if (message.asKnown() == null) 0 else 1) +
                 (if (username.asKnown() == null) 0 else 1) +
@@ -2071,6 +2096,7 @@ private constructor(
                 status == other.status &&
                 xUserId == other.xUserId &&
                 xUsername == other.xUsername &&
+                challengeId == other.challengeId &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -2087,6 +2113,7 @@ private constructor(
                 status,
                 xUserId,
                 xUsername,
+                challengeId,
                 additionalProperties,
             )
         }
@@ -2094,6 +2121,6 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "XAccountConnectionChallenge{id=$id, expiresAt=$expiresAt, message=$message, username=$username, createdAt=$createdAt, health=$health, object_=$object_, pollAfterMs=$pollAfterMs, status=$status, xUserId=$xUserId, xUsername=$xUsername, additionalProperties=$additionalProperties}"
+            "XAccountConnectionChallenge{id=$id, expiresAt=$expiresAt, message=$message, username=$username, createdAt=$createdAt, health=$health, object_=$object_, pollAfterMs=$pollAfterMs, status=$status, xUserId=$xUserId, xUsername=$xUsername, challengeId=$challengeId, additionalProperties=$additionalProperties}"
     }
 }

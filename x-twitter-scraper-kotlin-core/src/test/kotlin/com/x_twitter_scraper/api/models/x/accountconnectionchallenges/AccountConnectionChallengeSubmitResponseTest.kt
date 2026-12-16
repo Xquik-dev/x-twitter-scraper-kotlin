@@ -22,6 +22,7 @@ internal class AccountConnectionChallengeSubmitResponseTest {
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .health(AccountConnectionChallengeSubmitResponse.Health.HEALTHY)
                 .status(JsonValue.from("requires_email_code"))
+                .challengeId("id")
                 .xUserId("xUserId")
                 .xUsername("xUsername")
                 .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
@@ -114,5 +115,19 @@ internal class AccountConnectionChallengeSubmitResponseTest {
         assertThat(accountConnectionChallengeSubmitResponse0.message()).isNull()
         assertThat(accountConnectionChallengeSubmitResponse0.object_()).isNull()
         assertThat(accountConnectionChallengeSubmitResponse0.username()).isNull()
+    }
+
+    @Test
+    fun repeatedChallengeNeedsNoAccountDetails() {
+        val challenge =
+            jsonMapper()
+                .readValue(
+                    """{"id":"xch_second","challengeId":"xch_second","object":"x_account_connection_challenge","status":"requires_email_code","expiresAt":"2026-05-08T12:10:00Z","message":"Enter the new code.","username":"example"}""",
+                    jacksonTypeRef<AccountConnectionChallengeSubmitResponse>(),
+                )
+                .validate()
+        assertThat(challenge.challengeId()).isEqualTo("xch_second")
+        assertThat(challenge._xUserId().isMissing()).isTrue()
+        assertThat(challenge.toBuilder().build().challengeId()).isEqualTo("xch_second")
     }
 }

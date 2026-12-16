@@ -70,4 +70,32 @@ internal class ErrorTest {
             assertThat(Error.InnerError.StructuredError.Code.of(code).known().name).isEqualTo(name)
         }
     }
+
+    @Test
+    fun reportsTheRejectedParameterAndTheSuggestedField() {
+        val mapper = jsonMapper()
+        val filters =
+            mapper
+                .readValue(
+                    """{"error":"unsupported_cursor_parameter","parameter":"max_id","required":["cursor"]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        assertThat(filters.error().asLegacyErrorCode())
+            .isEqualTo(Error.InnerError.LegacyErrorCode.UNSUPPORTED_CURSOR_PARAMETER)
+        assertThat(filters.parameter()).isEqualTo("max_id")
+        assertThat(filters.required()).containsExactly("cursor")
+
+        val selection =
+            mapper
+                .readValue(
+                    """{"error":{"code":"unknown_field","type":"invalid_request_error","message":"Unknown field","reason":"invalid_field","next_step":"Use author.username."},"allowedFields":["author.username"],"fieldErrors":[{"code":"unknown_field","field":"author.usrname","message":"Unknown field","path":"query.fields","suggestion":"author.username"}]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        assertThat(selection.error().asStructured().reason()).isEqualTo("invalid_field")
+        assertThat(selection.error().asStructured().nextStep()).isEqualTo("Use author.username.")
+        assertThat(selection.fieldErrors()?.single()?.suggestion).isEqualTo("author.username")
+        assertThat(selection.allowedFields()).containsExactly("author.username")
+    }
 }

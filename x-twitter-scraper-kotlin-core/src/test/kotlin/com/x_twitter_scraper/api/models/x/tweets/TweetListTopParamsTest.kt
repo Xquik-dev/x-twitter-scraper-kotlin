@@ -11,20 +11,6 @@ import org.junit.jupiter.api.Test
 internal class TweetListTopParamsTest {
 
     @Test
-    fun create() {
-        TweetListTopParams.builder()
-            .country("US")
-            .cursor("cursor")
-            .fields("id,text,author.username")
-            .language("en")
-            .metric(TweetListTopParams.Metric.LIKES)
-            .omit("entities,media")
-            .pageSize(20L)
-            .window(TweetListTopParams.Window.DAY)
-            .build()
-    }
-
-    @Test
     fun queryParams() {
         val params =
             TweetListTopParams.builder()
@@ -35,9 +21,12 @@ internal class TweetListTopParamsTest {
                 .metric(TweetListTopParams.Metric.LIKES)
                 .omit("entities,media")
                 .pageSize(20L)
+                .pageBudgetMs(0L)
                 .window(TweetListTopParams.Window.DAY)
                 .build()
 
+        assertThat(params._headers().values("X-Xquik-Page-Budget-Ms")).containsExactly("0")
+        assertThat(params.toBuilder().pageBudgetMs(null).build()._headers().isEmpty()).isTrue()
         val queryParams = params._queryParams()
 
         assertThat(queryParams)

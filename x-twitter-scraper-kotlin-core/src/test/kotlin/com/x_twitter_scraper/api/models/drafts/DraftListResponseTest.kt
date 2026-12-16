@@ -20,6 +20,7 @@ internal class DraftListResponseTest {
                     Draft.builder()
                         .id("42")
                         .createdAt(OffsetDateTime.parse("2025-01-15T12:00:00Z"))
+                        .updatedAt(OffsetDateTime.parse("2025-01-16T09:30:00Z"))
                         .text("Draft tweet about AI trends")
                         .goal("Engagement")
                         .topic("Technology")
@@ -34,6 +35,7 @@ internal class DraftListResponseTest {
                 Draft.builder()
                     .id("42")
                     .createdAt(OffsetDateTime.parse("2025-01-15T12:00:00Z"))
+                    .updatedAt(OffsetDateTime.parse("2025-01-16T09:30:00Z"))
                     .text("Draft tweet about AI trends")
                     .goal("Engagement")
                     .topic("Technology")
@@ -52,6 +54,7 @@ internal class DraftListResponseTest {
                     Draft.builder()
                         .id("42")
                         .createdAt(OffsetDateTime.parse("2025-01-15T12:00:00Z"))
+                        .updatedAt(OffsetDateTime.parse("2025-01-16T09:30:00Z"))
                         .text("Draft tweet about AI trends")
                         .goal("Engagement")
                         .topic("Technology")
@@ -68,5 +71,18 @@ internal class DraftListResponseTest {
             )
 
         assertThat(roundtrippedDraftListResponse).isEqualTo(draftListResponse)
+    }
+
+    @Test
+    fun listedDraftKeepsTheEditTimeSeparateFromCreation() {
+        val page =
+            jsonMapper()
+                .readValue(
+                    """{"drafts":[{"id":"42","text":"Revised","createdAt":"2025-01-15T12:00:00Z","updatedAt":"2025-01-16T09:30:00Z"}],"hasMore":false}""",
+                    jacksonTypeRef<DraftListResponse>(),
+                )
+                .validate()
+        assertThat(page.drafts().single().updatedAt())
+            .isEqualTo(OffsetDateTime.parse("2025-01-16T09:30:00Z"))
     }
 }

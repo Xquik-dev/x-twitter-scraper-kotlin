@@ -33,6 +33,7 @@ private constructor(
     private val object_: JsonField<String>,
     private val status: JsonValue,
     private val username: JsonField<String>,
+    private val challengeId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -52,6 +53,9 @@ private constructor(
         @JsonProperty("object") @ExcludeMissing object_: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonValue = JsonMissing.of(),
         @JsonProperty("username") @ExcludeMissing username: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("challengeId")
+        @ExcludeMissing
+        challengeId: JsonField<String> = JsonMissing.of(),
     ) : this(
         id,
         createdAt,
@@ -63,6 +67,7 @@ private constructor(
         object_,
         status,
         username,
+        challengeId,
         mutableMapOf(),
     )
 
@@ -183,6 +188,11 @@ private constructor(
      */
     @JsonProperty("username") @ExcludeMissing fun _username(): JsonField<String> = username
 
+    /** Use this ID to submit the email code. */
+    fun challengeId(): String? = challengeId.getNullable("challengeId")
+
+    @JsonProperty("challengeId") @ExcludeMissing fun _challengeId(): JsonField<String> = challengeId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -226,6 +236,7 @@ private constructor(
         private var object_: JsonField<String> = JsonMissing.of()
         private var status: JsonValue = JsonValue.from("active")
         private var username: JsonField<String> = JsonMissing.of()
+        private var challengeId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(
@@ -241,6 +252,7 @@ private constructor(
             object_ = accountConnectionChallengeSubmitResponse.object_
             status = accountConnectionChallengeSubmitResponse.status
             username = accountConnectionChallengeSubmitResponse.username
+            challengeId = accountConnectionChallengeSubmitResponse.challengeId
             additionalProperties =
                 accountConnectionChallengeSubmitResponse.additionalProperties.toMutableMap()
         }
@@ -300,6 +312,10 @@ private constructor(
         /** Sets [Builder.username] to an arbitrary JSON value. */
         fun username(username: JsonField<String>) = apply { this.username = username }
 
+        fun challengeId(challengeId: String) = challengeId(JsonField.of(challengeId))
+
+        fun challengeId(challengeId: JsonField<String>) = apply { this.challengeId = challengeId }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -347,6 +363,7 @@ private constructor(
                 object_,
                 status,
                 username,
+                challengeId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -367,19 +384,24 @@ private constructor(
         }
 
         id()
-        createdAt()
-        health().validate()
-        xUserId()
-        xUsername()
-        expiresAt()
-        message()
-        object_()
-        _status().let {
-            if (it != JsonValue.from("active") && it != JsonValue.from("requires_email_code")) {
-                throw XTwitterScraperInvalidDataException("'status' is invalid, received $it")
+        when (_status()) {
+            JsonValue.from("active") -> {
+                createdAt()
+                health().validate()
+                xUserId()
+                xUsername()
             }
+            JsonValue.from("requires_email_code") -> {
+                challengeId.getRequired("challengeId")
+                expiresAt.getRequired("expiresAt")
+                message.getRequired("message")
+                username.getRequired("username")
+                if (object_() != "x_account_connection_challenge") {
+                    throw XTwitterScraperInvalidDataException("Invalid challenge object")
+                }
+            }
+            else -> throw XTwitterScraperInvalidDataException("Invalid connection status")
         }
-        username()
         validated = true
     }
 
@@ -392,7 +414,8 @@ private constructor(
         }
 
     internal fun validity(): Int =
-        (if (id.asKnown() == null) 0 else 1) +
+        (if (challengeId.asKnown() == null) 0 else 1) +
+            (if (id.asKnown() == null) 0 else 1) +
             (if (createdAt.asKnown() == null) 0 else 1) +
             (health.asKnown()?.validity() ?: 0) +
             (if (xUserId.asKnown() == null) 0 else 1) +
@@ -560,6 +583,7 @@ private constructor(
             object_ == other.object_ &&
             status == other.status &&
             username == other.username &&
+            challengeId == other.challengeId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -575,6 +599,7 @@ private constructor(
             object_,
             status,
             username,
+            challengeId,
             additionalProperties,
         )
     }
@@ -582,5 +607,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AccountConnectionChallengeSubmitResponse{id=$id, createdAt=$createdAt, health=$health, xUserId=$xUserId, xUsername=$xUsername, expiresAt=$expiresAt, message=$message, object_=$object_, status=$status, username=$username, additionalProperties=$additionalProperties}"
+        "AccountConnectionChallengeSubmitResponse{id=$id, createdAt=$createdAt, health=$health, xUserId=$xUserId, xUsername=$xUsername, expiresAt=$expiresAt, message=$message, object_=$object_, status=$status, username=$username, challengeId=$challengeId, additionalProperties=$additionalProperties}"
 }

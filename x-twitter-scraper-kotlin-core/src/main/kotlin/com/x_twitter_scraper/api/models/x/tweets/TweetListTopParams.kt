@@ -27,6 +27,7 @@ private constructor(
     private val metric: Metric?,
     private val omit: String?,
     private val pageSize: Long?,
+    private val pageBudgetMs: Long?,
     private val window: Window?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
@@ -75,6 +76,9 @@ private constructor(
      */
     fun pageSize(): Long? = pageSize
 
+    /** How long the client can wait for this page, in milliseconds. */
+    fun pageBudgetMs(): Long? = pageBudgetMs
+
     /**
      * How far back to look. Defaults to day. Also takes 24h, 7d, 30d, daily, weekly and monthly.
      */
@@ -106,6 +110,7 @@ private constructor(
         private var metric: Metric? = null
         private var omit: String? = null
         private var pageSize: Long? = null
+        private var pageBudgetMs: Long? = null
         private var window: Window? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -118,6 +123,7 @@ private constructor(
             metric = tweetListTopParams.metric
             omit = tweetListTopParams.omit
             pageSize = tweetListTopParams.pageSize
+            pageBudgetMs = tweetListTopParams.pageBudgetMs
             window = tweetListTopParams.window
             additionalHeaders = tweetListTopParams.additionalHeaders.toBuilder()
             additionalQueryParams = tweetListTopParams.additionalQueryParams.toBuilder()
@@ -165,6 +171,12 @@ private constructor(
          * max_items & per_page.
          */
         fun pageSize(pageSize: Long?) = apply { this.pageSize = pageSize }
+
+        /**
+         * Set the time budget for this page in milliseconds. A budget of zero requests an immediate
+         * answer.
+         */
+        fun pageBudgetMs(pageBudgetMs: Long?) = apply { this.pageBudgetMs = pageBudgetMs }
 
         /** Alias for [Builder.pageSize]. */
         fun pageSize(pageSize: Long) = pageSize(pageSize as Long?)
@@ -287,13 +299,20 @@ private constructor(
                 metric,
                 omit,
                 pageSize,
+                pageBudgetMs,
                 window,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    override fun _headers(): Headers = additionalHeaders
+    override fun _headers(): Headers =
+        Headers.builder()
+            .apply {
+                pageBudgetMs?.let { put("X-Xquik-Page-Budget-Ms", it.toString()) }
+                putAll(additionalHeaders)
+            }
+            .build()
 
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
@@ -583,6 +602,7 @@ private constructor(
             metric == other.metric &&
             omit == other.omit &&
             pageSize == other.pageSize &&
+            pageBudgetMs == other.pageBudgetMs &&
             window == other.window &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
@@ -597,11 +617,12 @@ private constructor(
             metric,
             omit,
             pageSize,
+            pageBudgetMs,
             window,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "TweetListTopParams{country=$country, cursor=$cursor, fields=$fields, language=$language, metric=$metric, omit=$omit, pageSize=$pageSize, window=$window, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "TweetListTopParams{country=$country, cursor=$cursor, fields=$fields, language=$language, metric=$metric, omit=$omit, pageSize=$pageSize, pageBudgetMs=$pageBudgetMs, window=$window, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
