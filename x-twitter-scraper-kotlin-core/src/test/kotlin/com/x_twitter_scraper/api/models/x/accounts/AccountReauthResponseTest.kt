@@ -103,6 +103,7 @@ internal class AccountReauthResponseTest {
         val xAccountConnectionChallenge =
             AccountReauthResponse.XAccountConnectionChallenge.builder()
                 .id("xch_8vGd8Y9JvH6dV0xA")
+                .challengeId("xch_8vGd8Y9JvH6dV0xA")
                 .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
                 .message("Enter the email verification code to continue.")
                 .username("elonmusk")
@@ -124,6 +125,7 @@ internal class AccountReauthResponseTest {
             AccountReauthResponse.ofXAccountConnectionChallenge(
                 AccountReauthResponse.XAccountConnectionChallenge.builder()
                     .id("xch_8vGd8Y9JvH6dV0xA")
+                    .challengeId("xch_8vGd8Y9JvH6dV0xA")
                     .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
                     .message("Enter the email verification code to continue.")
                     .username("elonmusk")
@@ -167,10 +169,11 @@ internal class AccountReauthResponseTest {
 
         val challenge =
             jsonMapper.readValue(
-                """{"id":"xatt_0123456789abcdef0123456789abcdef","expiresAt":"2026-11-08T12:30:00Z","message":"Enter the code X sent to your email.","object":"x_account_connection_challenge","status":"requires_email_code","username":"your_x_username"}""",
+                """{"id":"xch_example","challengeId":"xch_example","expiresAt":"2026-11-08T12:30:00Z","message":"Enter the code X sent to your email.","object":"x_account_connection_challenge","status":"requires_email_code","username":"your_x_username"}""",
                 jacksonTypeRef<AccountReauthResponse>(),
             )
         assertThat(challenge.isValid()).isTrue()
+        assertThat(challenge.asXAccountConnectionChallenge().challengeId()).isEqualTo("xch_example")
         assertThat(challenge.sanitizedXAccount()).isNull()
         assertThat(challenge.xAccountConnectionAttemptPending()).isNull()
         assertThat(challenge.xAccountConnectionChallenge()?.username()).isEqualTo("your_x_username")
@@ -262,6 +265,7 @@ internal class AccountReauthResponseTest {
         val xAccountConnectionChallenge0 =
             AccountReauthResponse.XAccountConnectionChallenge.builder()
                 .id(JsonMissing.of())
+                .challengeId(JsonMissing.of())
                 .expiresAt(JsonMissing.of())
                 .message(JsonMissing.of())
                 .username(JsonMissing.of())

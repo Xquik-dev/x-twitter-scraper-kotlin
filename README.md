@@ -193,6 +193,20 @@ suspend fun main() {
 }
 ```
 
+## Limit the wait for top posts
+
+In the next release, set the page budget in milliseconds. Use `0L` for an immediate answer. The API can return a partial page. Pass its next cursor to the next call.
+
+```kotlin
+import com.x_twitter_scraper.api.models.x.tweets.TweetListTopParams
+
+val top = client.x().tweets().listTop(
+    TweetListTopParams.builder().country("US").pageBudgetMs(9000L).build()
+)
+```
+
+When a connection asks for an email code, pass `challengeId()` to `accountConnectionChallenges().submit()`. Poll only the pending attempt ID. On a failed attempt, check `retryable()` and wait for `retryAfterMs()` when present.
+
 ## Configure retries
 
 The client retries eligible failures 2 times by default.

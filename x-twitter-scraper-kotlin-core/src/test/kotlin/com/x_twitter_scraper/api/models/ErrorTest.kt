@@ -70,4 +70,46 @@ internal class ErrorTest {
             assertThat(Error.InnerError.StructuredError.Code.of(code).known().name).isEqualTo(name)
         }
     }
+
+    @Test
+    fun reportsTheRejectedParameterAndTheSuggestedField() {
+        val mapper = jsonMapper()
+        val filters =
+            mapper
+                .readValue(
+                    """{"error":"unsupported_cursor_parameter","parameter":"max_id","required":["cursor"]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        assertThat(filters.error().asLegacyErrorCode())
+            .isEqualTo(Error.InnerError.LegacyErrorCode.UNSUPPORTED_CURSOR_PARAMETER)
+        assertThat(filters.parameter()).isEqualTo("max_id")
+        assertThat(filters.required()).containsExactly("cursor")
+
+        val selection =
+            mapper
+                .readValue(
+                    """{"error":{"code":"unknown_field","type":"invalid_request_error","message":"Unknown field","reason":"invalid_field","next_step":"Use author.username."},"allowedFields":["author.username"],"fieldErrors":[{"code":"unknown_field","field":"author.usrname","message":"Unknown field","path":"query.fields","suggestion":"author.username"}]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        assertThat(selection.error().asStructured().reason()).isEqualTo("invalid_field")
+        assertThat(selection.error().asStructured().nextStep()).isEqualTo("Use author.username.")
+        assertThat(selection.fieldErrors()?.single()?.suggestion()).isEqualTo("author.username")
+        assertThat(selection.allowedFields()).containsExactly("author.username")
+    }
+
+    @Test
+    fun invalidBatchExplainsWhichEntryWasSkipped() {
+        val error =
+            jsonMapper()
+                .readValue(
+                    """{"error":"invalid_tweet_id","skipped":[{"entry":"x.com/example","reason":"Expected a post URL."}]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        val entry = requireNotNull(error.skipped()).single()
+        assertThat(entry.entry()).isEqualTo("x.com/example")
+        assertThat(entry.reason()).isEqualTo("Expected a post URL.")
+    }
 }

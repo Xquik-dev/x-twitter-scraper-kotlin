@@ -365,15 +365,6 @@
     ]
   },
   {
-    "reason": "The API returns the post event fields on 1 event too, from the same formatter as the event list. The spec lists them only on Event, so EventDetail keeps them for post events.",
-    "differences": [
-      "GET /api/v1/events/{id} response extra authorId",
-      "GET /api/v1/events/{id} response extra authorUsername",
-      "GET /api/v1/events/{id} response extra postId",
-      "GET /api/v1/events/{id} response extra postUrl"
-    ]
-  },
-  {
     "reason": "list returns the rows as JSON, so it takes only the json format. The file formats return a file, which the typed list response cannot hold.",
     "differences": [
       "GET /api/v1/activity request enum format"

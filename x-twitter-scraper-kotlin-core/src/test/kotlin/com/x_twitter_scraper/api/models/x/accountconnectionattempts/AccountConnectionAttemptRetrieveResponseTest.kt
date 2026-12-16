@@ -138,6 +138,7 @@ internal class AccountConnectionAttemptRetrieveResponseTest {
         val requiresEmailCode =
             AccountConnectionAttemptRetrieveResponse.RequiresEmailCode.builder()
                 .id("xch_8vGd8Y9JvH6dV0xA")
+                .challengeId("xch_8vGd8Y9JvH6dV0xA")
                 .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
                 .message("Enter the email verification code to continue.")
                 .username("elonmusk")
@@ -160,6 +161,7 @@ internal class AccountConnectionAttemptRetrieveResponseTest {
             AccountConnectionAttemptRetrieveResponse.ofRequiresEmailCode(
                 AccountConnectionAttemptRetrieveResponse.RequiresEmailCode.builder()
                     .id("xch_8vGd8Y9JvH6dV0xA")
+                    .challengeId("xch_8vGd8Y9JvH6dV0xA")
                     .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
                     .message("Enter the email verification code to continue.")
                     .username("elonmusk")
@@ -245,5 +247,20 @@ internal class AccountConnectionAttemptRetrieveResponseTest {
         assertThat(withoutAccountId.accountId()).isNull()
         assertThat(withoutAccountId.isValid()).isTrue()
         assertThat(success.toString()).contains("accountId=42")
+    }
+
+    @Test
+    fun readsRetryDelayOnFailedAttempts() {
+        val failure =
+            jsonMapper()
+                .readValue(
+                    """{"object":"x_account_connection_attempt","id":"xatt_example","status":"failed","error":"login_cooldown","reason":"temporary_issue","retryable":true,"retryAfterMs":300000}""",
+                    jacksonTypeRef<AccountConnectionAttemptRetrieveResponse>(),
+                )
+                .validate()
+                .asFailed()
+        assertThat(failure.retryAfterMs()).isEqualTo(300000L)
+        assertThat(failure.retryable()).isTrue()
+        assertThat(failure.reason()).isEqualTo("temporary_issue")
     }
 }
