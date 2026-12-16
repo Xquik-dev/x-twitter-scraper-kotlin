@@ -95,7 +95,21 @@ internal class ErrorTest {
                 .validate()
         assertThat(selection.error().asStructured().reason()).isEqualTo("invalid_field")
         assertThat(selection.error().asStructured().nextStep()).isEqualTo("Use author.username.")
-        assertThat(selection.fieldErrors()?.single()?.suggestion).isEqualTo("author.username")
+        assertThat(selection.fieldErrors()?.single()?.suggestion()).isEqualTo("author.username")
         assertThat(selection.allowedFields()).containsExactly("author.username")
+    }
+
+    @Test
+    fun invalidBatchExplainsWhichEntryWasSkipped() {
+        val error =
+            jsonMapper()
+                .readValue(
+                    """{"error":"invalid_tweet_id","skipped":[{"entry":"x.com/example","reason":"Expected a post URL."}]}""",
+                    jacksonTypeRef<Error>(),
+                )
+                .validate()
+        val entry = requireNotNull(error.skipped()).single()
+        assertThat(entry.entry()).isEqualTo("x.com/example")
+        assertThat(entry.reason()).isEqualTo("Expected a post URL.")
     }
 }

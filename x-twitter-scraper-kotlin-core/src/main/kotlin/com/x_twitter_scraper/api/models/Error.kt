@@ -49,6 +49,7 @@ private constructor(
     private val requiredScope: JsonField<String>,
     private val allowedFields: JsonField<List<String>>,
     private val fieldErrors: JsonField<List<FieldError>>,
+    private val skipped: JsonField<List<PaginatedTweets.Skipped>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -78,6 +79,9 @@ private constructor(
         @JsonProperty("fieldErrors")
         @ExcludeMissing
         fieldErrors: JsonField<List<FieldError>> = JsonMissing.of(),
+        @JsonProperty("skipped")
+        @ExcludeMissing
+        skipped: JsonField<List<PaginatedTweets.Skipped>> = JsonMissing.of(),
     ) : this(
         error,
         message,
@@ -91,6 +95,7 @@ private constructor(
         requiredScope,
         allowedFields,
         fieldErrors,
+        skipped,
         mutableMapOf(),
     )
 
@@ -220,6 +225,13 @@ private constructor(
     @ExcludeMissing
     fun _fieldErrors(): JsonField<List<FieldError>> = fieldErrors
 
+    /** Batch entries that did not identify a post. */
+    fun skipped(): List<PaginatedTweets.Skipped>? = skipped.getNullable("skipped")
+
+    @JsonProperty("skipped")
+    @ExcludeMissing
+    fun _skipped(): JsonField<List<PaginatedTweets.Skipped>> = skipped
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -260,6 +272,7 @@ private constructor(
         private var requiredScope: JsonField<String> = JsonMissing.of()
         private var allowedFields: JsonField<List<String>> = JsonMissing.of()
         private var fieldErrors: JsonField<List<FieldError>> = JsonMissing.of()
+        private var skipped: JsonField<List<PaginatedTweets.Skipped>> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(error: Error) = apply {
@@ -275,6 +288,7 @@ private constructor(
             requiredScope = error.requiredScope
             allowedFields = error.allowedFields
             fieldErrors = error.fieldErrors
+            skipped = error.skipped
             additionalProperties = error.additionalProperties.toMutableMap()
         }
 
@@ -361,6 +375,12 @@ private constructor(
             this.fieldErrors = fieldErrors.map { it.toImmutable() }
         }
 
+        fun skipped(skipped: List<PaginatedTweets.Skipped>) = skipped(JsonField.of(skipped))
+
+        fun skipped(skipped: JsonField<List<PaginatedTweets.Skipped>>) = apply {
+            this.skipped = skipped.map { it.toImmutable() }
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -406,6 +426,7 @@ private constructor(
                 requiredScope,
                 allowedFields,
                 fieldErrors,
+                skipped,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -436,7 +457,8 @@ private constructor(
         requiredPermission()
         requiredScope()
         allowedFields()
-        fieldErrors()
+        fieldErrors()?.forEach { it.validate() }
+        skipped()?.forEach { it.validate() }
         validated = true
     }
 
@@ -449,7 +471,8 @@ private constructor(
         }
 
     internal fun validity(): Int =
-        (if (fieldErrors.asKnown() == null) 0 else 1) +
+        (if (skipped.asKnown() == null) 0 else 1) +
+            (if (fieldErrors.asKnown() == null) 0 else 1) +
             (if (allowedFields.asKnown() == null) 0 else 1) +
             (if (requiredScope.asKnown() == null) 0 else 1) +
             (if (requiredPermission.asKnown() == null) 0 else 1) +
@@ -462,13 +485,193 @@ private constructor(
             (if (retryAfterMs.asKnown() == null) 0 else 1) +
             (if (nextStep.asKnown() == null) 0 else 1)
 
-    data class FieldError(
-        val code: String,
-        val field: String,
-        val message: String,
-        val path: String,
-        val suggestion: String? = null,
-    )
+    class FieldError
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val code: JsonField<String>,
+        private val field: JsonField<String>,
+        private val message: JsonField<String>,
+        private val path: JsonField<String>,
+        private val suggestion: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("code") @ExcludeMissing code: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("field") @ExcludeMissing field: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("message") @ExcludeMissing message: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("path") @ExcludeMissing path: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("suggestion")
+            @ExcludeMissing
+            suggestion: JsonField<String> = JsonMissing.of(),
+        ) : this(code, field, message, path, suggestion, mutableMapOf())
+
+        fun code(): String = code.getRequired("code")
+
+        fun field(): String = field.getRequired("field")
+
+        @JsonProperty("code") @ExcludeMissing fun _code(): JsonField<String> = code
+
+        @JsonProperty("field") @ExcludeMissing fun _field(): JsonField<String> = field
+
+        /** What to change in the field selection. */
+        fun message(): String = message.getRequired("message")
+
+        @JsonProperty("message") @ExcludeMissing fun _message(): JsonField<String> = message
+
+        /** The parameter that contained the field name. */
+        fun path(): String = path.getRequired("path")
+
+        @JsonProperty("path") @ExcludeMissing fun _path(): JsonField<String> = path
+
+        /** The closest valid field name. */
+        fun suggestion(): String? = suggestion.getNullable("suggestion")
+
+        @JsonProperty("suggestion")
+        @ExcludeMissing
+        fun _suggestion(): JsonField<String> = suggestion
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            fun builder() = Builder()
+        }
+
+        class Builder internal constructor() {
+
+            private var code: JsonField<String>? = null
+            private var field: JsonField<String>? = null
+            private var message: JsonField<String>? = null
+            private var path: JsonField<String>? = null
+            private var suggestion: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            internal fun from(fieldError: FieldError) = apply {
+                code = fieldError.code
+                field = fieldError.field
+                message = fieldError.message
+                path = fieldError.path
+                suggestion = fieldError.suggestion
+                additionalProperties = fieldError.additionalProperties.toMutableMap()
+            }
+
+            fun code(code: String) = code(JsonField.of(code))
+
+            fun code(code: JsonField<String>) = apply { this.code = code }
+
+            fun field(field: String) = field(JsonField.of(field))
+
+            fun field(field: JsonField<String>) = apply { this.field = field }
+
+            fun message(message: String) = message(JsonField.of(message))
+
+            fun message(message: JsonField<String>) = apply { this.message = message }
+
+            fun path(path: String) = path(JsonField.of(path))
+
+            fun path(path: JsonField<String>) = apply { this.path = path }
+
+            fun suggestion(suggestion: String) = suggestion(JsonField.of(suggestion))
+
+            fun suggestion(suggestion: JsonField<String>) = apply { this.suggestion = suggestion }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply {
+                additionalProperties.remove(key)
+            }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            fun build(): FieldError =
+                FieldError(
+                    checkRequired("code", code),
+                    checkRequired("field", field),
+                    checkRequired("message", message),
+                    checkRequired("path", path),
+                    suggestion,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        fun validate(): FieldError = apply {
+            if (validated) {
+                return@apply
+            }
+
+            code()
+            field()
+            message()
+            path()
+            suggestion()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: XTwitterScraperInvalidDataException) {
+                false
+            }
+
+        internal fun validity(): Int =
+            (if (suggestion.asKnown() == null) 0 else 1) +
+                (if (path.asKnown() == null) 0 else 1) +
+                (if (message.asKnown() == null) 0 else 1) +
+                (if (code.asKnown() == null) 0 else 1) +
+                (if (field.asKnown() == null) 0 else 1)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is FieldError &&
+                code == other.code &&
+                field == other.field &&
+                message == other.message &&
+                path == other.path &&
+                suggestion == other.suggestion &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(code, field, message, path, suggestion, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "FieldError{code=$code, field=$field, message=$message, path=$path, suggestion=$suggestion, additionalProperties=$additionalProperties}"
+    }
 
     @JsonDeserialize(using = InnerError.Deserializer::class)
     @JsonSerialize(using = InnerError.Serializer::class)
@@ -3384,6 +3587,7 @@ private constructor(
             requiredScope == other.requiredScope &&
             allowedFields == other.allowedFields &&
             fieldErrors == other.fieldErrors &&
+            skipped == other.skipped &&
             additionalProperties == other.additionalProperties
     }
 
@@ -3401,6 +3605,7 @@ private constructor(
             requiredScope,
             allowedFields,
             fieldErrors,
+            skipped,
             additionalProperties,
         )
     }
@@ -3408,5 +3613,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Error{error=$error, message=$message, reason=$reason, retryAfter=$retryAfter, retryAfterMs=$retryAfterMs, nextStep=$nextStep, parameter=$parameter, required=$required, requiredPermission=$requiredPermission, requiredScope=$requiredScope, allowedFields=$allowedFields, fieldErrors=$fieldErrors, additionalProperties=$additionalProperties}"
+        "Error{error=$error, message=$message, reason=$reason, retryAfter=$retryAfter, retryAfterMs=$retryAfterMs, nextStep=$nextStep, parameter=$parameter, required=$required, requiredPermission=$requiredPermission, requiredScope=$requiredScope, allowedFields=$allowedFields, fieldErrors=$fieldErrors, skipped=$skipped, additionalProperties=$additionalProperties}"
 }
