@@ -128,6 +128,20 @@ internal class AccountConnectionChallengeSubmitResponseTest {
                 .validate()
         assertThat(challenge.challengeId()).isEqualTo("xch_second")
         assertThat(challenge._xUserId().isMissing()).isTrue()
-        assertThat(challenge.toBuilder().build().challengeId()).isEqualTo("xch_second")
+        val built =
+            AccountConnectionChallengeSubmitResponse.builder()
+                .id("xch_second")
+                .status(JsonValue.from("requires_email_code"))
+                .challengeId("xch_second")
+                .object_("x_account_connection_challenge")
+                .expiresAt(OffsetDateTime.parse("2026-05-08T12:10:00Z"))
+                .message("Enter the new code.")
+                .username("example")
+                .build()
+                .validate()
+        assertThat(built).isEqualTo(challenge)
+        assertThat(challenge.toBuilder().challengeId(JsonMissing.of()).build().isValid()).isFalse()
+        assertThat(challenge.toBuilder().status(JsonValue.from("active")).build().isValid())
+            .isFalse()
     }
 }

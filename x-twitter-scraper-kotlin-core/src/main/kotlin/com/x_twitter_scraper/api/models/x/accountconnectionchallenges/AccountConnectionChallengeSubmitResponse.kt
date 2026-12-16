@@ -19,7 +19,7 @@ import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
 
-/** Sanitized X account summary returned by connect and reauth. */
+/** The connected account or another request for an email code. */
 class AccountConnectionChallengeSubmitResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -110,12 +110,7 @@ private constructor(
     /** @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type. */
     fun object_(): String? = object_.getNullable("object")
 
-    /**
-     * Expected to always return the following:
-     * ```kotlin
-     * JsonValue.from("active")
-     * ```
-     */
+    /** Returns `active` for a connected account or `requires_email_code` for another challenge. */
     @JsonProperty("status") @ExcludeMissing fun _status(): JsonValue = status
 
     /** @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type. */
@@ -211,14 +206,9 @@ private constructor(
          * Returns a mutable builder for constructing an instance of
          * [AccountConnectionChallengeSubmitResponse].
          *
-         * The following fields are required:
-         * ```kotlin
-         * .id()
-         * .createdAt()
-         * .health()
-         * .xUserId()
-         * .xUsername()
-         * ```
+         * Both responses require an ID. An active account also requires its creation time, health,
+         * X user ID and username. For another email challenge, set the status to
+         * `requires_email_code` and supply the challenge ID, expiry, message, object and username.
          */
         fun builder() = Builder()
     }
@@ -335,29 +325,28 @@ private constructor(
             keys.forEach(::removeAdditionalProperty)
         }
 
+        private fun <T : Any> accountField(name: String, value: JsonField<T>?): JsonField<T> =
+            if (status == JsonValue.from("requires_email_code")) value ?: JsonMissing.of()
+            else checkRequired(name, value)
+
         /**
          * Returns an immutable instance of [AccountConnectionChallengeSubmitResponse].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
-         * The following fields are required:
-         * ```kotlin
-         * .id()
-         * .createdAt()
-         * .health()
-         * .xUserId()
-         * .xUsername()
-         * ```
+         * Both responses require an ID. An active account also requires its creation time, health,
+         * X user ID and username. For another email challenge, set the status to
+         * `requires_email_code` and supply the challenge ID, expiry, message, object and username.
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): AccountConnectionChallengeSubmitResponse =
             AccountConnectionChallengeSubmitResponse(
                 checkRequired("id", id),
-                checkRequired("createdAt", createdAt),
-                checkRequired("health", health),
-                checkRequired("xUserId", xUserId),
-                checkRequired("xUsername", xUsername),
+                accountField("createdAt", createdAt),
+                accountField("health", health),
+                accountField("xUserId", xUserId),
+                accountField("xUsername", xUsername),
                 expiresAt,
                 message,
                 object_,
