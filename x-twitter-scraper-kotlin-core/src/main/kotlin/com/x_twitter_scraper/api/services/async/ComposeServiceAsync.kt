@@ -26,12 +26,7 @@ interface ComposeServiceAsync {
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): ComposeServiceAsync
 
-    /**
-     * Run one step of Xquik's three-step writing workflow. Compose returns questions, editorial
-     * rules, and source-specific Radar recommendations. Refine returns goal-specific guidance.
-     * Score applies deterministic text checks. It does not predict reach or expose X ranking
-     * weights.
-     */
+    /** Plan, draft, refine, or score a post. Use a target ID or text to reply or quote. */
     suspend fun create(
         params: ComposeCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
@@ -70,6 +65,63 @@ interface ComposeServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): ComposeCreateResponse =
         create(ComposeCreateParams.Body.ofComposeScoreRequest(composeScoreRequest), requestOptions)
+
+    /** @see create */
+    suspend fun create(
+        composeGenerateRequest: ComposeCreateParams.Body.ComposeGenerateRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(
+            ComposeCreateParams.Body.ofComposeGenerateRequest(composeGenerateRequest),
+            requestOptions,
+        )
+
+    /** @see create */
+    suspend fun create(
+        composeTargetTextRequest: ComposeCreateParams.Body.ComposeTargetTextRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(
+            ComposeCreateParams.Body.ofComposeTargetTextRequest(composeTargetTextRequest),
+            requestOptions,
+        )
+
+    /** @see create */
+    suspend fun create(
+        composeTargetIdRequest: ComposeCreateParams.Body.ComposeTargetIdRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(
+            ComposeCreateParams.Body.ofComposeTargetIdRequest(composeTargetIdRequest),
+            requestOptions,
+        )
+
+    /** @see create */
+    suspend fun create(
+        composeHumanizeRequest: ComposeCreateParams.Body.ComposeHumanizeRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(
+            ComposeCreateParams.Body.ofComposeHumanizeRequest(composeHumanizeRequest),
+            requestOptions,
+        )
+
+    /** @see create */
+    suspend fun create(
+        composeThreadRequest: ComposeCreateParams.Body.ComposeThreadRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(
+            ComposeCreateParams.Body.ofComposeThreadRequest(composeThreadRequest),
+            requestOptions,
+        )
+
+    /** @see create */
+    suspend fun create(
+        composeHooksRequest: ComposeCreateParams.Body.ComposeHooksRequest,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): ComposeCreateResponse =
+        create(ComposeCreateParams.Body.ofComposeHooksRequest(composeHooksRequest), requestOptions)
 
     /**
      * A view of [ComposeServiceAsync] that provides access to raw HTTP responses for each method.
@@ -133,6 +185,72 @@ interface ComposeServiceAsync {
         ): HttpResponseFor<ComposeCreateResponse> =
             create(
                 ComposeCreateParams.Body.ofComposeScoreRequest(composeScoreRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeGenerateRequest: ComposeCreateParams.Body.ComposeGenerateRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeGenerateRequest(composeGenerateRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeTargetTextRequest: ComposeCreateParams.Body.ComposeTargetTextRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeTargetTextRequest(composeTargetTextRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeTargetIdRequest: ComposeCreateParams.Body.ComposeTargetIdRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeTargetIdRequest(composeTargetIdRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeHumanizeRequest: ComposeCreateParams.Body.ComposeHumanizeRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeHumanizeRequest(composeHumanizeRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeThreadRequest: ComposeCreateParams.Body.ComposeThreadRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeThreadRequest(composeThreadRequest),
+                requestOptions,
+            )
+
+        /** @see create */
+        @MustBeClosed
+        suspend fun create(
+            composeHooksRequest: ComposeCreateParams.Body.ComposeHooksRequest,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<ComposeCreateResponse> =
+            create(
+                ComposeCreateParams.Body.ofComposeHooksRequest(composeHooksRequest),
                 requestOptions,
             )
     }

@@ -19,6 +19,8 @@ import com.x_twitter_scraper.api.models.webhooks.WebhookListDeliveriesParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookListDeliveriesResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookListParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookListResponse
+import com.x_twitter_scraper.api.models.webhooks.WebhookReplayParams
+import com.x_twitter_scraper.api.models.webhooks.WebhookReplayResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookResumeParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookResumeResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookTestParams
@@ -107,6 +109,17 @@ interface WebhookService {
     /** @see listDeliveries */
     fun listDeliveries(id: String, requestOptions: RequestOptions): WebhookListDeliveriesResponse =
         listDeliveries(id, WebhookListDeliveriesParams.none(), requestOptions)
+
+    fun replay(
+        id: String,
+        params: WebhookReplayParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): WebhookReplayResponse = replay(params.toBuilder().id(id).build(), requestOptions)
+
+    fun replay(
+        params: WebhookReplayParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): WebhookReplayResponse
 
     /** Test and resume webhook endpoint */
     fun resume(
@@ -270,6 +283,20 @@ interface WebhookService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookListDeliveriesResponse> =
             listDeliveries(id, WebhookListDeliveriesParams.none(), requestOptions)
+
+        @MustBeClosed
+        fun replay(
+            id: String,
+            params: WebhookReplayParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<WebhookReplayResponse> =
+            replay(params.toBuilder().id(id).build(), requestOptions)
+
+        @MustBeClosed
+        fun replay(
+            params: WebhookReplayParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<WebhookReplayResponse>
 
         /**
          * Returns a raw HTTP response for `post /webhooks/{id}/resume`, but is otherwise the same

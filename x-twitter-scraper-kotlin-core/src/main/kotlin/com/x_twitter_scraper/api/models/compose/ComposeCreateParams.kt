@@ -32,11 +32,7 @@ import com.x_twitter_scraper.api.errors.XTwitterScraperInvalidDataException
 import java.util.Collections
 import java.util.Objects
 
-/**
- * Run one step of Xquik's three-step writing workflow. Compose returns questions, editorial rules,
- * and source-specific Radar recommendations. Refine returns goal-specific guidance. Score applies
- * deterministic text checks. It does not predict reach or expose X ranking weights.
- */
+/** Plan, draft, refine, or score a post. Use a target ID or text to reply or quote. */
 class ComposeCreateParams
 private constructor(
     private val body: Body,
@@ -93,6 +89,24 @@ private constructor(
         /** Alias for calling [body] with `Body.ofComposeScoreRequest(composeScoreRequest)`. */
         fun body(composeScoreRequest: Body.ComposeScoreRequest) =
             body(Body.ofComposeScoreRequest(composeScoreRequest))
+
+        fun body(composeGenerateRequest: Body.ComposeGenerateRequest) =
+            body(Body.ofComposeGenerateRequest(composeGenerateRequest))
+
+        fun body(composeTargetTextRequest: Body.ComposeTargetTextRequest) =
+            body(Body.ofComposeTargetTextRequest(composeTargetTextRequest))
+
+        fun body(composeTargetIdRequest: Body.ComposeTargetIdRequest) =
+            body(Body.ofComposeTargetIdRequest(composeTargetIdRequest))
+
+        fun body(composeHumanizeRequest: Body.ComposeHumanizeRequest) =
+            body(Body.ofComposeHumanizeRequest(composeHumanizeRequest))
+
+        fun body(composeThreadRequest: Body.ComposeThreadRequest) =
+            body(Body.ofComposeThreadRequest(composeThreadRequest))
+
+        fun body(composeHooksRequest: Body.ComposeHooksRequest) =
+            body(Body.ofComposeHooksRequest(composeHooksRequest))
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -225,6 +239,12 @@ private constructor(
         private val composePrepareRequest: ComposePrepareRequest? = null,
         private val composeRefineRequest: ComposeRefineRequest? = null,
         private val composeScoreRequest: ComposeScoreRequest? = null,
+        private val composeGenerateRequest: ComposeGenerateRequest? = null,
+        private val composeTargetTextRequest: ComposeTargetTextRequest? = null,
+        private val composeTargetIdRequest: ComposeTargetIdRequest? = null,
+        private val composeHumanizeRequest: ComposeHumanizeRequest? = null,
+        private val composeThreadRequest: ComposeThreadRequest? = null,
+        private val composeHooksRequest: ComposeHooksRequest? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -234,11 +254,35 @@ private constructor(
 
         fun composeScoreRequest(): ComposeScoreRequest? = composeScoreRequest
 
+        fun composeGenerateRequest(): ComposeGenerateRequest? = composeGenerateRequest
+
+        fun composeTargetTextRequest(): ComposeTargetTextRequest? = composeTargetTextRequest
+
+        fun composeTargetIdRequest(): ComposeTargetIdRequest? = composeTargetIdRequest
+
+        fun composeHumanizeRequest(): ComposeHumanizeRequest? = composeHumanizeRequest
+
+        fun composeThreadRequest(): ComposeThreadRequest? = composeThreadRequest
+
+        fun composeHooksRequest(): ComposeHooksRequest? = composeHooksRequest
+
         fun isComposePrepareRequest(): Boolean = composePrepareRequest != null
 
         fun isComposeRefineRequest(): Boolean = composeRefineRequest != null
 
         fun isComposeScoreRequest(): Boolean = composeScoreRequest != null
+
+        fun isComposeGenerateRequest(): Boolean = composeGenerateRequest != null
+
+        fun isComposeTargetTextRequest(): Boolean = composeTargetTextRequest != null
+
+        fun isComposeTargetIdRequest(): Boolean = composeTargetIdRequest != null
+
+        fun isComposeHumanizeRequest(): Boolean = composeHumanizeRequest != null
+
+        fun isComposeThreadRequest(): Boolean = composeThreadRequest != null
+
+        fun isComposeHooksRequest(): Boolean = composeHooksRequest != null
 
         fun asComposePrepareRequest(): ComposePrepareRequest =
             composePrepareRequest.getOrThrow("composePrepareRequest")
@@ -248,6 +292,24 @@ private constructor(
 
         fun asComposeScoreRequest(): ComposeScoreRequest =
             composeScoreRequest.getOrThrow("composeScoreRequest")
+
+        fun asComposeGenerateRequest(): ComposeGenerateRequest =
+            composeGenerateRequest.getOrThrow("composeGenerateRequest")
+
+        fun asComposeTargetTextRequest(): ComposeTargetTextRequest =
+            composeTargetTextRequest.getOrThrow("composeTargetTextRequest")
+
+        fun asComposeTargetIdRequest(): ComposeTargetIdRequest =
+            composeTargetIdRequest.getOrThrow("composeTargetIdRequest")
+
+        fun asComposeHumanizeRequest(): ComposeHumanizeRequest =
+            composeHumanizeRequest.getOrThrow("composeHumanizeRequest")
+
+        fun asComposeThreadRequest(): ComposeThreadRequest =
+            composeThreadRequest.getOrThrow("composeThreadRequest")
+
+        fun asComposeHooksRequest(): ComposeHooksRequest =
+            composeHooksRequest.getOrThrow("composeHooksRequest")
 
         fun _json(): JsonValue? = _json
 
@@ -264,6 +326,17 @@ private constructor(
                 composeRefineRequest != null ->
                     visitor.visitComposeRefineRequest(composeRefineRequest)
                 composeScoreRequest != null -> visitor.visitComposeScoreRequest(composeScoreRequest)
+                composeGenerateRequest != null ->
+                    visitor.visitComposeGenerateRequest(composeGenerateRequest)
+                composeTargetTextRequest != null ->
+                    visitor.visitComposeTargetTextRequest(composeTargetTextRequest)
+                composeTargetIdRequest != null ->
+                    visitor.visitComposeTargetIdRequest(composeTargetIdRequest)
+                composeHumanizeRequest != null ->
+                    visitor.visitComposeHumanizeRequest(composeHumanizeRequest)
+                composeThreadRequest != null ->
+                    visitor.visitComposeThreadRequest(composeThreadRequest)
+                composeHooksRequest != null -> visitor.visitComposeHooksRequest(composeHooksRequest)
                 else -> visitor.unknown(_json)
             }
 
@@ -295,6 +368,42 @@ private constructor(
                         composeRefineRequest: ComposeRefineRequest
                     ) {
                         composeRefineRequest.validate()
+                    }
+
+                    override fun visitComposeGenerateRequest(
+                        composeGenerateRequest: ComposeGenerateRequest
+                    ) {
+                        composeGenerateRequest.validate()
+                    }
+
+                    override fun visitComposeTargetTextRequest(
+                        composeTargetTextRequest: ComposeTargetTextRequest
+                    ) {
+                        composeTargetTextRequest.validate()
+                    }
+
+                    override fun visitComposeTargetIdRequest(
+                        composeTargetIdRequest: ComposeTargetIdRequest
+                    ) {
+                        composeTargetIdRequest.validate()
+                    }
+
+                    override fun visitComposeHumanizeRequest(
+                        composeHumanizeRequest: ComposeHumanizeRequest
+                    ) {
+                        composeHumanizeRequest.validate()
+                    }
+
+                    override fun visitComposeThreadRequest(
+                        composeThreadRequest: ComposeThreadRequest
+                    ) {
+                        composeThreadRequest.validate()
+                    }
+
+                    override fun visitComposeHooksRequest(
+                        composeHooksRequest: ComposeHooksRequest
+                    ) {
+                        composeHooksRequest.validate()
                     }
 
                     override fun visitComposeScoreRequest(
@@ -330,6 +439,30 @@ private constructor(
                         composeScoreRequest: ComposeScoreRequest
                     ) = composeScoreRequest.validity()
 
+                    override fun visitComposeGenerateRequest(
+                        composeGenerateRequest: ComposeGenerateRequest
+                    ) = composeGenerateRequest.validity()
+
+                    override fun visitComposeTargetTextRequest(
+                        composeTargetTextRequest: ComposeTargetTextRequest
+                    ) = composeTargetTextRequest.validity()
+
+                    override fun visitComposeTargetIdRequest(
+                        composeTargetIdRequest: ComposeTargetIdRequest
+                    ) = composeTargetIdRequest.validity()
+
+                    override fun visitComposeHumanizeRequest(
+                        composeHumanizeRequest: ComposeHumanizeRequest
+                    ) = composeHumanizeRequest.validity()
+
+                    override fun visitComposeThreadRequest(
+                        composeThreadRequest: ComposeThreadRequest
+                    ) = composeThreadRequest.validity()
+
+                    override fun visitComposeHooksRequest(
+                        composeHooksRequest: ComposeHooksRequest
+                    ) = composeHooksRequest.validity()
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -342,11 +475,27 @@ private constructor(
             return other is Body &&
                 composePrepareRequest == other.composePrepareRequest &&
                 composeRefineRequest == other.composeRefineRequest &&
+                composeGenerateRequest == other.composeGenerateRequest &&
+                composeTargetTextRequest == other.composeTargetTextRequest &&
+                composeTargetIdRequest == other.composeTargetIdRequest &&
+                composeHumanizeRequest == other.composeHumanizeRequest &&
+                composeThreadRequest == other.composeThreadRequest &&
+                composeHooksRequest == other.composeHooksRequest &&
                 composeScoreRequest == other.composeScoreRequest
         }
 
         override fun hashCode(): Int =
-            Objects.hash(composePrepareRequest, composeRefineRequest, composeScoreRequest)
+            Objects.hash(
+                composePrepareRequest,
+                composeRefineRequest,
+                composeScoreRequest,
+                composeGenerateRequest,
+                composeTargetTextRequest,
+                composeTargetIdRequest,
+                composeHumanizeRequest,
+                composeThreadRequest,
+                composeHooksRequest,
+            )
 
         override fun toString(): String =
             when {
@@ -354,6 +503,16 @@ private constructor(
                     "Body{composePrepareRequest=$composePrepareRequest}"
                 composeRefineRequest != null -> "Body{composeRefineRequest=$composeRefineRequest}"
                 composeScoreRequest != null -> "Body{composeScoreRequest=$composeScoreRequest}"
+                composeGenerateRequest != null ->
+                    "Body{composeGenerateRequest=$composeGenerateRequest}"
+                composeTargetTextRequest != null ->
+                    "Body{composeTargetTextRequest=$composeTargetTextRequest}"
+                composeTargetIdRequest != null ->
+                    "Body{composeTargetIdRequest=$composeTargetIdRequest}"
+                composeHumanizeRequest != null ->
+                    "Body{composeHumanizeRequest=$composeHumanizeRequest}"
+                composeThreadRequest != null -> "Body{composeThreadRequest=$composeThreadRequest}"
+                composeHooksRequest != null -> "Body{composeHooksRequest=$composeHooksRequest}"
                 _json != null -> "Body{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Body")
             }
@@ -365,6 +524,24 @@ private constructor(
 
             fun ofComposeRefineRequest(composeRefineRequest: ComposeRefineRequest) =
                 Body(composeRefineRequest = composeRefineRequest)
+
+            fun ofComposeGenerateRequest(composeGenerateRequest: ComposeGenerateRequest) =
+                Body(composeGenerateRequest = composeGenerateRequest)
+
+            fun ofComposeTargetTextRequest(composeTargetTextRequest: ComposeTargetTextRequest) =
+                Body(composeTargetTextRequest = composeTargetTextRequest)
+
+            fun ofComposeTargetIdRequest(composeTargetIdRequest: ComposeTargetIdRequest) =
+                Body(composeTargetIdRequest = composeTargetIdRequest)
+
+            fun ofComposeHumanizeRequest(composeHumanizeRequest: ComposeHumanizeRequest) =
+                Body(composeHumanizeRequest = composeHumanizeRequest)
+
+            fun ofComposeThreadRequest(composeThreadRequest: ComposeThreadRequest) =
+                Body(composeThreadRequest = composeThreadRequest)
+
+            fun ofComposeHooksRequest(composeHooksRequest: ComposeHooksRequest) =
+                Body(composeHooksRequest = composeHooksRequest)
 
             fun ofComposeScoreRequest(composeScoreRequest: ComposeScoreRequest) =
                 Body(composeScoreRequest = composeScoreRequest)
@@ -378,6 +555,25 @@ private constructor(
             fun visitComposeRefineRequest(composeRefineRequest: ComposeRefineRequest): T
 
             fun visitComposeScoreRequest(composeScoreRequest: ComposeScoreRequest): T
+
+            fun visitComposeGenerateRequest(composeGenerateRequest: ComposeGenerateRequest): T =
+                unknown(JsonValue.from(composeGenerateRequest))
+
+            fun visitComposeTargetTextRequest(
+                composeTargetTextRequest: ComposeTargetTextRequest
+            ): T = unknown(JsonValue.from(composeTargetTextRequest))
+
+            fun visitComposeTargetIdRequest(composeTargetIdRequest: ComposeTargetIdRequest): T =
+                unknown(JsonValue.from(composeTargetIdRequest))
+
+            fun visitComposeHumanizeRequest(composeHumanizeRequest: ComposeHumanizeRequest): T =
+                unknown(JsonValue.from(composeHumanizeRequest))
+
+            fun visitComposeThreadRequest(composeThreadRequest: ComposeThreadRequest): T =
+                unknown(JsonValue.from(composeThreadRequest))
+
+            fun visitComposeHooksRequest(composeHooksRequest: ComposeHooksRequest): T =
+                unknown(JsonValue.from(composeHooksRequest))
 
             /**
              * Maps an unknown variant of [Body] to a value of type [T].
@@ -396,6 +592,38 @@ private constructor(
 
             override fun ObjectCodec.deserialize(node: JsonNode): Body {
                 val json = JsonValue.fromJsonNode(node)
+
+                when (node.path("step").textValue()) {
+                    "reply",
+                    "quote" ->
+                        return when {
+                            node.has("targetText") && node.has("tweetId") -> Body(_json = json)
+                            node.has("tweetId") ->
+                                tryDeserialize(node, jacksonTypeRef<ComposeTargetIdRequest>())
+                                    ?.let { Body(composeTargetIdRequest = it, _json = json) }
+                                    ?: Body(_json = json)
+                            else ->
+                                tryDeserialize(node, jacksonTypeRef<ComposeTargetTextRequest>())
+                                    ?.let { Body(composeTargetTextRequest = it, _json = json) }
+                                    ?: Body(_json = json)
+                        }
+                    "generate" ->
+                        return tryDeserialize(node, jacksonTypeRef<ComposeGenerateRequest>())?.let {
+                            Body(composeGenerateRequest = it, _json = json)
+                        } ?: Body(_json = json)
+                    "humanize" ->
+                        return tryDeserialize(node, jacksonTypeRef<ComposeHumanizeRequest>())?.let {
+                            Body(composeHumanizeRequest = it, _json = json)
+                        } ?: Body(_json = json)
+                    "thread" ->
+                        return tryDeserialize(node, jacksonTypeRef<ComposeThreadRequest>())?.let {
+                            Body(composeThreadRequest = it, _json = json)
+                        } ?: Body(_json = json)
+                    "hooks" ->
+                        return tryDeserialize(node, jacksonTypeRef<ComposeHooksRequest>())?.let {
+                            Body(composeHooksRequest = it, _json = json)
+                        } ?: Body(_json = json)
+                }
 
                 val bestMatches =
                     sequenceOf(
@@ -434,6 +662,18 @@ private constructor(
                         generator.writeObject(value.composeRefineRequest)
                     value.composeScoreRequest != null ->
                         generator.writeObject(value.composeScoreRequest)
+                    value.composeGenerateRequest != null ->
+                        generator.writeObject(value.composeGenerateRequest)
+                    value.composeTargetTextRequest != null ->
+                        generator.writeObject(value.composeTargetTextRequest)
+                    value.composeTargetIdRequest != null ->
+                        generator.writeObject(value.composeTargetIdRequest)
+                    value.composeHumanizeRequest != null ->
+                        generator.writeObject(value.composeHumanizeRequest)
+                    value.composeThreadRequest != null ->
+                        generator.writeObject(value.composeThreadRequest)
+                    value.composeHooksRequest != null ->
+                        generator.writeObject(value.composeHooksRequest)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Body")
                 }
@@ -447,6 +687,8 @@ private constructor(
             private val topic: JsonField<String>,
             private val goal: JsonField<Goal>,
             private val styleUsername: JsonField<String>,
+            private val generate: JsonField<Boolean>,
+            private val candidateCount: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -458,7 +700,13 @@ private constructor(
                 @JsonProperty("styleUsername")
                 @ExcludeMissing
                 styleUsername: JsonField<String> = JsonMissing.of(),
-            ) : this(step, topic, goal, styleUsername, mutableMapOf())
+                @JsonProperty("generate")
+                @ExcludeMissing
+                generate: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("candidateCount")
+                @ExcludeMissing
+                candidateCount: JsonField<Long> = JsonMissing.of(),
+            ) : this(step, topic, goal, styleUsername, generate, candidateCount, mutableMapOf())
 
             /**
              * Expected to always return the following:
@@ -514,6 +762,16 @@ private constructor(
             @ExcludeMissing
             fun _styleUsername(): JsonField<String> = styleUsername
 
+            fun generate(): Boolean? = generate.getNullable("generate")
+
+            fun candidateCount(): Long? = candidateCount.getNullable("candidateCount")
+
+            @JsonProperty("generate") @ExcludeMissing fun _generate(): JsonField<Boolean> = generate
+
+            @JsonProperty("candidateCount")
+            @ExcludeMissing
+            fun _candidateCount(): JsonField<Long> = candidateCount
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -547,6 +805,8 @@ private constructor(
                 private var topic: JsonField<String>? = null
                 private var goal: JsonField<Goal> = JsonMissing.of()
                 private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var generate: JsonField<Boolean> = JsonMissing.of()
+                private var candidateCount: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(composePrepareRequest: ComposePrepareRequest) = apply {
@@ -554,6 +814,8 @@ private constructor(
                     topic = composePrepareRequest.topic
                     goal = composePrepareRequest.goal
                     styleUsername = composePrepareRequest.styleUsername
+                    generate = composePrepareRequest.generate
+                    candidateCount = composePrepareRequest.candidateCount
                     additionalProperties = composePrepareRequest.additionalProperties.toMutableMap()
                 }
 
@@ -586,6 +848,17 @@ private constructor(
                 /** Sets [Builder.styleUsername] to an arbitrary JSON value. */
                 fun styleUsername(styleUsername: JsonField<String>) = apply {
                     this.styleUsername = styleUsername
+                }
+
+                fun generate(generate: Boolean) = generate(JsonField.of(generate))
+
+                fun generate(generate: JsonField<Boolean>) = apply { this.generate = generate }
+
+                fun candidateCount(candidateCount: Long) =
+                    candidateCount(JsonField.of(candidateCount))
+
+                fun candidateCount(candidateCount: JsonField<Long>) = apply {
+                    this.candidateCount = candidateCount
                 }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -628,6 +901,8 @@ private constructor(
                         checkRequired("topic", topic),
                         goal,
                         styleUsername,
+                        generate,
+                        candidateCount,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -657,6 +932,8 @@ private constructor(
                 topic()
                 goal()?.validate()
                 styleUsername()
+                generate()
+                candidateCount()
                 validated = true
             }
 
@@ -669,7 +946,9 @@ private constructor(
                 }
 
             internal fun validity(): Int =
-                step.let { if (it == JsonValue.from("compose")) 1 else 0 } +
+                (if (generate.asKnown() == null) 0 else 1) +
+                    (if (candidateCount.asKnown() == null) 0 else 1) +
+                    step.let { if (it == JsonValue.from("compose")) 1 else 0 } +
                     (if (topic.asKnown() == null) 0 else 1) +
                     (goal.asKnown()?.validity() ?: 0) +
                     (if (styleUsername.asKnown() == null) 0 else 1)
@@ -814,17 +1093,27 @@ private constructor(
                     topic == other.topic &&
                     goal == other.goal &&
                     styleUsername == other.styleUsername &&
+                    generate == other.generate &&
+                    candidateCount == other.candidateCount &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(step, topic, goal, styleUsername, additionalProperties)
+                Objects.hash(
+                    step,
+                    topic,
+                    goal,
+                    styleUsername,
+                    generate,
+                    candidateCount,
+                    additionalProperties,
+                )
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "ComposePrepareRequest{step=$step, topic=$topic, goal=$goal, styleUsername=$styleUsername, additionalProperties=$additionalProperties}"
+                "ComposePrepareRequest{step=$step, topic=$topic, goal=$goal, styleUsername=$styleUsername, generate=$generate, candidateCount=$candidateCount, additionalProperties=$additionalProperties}"
         }
 
         class ComposeRefineRequest
@@ -837,6 +1126,8 @@ private constructor(
             private val additionalContext: JsonField<String>,
             private val callToAction: JsonField<String>,
             private val mediaType: JsonField<MediaType>,
+            private val generate: JsonField<Boolean>,
+            private val candidateCount: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -855,6 +1146,12 @@ private constructor(
                 @JsonProperty("mediaType")
                 @ExcludeMissing
                 mediaType: JsonField<MediaType> = JsonMissing.of(),
+                @JsonProperty("generate")
+                @ExcludeMissing
+                generate: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("candidateCount")
+                @ExcludeMissing
+                candidateCount: JsonField<Long> = JsonMissing.of(),
             ) : this(
                 goal,
                 step,
@@ -863,6 +1160,8 @@ private constructor(
                 additionalContext,
                 callToAction,
                 mediaType,
+                generate,
+                candidateCount,
                 mutableMapOf(),
             )
 
@@ -970,6 +1269,16 @@ private constructor(
             @ExcludeMissing
             fun _mediaType(): JsonField<MediaType> = mediaType
 
+            fun generate(): Boolean? = generate.getNullable("generate")
+
+            fun candidateCount(): Long? = candidateCount.getNullable("candidateCount")
+
+            @JsonProperty("generate") @ExcludeMissing fun _generate(): JsonField<Boolean> = generate
+
+            @JsonProperty("candidateCount")
+            @ExcludeMissing
+            fun _candidateCount(): JsonField<Long> = candidateCount
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -1007,6 +1316,8 @@ private constructor(
                 private var additionalContext: JsonField<String> = JsonMissing.of()
                 private var callToAction: JsonField<String> = JsonMissing.of()
                 private var mediaType: JsonField<MediaType> = JsonMissing.of()
+                private var generate: JsonField<Boolean> = JsonMissing.of()
+                private var candidateCount: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(composeRefineRequest: ComposeRefineRequest) = apply {
@@ -1017,6 +1328,8 @@ private constructor(
                     additionalContext = composeRefineRequest.additionalContext
                     callToAction = composeRefineRequest.callToAction
                     mediaType = composeRefineRequest.mediaType
+                    generate = composeRefineRequest.generate
+                    candidateCount = composeRefineRequest.candidateCount
                     additionalProperties = composeRefineRequest.additionalProperties.toMutableMap()
                 }
 
@@ -1073,6 +1386,17 @@ private constructor(
                     this.mediaType = mediaType
                 }
 
+                fun generate(generate: Boolean) = generate(JsonField.of(generate))
+
+                fun generate(generate: JsonField<Boolean>) = apply { this.generate = generate }
+
+                fun candidateCount(candidateCount: Long) =
+                    candidateCount(JsonField.of(candidateCount))
+
+                fun candidateCount(candidateCount: JsonField<Long>) = apply {
+                    this.candidateCount = candidateCount
+                }
+
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
                     putAllAdditionalProperties(additionalProperties)
@@ -1118,6 +1442,8 @@ private constructor(
                         additionalContext,
                         callToAction,
                         mediaType,
+                        generate,
+                        candidateCount,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -1150,6 +1476,8 @@ private constructor(
                 additionalContext()
                 callToAction()
                 mediaType()?.validate()
+                generate()
+                candidateCount()
                 validated = true
             }
 
@@ -1162,7 +1490,9 @@ private constructor(
                 }
 
             internal fun validity(): Int =
-                (goal.asKnown()?.validity() ?: 0) +
+                (if (generate.asKnown() == null) 0 else 1) +
+                    (if (candidateCount.asKnown() == null) 0 else 1) +
+                    (goal.asKnown()?.validity() ?: 0) +
                     step.let { if (it == JsonValue.from("refine")) 1 else 0 } +
                     (if (tone.asKnown() == null) 0 else 1) +
                     (if (topic.asKnown() == null) 0 else 1) +
@@ -1439,6 +1769,8 @@ private constructor(
                     additionalContext == other.additionalContext &&
                     callToAction == other.callToAction &&
                     mediaType == other.mediaType &&
+                    generate == other.generate &&
+                    candidateCount == other.candidateCount &&
                     additionalProperties == other.additionalProperties
             }
 
@@ -1451,6 +1783,8 @@ private constructor(
                     additionalContext,
                     callToAction,
                     mediaType,
+                    generate,
+                    candidateCount,
                     additionalProperties,
                 )
             }
@@ -1458,7 +1792,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "ComposeRefineRequest{goal=$goal, step=$step, tone=$tone, topic=$topic, additionalContext=$additionalContext, callToAction=$callToAction, mediaType=$mediaType, additionalProperties=$additionalProperties}"
+                "ComposeRefineRequest{goal=$goal, step=$step, tone=$tone, topic=$topic, additionalContext=$additionalContext, callToAction=$callToAction, mediaType=$mediaType, generate=$generate, candidateCount=$candidateCount, additionalProperties=$additionalProperties}"
         }
 
         class ComposeScoreRequest
@@ -1720,6 +2054,1232 @@ private constructor(
 
             override fun toString() =
                 "ComposeScoreRequest{draft=$draft, step=$step, hasLink=$hasLink, hasMedia=$hasMedia, additionalProperties=$additionalProperties}"
+        }
+
+        class TargetStep @JsonCreator private constructor(private val value: JsonField<String>) :
+            Enum {
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+                val REPLY = of("reply")
+                val QUOTE = of("quote")
+
+                fun of(value: String) = TargetStep(JsonField.of(value))
+            }
+
+            enum class Known {
+                REPLY,
+                QUOTE,
+            }
+
+            enum class Value {
+                REPLY,
+                QUOTE,
+                _UNKNOWN,
+            }
+
+            fun value(): Value =
+                when (this) {
+                    REPLY -> Value.REPLY
+                    QUOTE -> Value.QUOTE
+                    else -> Value._UNKNOWN
+                }
+
+            fun known(): Known =
+                when (this) {
+                    REPLY -> Known.REPLY
+                    QUOTE -> Known.QUOTE
+                    else -> throw XTwitterScraperInvalidDataException("Unknown TargetStep $value")
+                }
+
+            fun asString(): String =
+                _value().asString()
+                    ?: throw XTwitterScraperInvalidDataException("Expected a string")
+
+            fun validate(): TargetStep = apply { known() }
+
+            fun isValid(): Boolean = value() != Value._UNKNOWN
+
+            internal fun validity(): Int = if (isValid()) 1 else 0
+
+            override fun equals(other: Any?) = other is TargetStep && value == other.value
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        class ComposeGenerateRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonValue,
+            private val topic: JsonField<String>,
+            private val goal: JsonField<ComposePrepareRequest.Goal>,
+            private val styleUsername: JsonField<String>,
+            private val generate: JsonField<Boolean>,
+            private val candidateCount: JsonField<Long>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step") @ExcludeMissing step: JsonValue = JsonMissing.of(),
+                @JsonProperty("topic") @ExcludeMissing topic: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("goal")
+                @ExcludeMissing
+                goal: JsonField<ComposePrepareRequest.Goal> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("generate")
+                @ExcludeMissing
+                generate: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("candidateCount")
+                @ExcludeMissing
+                candidateCount: JsonField<Long> = JsonMissing.of(),
+            ) : this(step, topic, goal, styleUsername, generate, candidateCount, mutableMapOf())
+
+            fun topic(): String = topic.getRequired("topic")
+
+            fun goal(): ComposePrepareRequest.Goal? = goal.getNullable("goal")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun generate(): Boolean? = generate.getNullable("generate")
+
+            fun candidateCount(): Long? = candidateCount.getNullable("candidateCount")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonValue = step
+
+            @JsonProperty("topic") @ExcludeMissing fun _topic(): JsonField<String> = topic
+
+            @JsonProperty("goal")
+            @ExcludeMissing
+            fun _goal(): JsonField<ComposePrepareRequest.Goal> = goal
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("generate") @ExcludeMissing fun _generate(): JsonField<Boolean> = generate
+
+            @JsonProperty("candidateCount")
+            @ExcludeMissing
+            fun _candidateCount(): JsonField<Long> = candidateCount
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonValue = JsonValue.from("generate")
+                private var topic: JsonField<String>? = null
+                private var goal: JsonField<ComposePrepareRequest.Goal> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var generate: JsonField<Boolean> = JsonMissing.of()
+                private var candidateCount: JsonField<Long> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeGenerateRequest) = apply {
+                    step = value.step
+                    topic = value.topic
+                    goal = value.goal
+                    styleUsername = value.styleUsername
+                    generate = value.generate
+                    candidateCount = value.candidateCount
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: JsonValue) = apply { this.step = step }
+
+                fun topic(topic: String) = topic(JsonField.of(topic))
+
+                fun topic(topic: JsonField<String>) = apply { this.topic = topic }
+
+                fun goal(goal: ComposePrepareRequest.Goal) = goal(JsonField.of(goal))
+
+                fun goal(goal: JsonField<ComposePrepareRequest.Goal>) = apply { this.goal = goal }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun generate(generate: Boolean) = generate(JsonField.of(generate))
+
+                fun generate(generate: JsonField<Boolean>) = apply { this.generate = generate }
+
+                fun candidateCount(candidateCount: Long) =
+                    candidateCount(JsonField.of(candidateCount))
+
+                fun candidateCount(candidateCount: JsonField<Long>) = apply {
+                    this.candidateCount = candidateCount
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeGenerateRequest =
+                    ComposeGenerateRequest(
+                        step,
+                        checkRequired("topic", topic),
+                        goal,
+                        styleUsername,
+                        generate,
+                        candidateCount,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeGenerateRequest = apply {
+                if (step != JsonValue.from("generate"))
+                    throw XTwitterScraperInvalidDataException("Invalid step $step")
+                topic()
+                goal()?.validate()
+                styleUsername()
+                generate()
+                candidateCount()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (if (step == JsonValue.from("generate")) 1 else 0) +
+                    (if (topic.asKnown() == null) 0 else 1) +
+                    (goal.asKnown()?.validity() ?: 0) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (generate.asKnown() == null) 0 else 1) +
+                    (if (candidateCount.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeGenerateRequest &&
+                        step == other.step &&
+                        topic == other.topic &&
+                        goal == other.goal &&
+                        styleUsername == other.styleUsername &&
+                        generate == other.generate &&
+                        candidateCount == other.candidateCount &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    topic,
+                    goal,
+                    styleUsername,
+                    generate,
+                    candidateCount,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeGenerateRequest{step=$step, topic=$topic, goal=$goal, styleUsername=$styleUsername, generate=$generate, candidateCount=$candidateCount, additionalProperties=$additionalProperties}"
+        }
+
+        class ComposeTargetTextRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonField<TargetStep>,
+            private val targetText: JsonField<String>,
+            private val additionalContext: JsonField<String>,
+            private val styleUsername: JsonField<String>,
+            private val tone: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step")
+                @ExcludeMissing
+                step: JsonField<TargetStep> = JsonMissing.of(),
+                @JsonProperty("targetText")
+                @ExcludeMissing
+                targetText: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("additionalContext")
+                @ExcludeMissing
+                additionalContext: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tone") @ExcludeMissing tone: JsonField<String> = JsonMissing.of(),
+            ) : this(step, targetText, additionalContext, styleUsername, tone, mutableMapOf())
+
+            fun step(): TargetStep = step.getRequired("step")
+
+            fun targetText(): String = targetText.getRequired("targetText")
+
+            fun additionalContext(): String? = additionalContext.getNullable("additionalContext")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun tone(): String? = tone.getNullable("tone")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonField<TargetStep> = step
+
+            @JsonProperty("targetText")
+            @ExcludeMissing
+            fun _targetText(): JsonField<String> = targetText
+
+            @JsonProperty("additionalContext")
+            @ExcludeMissing
+            fun _additionalContext(): JsonField<String> = additionalContext
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("tone") @ExcludeMissing fun _tone(): JsonField<String> = tone
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonField<TargetStep>? = null
+                private var targetText: JsonField<String>? = null
+                private var additionalContext: JsonField<String> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var tone: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeTargetTextRequest) = apply {
+                    step = value.step
+                    targetText = value.targetText
+                    additionalContext = value.additionalContext
+                    styleUsername = value.styleUsername
+                    tone = value.tone
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: TargetStep) = step(JsonField.of(step))
+
+                fun step(step: JsonField<TargetStep>) = apply { this.step = step }
+
+                fun targetText(targetText: String) = targetText(JsonField.of(targetText))
+
+                fun targetText(targetText: JsonField<String>) = apply {
+                    this.targetText = targetText
+                }
+
+                fun additionalContext(additionalContext: String) =
+                    additionalContext(JsonField.of(additionalContext))
+
+                fun additionalContext(additionalContext: JsonField<String>) = apply {
+                    this.additionalContext = additionalContext
+                }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun tone(tone: String) = tone(JsonField.of(tone))
+
+                fun tone(tone: JsonField<String>) = apply { this.tone = tone }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeTargetTextRequest =
+                    ComposeTargetTextRequest(
+                        checkRequired("step", step),
+                        checkRequired("targetText", targetText),
+                        additionalContext,
+                        styleUsername,
+                        tone,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeTargetTextRequest = apply {
+                step().validate()
+                targetText()
+                additionalContext()
+                styleUsername()
+                tone()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (step.asKnown()?.validity() ?: 0) +
+                    (if (targetText.asKnown() == null) 0 else 1) +
+                    (if (additionalContext.asKnown() == null) 0 else 1) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (tone.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeTargetTextRequest &&
+                        step == other.step &&
+                        targetText == other.targetText &&
+                        additionalContext == other.additionalContext &&
+                        styleUsername == other.styleUsername &&
+                        tone == other.tone &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    targetText,
+                    additionalContext,
+                    styleUsername,
+                    tone,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeTargetTextRequest{step=$step, targetText=$targetText, additionalContext=$additionalContext, styleUsername=$styleUsername, tone=$tone, additionalProperties=$additionalProperties}"
+        }
+
+        class ComposeTargetIdRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonField<TargetStep>,
+            private val tweetId: JsonField<String>,
+            private val additionalContext: JsonField<String>,
+            private val styleUsername: JsonField<String>,
+            private val tone: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step")
+                @ExcludeMissing
+                step: JsonField<TargetStep> = JsonMissing.of(),
+                @JsonProperty("tweetId")
+                @ExcludeMissing
+                tweetId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("additionalContext")
+                @ExcludeMissing
+                additionalContext: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tone") @ExcludeMissing tone: JsonField<String> = JsonMissing.of(),
+            ) : this(step, tweetId, additionalContext, styleUsername, tone, mutableMapOf())
+
+            fun step(): TargetStep = step.getRequired("step")
+
+            fun tweetId(): String = tweetId.getRequired("tweetId")
+
+            fun additionalContext(): String? = additionalContext.getNullable("additionalContext")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun tone(): String? = tone.getNullable("tone")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonField<TargetStep> = step
+
+            @JsonProperty("tweetId") @ExcludeMissing fun _tweetId(): JsonField<String> = tweetId
+
+            @JsonProperty("additionalContext")
+            @ExcludeMissing
+            fun _additionalContext(): JsonField<String> = additionalContext
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("tone") @ExcludeMissing fun _tone(): JsonField<String> = tone
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonField<TargetStep>? = null
+                private var tweetId: JsonField<String>? = null
+                private var additionalContext: JsonField<String> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var tone: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeTargetIdRequest) = apply {
+                    step = value.step
+                    tweetId = value.tweetId
+                    additionalContext = value.additionalContext
+                    styleUsername = value.styleUsername
+                    tone = value.tone
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: TargetStep) = step(JsonField.of(step))
+
+                fun step(step: JsonField<TargetStep>) = apply { this.step = step }
+
+                fun tweetId(tweetId: String) = tweetId(JsonField.of(tweetId))
+
+                fun tweetId(tweetId: JsonField<String>) = apply { this.tweetId = tweetId }
+
+                fun additionalContext(additionalContext: String) =
+                    additionalContext(JsonField.of(additionalContext))
+
+                fun additionalContext(additionalContext: JsonField<String>) = apply {
+                    this.additionalContext = additionalContext
+                }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun tone(tone: String) = tone(JsonField.of(tone))
+
+                fun tone(tone: JsonField<String>) = apply { this.tone = tone }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeTargetIdRequest =
+                    ComposeTargetIdRequest(
+                        checkRequired("step", step),
+                        checkRequired("tweetId", tweetId),
+                        additionalContext,
+                        styleUsername,
+                        tone,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeTargetIdRequest = apply {
+                step().validate()
+                tweetId()
+                additionalContext()
+                styleUsername()
+                tone()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (step.asKnown()?.validity() ?: 0) +
+                    (if (tweetId.asKnown() == null) 0 else 1) +
+                    (if (additionalContext.asKnown() == null) 0 else 1) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (tone.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeTargetIdRequest &&
+                        step == other.step &&
+                        tweetId == other.tweetId &&
+                        additionalContext == other.additionalContext &&
+                        styleUsername == other.styleUsername &&
+                        tone == other.tone &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    tweetId,
+                    additionalContext,
+                    styleUsername,
+                    tone,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeTargetIdRequest{step=$step, tweetId=$tweetId, additionalContext=$additionalContext, styleUsername=$styleUsername, tone=$tone, additionalProperties=$additionalProperties}"
+        }
+
+        class ComposeHumanizeRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonValue,
+            private val draft: JsonField<String>,
+            private val additionalContext: JsonField<String>,
+            private val styleUsername: JsonField<String>,
+            private val tone: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step") @ExcludeMissing step: JsonValue = JsonMissing.of(),
+                @JsonProperty("draft") @ExcludeMissing draft: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("additionalContext")
+                @ExcludeMissing
+                additionalContext: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tone") @ExcludeMissing tone: JsonField<String> = JsonMissing.of(),
+            ) : this(step, draft, additionalContext, styleUsername, tone, mutableMapOf())
+
+            fun draft(): String = draft.getRequired("draft")
+
+            fun additionalContext(): String? = additionalContext.getNullable("additionalContext")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun tone(): String? = tone.getNullable("tone")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonValue = step
+
+            @JsonProperty("draft") @ExcludeMissing fun _draft(): JsonField<String> = draft
+
+            @JsonProperty("additionalContext")
+            @ExcludeMissing
+            fun _additionalContext(): JsonField<String> = additionalContext
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("tone") @ExcludeMissing fun _tone(): JsonField<String> = tone
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonValue = JsonValue.from("humanize")
+                private var draft: JsonField<String>? = null
+                private var additionalContext: JsonField<String> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var tone: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeHumanizeRequest) = apply {
+                    step = value.step
+                    draft = value.draft
+                    additionalContext = value.additionalContext
+                    styleUsername = value.styleUsername
+                    tone = value.tone
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: JsonValue) = apply { this.step = step }
+
+                fun draft(draft: String) = draft(JsonField.of(draft))
+
+                fun draft(draft: JsonField<String>) = apply { this.draft = draft }
+
+                fun additionalContext(additionalContext: String) =
+                    additionalContext(JsonField.of(additionalContext))
+
+                fun additionalContext(additionalContext: JsonField<String>) = apply {
+                    this.additionalContext = additionalContext
+                }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun tone(tone: String) = tone(JsonField.of(tone))
+
+                fun tone(tone: JsonField<String>) = apply { this.tone = tone }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeHumanizeRequest =
+                    ComposeHumanizeRequest(
+                        step,
+                        checkRequired("draft", draft),
+                        additionalContext,
+                        styleUsername,
+                        tone,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeHumanizeRequest = apply {
+                if (step != JsonValue.from("humanize"))
+                    throw XTwitterScraperInvalidDataException("Invalid step $step")
+                draft()
+                additionalContext()
+                styleUsername()
+                tone()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (if (step == JsonValue.from("humanize")) 1 else 0) +
+                    (if (draft.asKnown() == null) 0 else 1) +
+                    (if (additionalContext.asKnown() == null) 0 else 1) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (tone.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeHumanizeRequest &&
+                        step == other.step &&
+                        draft == other.draft &&
+                        additionalContext == other.additionalContext &&
+                        styleUsername == other.styleUsername &&
+                        tone == other.tone &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    draft,
+                    additionalContext,
+                    styleUsername,
+                    tone,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeHumanizeRequest{step=$step, draft=$draft, additionalContext=$additionalContext, styleUsername=$styleUsername, tone=$tone, additionalProperties=$additionalProperties}"
+        }
+
+        class ComposeThreadRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonValue,
+            private val topic: JsonField<String>,
+            private val count: JsonField<Long>,
+            private val additionalContext: JsonField<String>,
+            private val styleUsername: JsonField<String>,
+            private val tone: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step") @ExcludeMissing step: JsonValue = JsonMissing.of(),
+                @JsonProperty("topic") @ExcludeMissing topic: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("count") @ExcludeMissing count: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("additionalContext")
+                @ExcludeMissing
+                additionalContext: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tone") @ExcludeMissing tone: JsonField<String> = JsonMissing.of(),
+            ) : this(step, topic, count, additionalContext, styleUsername, tone, mutableMapOf())
+
+            fun topic(): String = topic.getRequired("topic")
+
+            fun count(): Long? = count.getNullable("count")
+
+            fun additionalContext(): String? = additionalContext.getNullable("additionalContext")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun tone(): String? = tone.getNullable("tone")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonValue = step
+
+            @JsonProperty("topic") @ExcludeMissing fun _topic(): JsonField<String> = topic
+
+            @JsonProperty("count") @ExcludeMissing fun _count(): JsonField<Long> = count
+
+            @JsonProperty("additionalContext")
+            @ExcludeMissing
+            fun _additionalContext(): JsonField<String> = additionalContext
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("tone") @ExcludeMissing fun _tone(): JsonField<String> = tone
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonValue = JsonValue.from("thread")
+                private var topic: JsonField<String>? = null
+                private var count: JsonField<Long> = JsonMissing.of()
+                private var additionalContext: JsonField<String> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var tone: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeThreadRequest) = apply {
+                    step = value.step
+                    topic = value.topic
+                    count = value.count
+                    additionalContext = value.additionalContext
+                    styleUsername = value.styleUsername
+                    tone = value.tone
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: JsonValue) = apply { this.step = step }
+
+                fun topic(topic: String) = topic(JsonField.of(topic))
+
+                fun topic(topic: JsonField<String>) = apply { this.topic = topic }
+
+                fun count(count: Long) = count(JsonField.of(count))
+
+                fun count(count: JsonField<Long>) = apply { this.count = count }
+
+                fun additionalContext(additionalContext: String) =
+                    additionalContext(JsonField.of(additionalContext))
+
+                fun additionalContext(additionalContext: JsonField<String>) = apply {
+                    this.additionalContext = additionalContext
+                }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun tone(tone: String) = tone(JsonField.of(tone))
+
+                fun tone(tone: JsonField<String>) = apply { this.tone = tone }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeThreadRequest =
+                    ComposeThreadRequest(
+                        step,
+                        checkRequired("topic", topic),
+                        count,
+                        additionalContext,
+                        styleUsername,
+                        tone,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeThreadRequest = apply {
+                if (step != JsonValue.from("thread"))
+                    throw XTwitterScraperInvalidDataException("Invalid step $step")
+                topic()
+                count()
+                additionalContext()
+                styleUsername()
+                tone()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (if (step == JsonValue.from("thread")) 1 else 0) +
+                    (if (topic.asKnown() == null) 0 else 1) +
+                    (if (count.asKnown() == null) 0 else 1) +
+                    (if (additionalContext.asKnown() == null) 0 else 1) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (tone.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeThreadRequest &&
+                        step == other.step &&
+                        topic == other.topic &&
+                        count == other.count &&
+                        additionalContext == other.additionalContext &&
+                        styleUsername == other.styleUsername &&
+                        tone == other.tone &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    topic,
+                    count,
+                    additionalContext,
+                    styleUsername,
+                    tone,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeThreadRequest{step=$step, topic=$topic, count=$count, additionalContext=$additionalContext, styleUsername=$styleUsername, tone=$tone, additionalProperties=$additionalProperties}"
+        }
+
+        class ComposeHooksRequest
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val step: JsonValue,
+            private val topic: JsonField<String>,
+            private val count: JsonField<Long>,
+            private val additionalContext: JsonField<String>,
+            private val styleUsername: JsonField<String>,
+            private val tone: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+            @JsonCreator
+            private constructor(
+                @JsonProperty("step") @ExcludeMissing step: JsonValue = JsonMissing.of(),
+                @JsonProperty("topic") @ExcludeMissing topic: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("count") @ExcludeMissing count: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("additionalContext")
+                @ExcludeMissing
+                additionalContext: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("styleUsername")
+                @ExcludeMissing
+                styleUsername: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tone") @ExcludeMissing tone: JsonField<String> = JsonMissing.of(),
+            ) : this(step, topic, count, additionalContext, styleUsername, tone, mutableMapOf())
+
+            fun topic(): String = topic.getRequired("topic")
+
+            fun count(): Long? = count.getNullable("count")
+
+            fun additionalContext(): String? = additionalContext.getNullable("additionalContext")
+
+            fun styleUsername(): String? = styleUsername.getNullable("styleUsername")
+
+            fun tone(): String? = tone.getNullable("tone")
+
+            @JsonProperty("step") @ExcludeMissing fun _step(): JsonValue = step
+
+            @JsonProperty("topic") @ExcludeMissing fun _topic(): JsonField<String> = topic
+
+            @JsonProperty("count") @ExcludeMissing fun _count(): JsonField<Long> = count
+
+            @JsonProperty("additionalContext")
+            @ExcludeMissing
+            fun _additionalContext(): JsonField<String> = additionalContext
+
+            @JsonProperty("styleUsername")
+            @ExcludeMissing
+            fun _styleUsername(): JsonField<String> = styleUsername
+
+            @JsonProperty("tone") @ExcludeMissing fun _tone(): JsonField<String> = tone
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+                fun builder() = Builder()
+            }
+
+            class Builder internal constructor() {
+                private var step: JsonValue = JsonValue.from("hooks")
+                private var topic: JsonField<String>? = null
+                private var count: JsonField<Long> = JsonMissing.of()
+                private var additionalContext: JsonField<String> = JsonMissing.of()
+                private var styleUsername: JsonField<String> = JsonMissing.of()
+                private var tone: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(value: ComposeHooksRequest) = apply {
+                    step = value.step
+                    topic = value.topic
+                    count = value.count
+                    additionalContext = value.additionalContext
+                    styleUsername = value.styleUsername
+                    tone = value.tone
+                    additionalProperties = value.additionalProperties.toMutableMap()
+                }
+
+                fun step(step: JsonValue) = apply { this.step = step }
+
+                fun topic(topic: String) = topic(JsonField.of(topic))
+
+                fun topic(topic: JsonField<String>) = apply { this.topic = topic }
+
+                fun count(count: Long) = count(JsonField.of(count))
+
+                fun count(count: JsonField<Long>) = apply { this.count = count }
+
+                fun additionalContext(additionalContext: String) =
+                    additionalContext(JsonField.of(additionalContext))
+
+                fun additionalContext(additionalContext: JsonField<String>) = apply {
+                    this.additionalContext = additionalContext
+                }
+
+                fun styleUsername(styleUsername: String) =
+                    styleUsername(JsonField.of(styleUsername))
+
+                fun styleUsername(styleUsername: JsonField<String>) = apply {
+                    this.styleUsername = styleUsername
+                }
+
+                fun tone(tone: String) = tone(JsonField.of(tone))
+
+                fun tone(tone: JsonField<String>) = apply { this.tone = tone }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                fun build(): ComposeHooksRequest =
+                    ComposeHooksRequest(
+                        step,
+                        checkRequired("topic", topic),
+                        count,
+                        additionalContext,
+                        styleUsername,
+                        tone,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            fun validate(): ComposeHooksRequest = apply {
+                if (step != JsonValue.from("hooks"))
+                    throw XTwitterScraperInvalidDataException("Invalid step $step")
+                topic()
+                count()
+                additionalContext()
+                styleUsername()
+                tone()
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (if (step == JsonValue.from("hooks")) 1 else 0) +
+                    (if (topic.asKnown() == null) 0 else 1) +
+                    (if (count.asKnown() == null) 0 else 1) +
+                    (if (additionalContext.asKnown() == null) 0 else 1) +
+                    (if (styleUsername.asKnown() == null) 0 else 1) +
+                    (if (tone.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean =
+                this === other ||
+                    (other is ComposeHooksRequest &&
+                        step == other.step &&
+                        topic == other.topic &&
+                        count == other.count &&
+                        additionalContext == other.additionalContext &&
+                        styleUsername == other.styleUsername &&
+                        tone == other.tone &&
+                        additionalProperties == other.additionalProperties)
+
+            override fun hashCode(): Int =
+                Objects.hash(
+                    step,
+                    topic,
+                    count,
+                    additionalContext,
+                    styleUsername,
+                    tone,
+                    additionalProperties,
+                )
+
+            override fun toString() =
+                "ComposeHooksRequest{step=$step, topic=$topic, count=$count, additionalContext=$additionalContext, styleUsername=$styleUsername, tone=$tone, additionalProperties=$additionalProperties}"
         }
     }
 
