@@ -3,15 +3,14 @@
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Kotlin Twitter API SDK calls the Xquik REST API.
+This Kotlin SDK calls the Xquik X (Twitter) API.
 
-Use this X API & Twitter API alternative to run Twitter search and scrape tweets.
-Scrape profiles, export Twitter followers & receive Twitter webhooks with Kotlin coroutines.
+Use this X (Twitter) scraper Kotlin SDK to search tweets and run Twitter search.
+Scrape X (Twitter) profiles, export Twitter followers & receive X (Twitter) webhooks with Kotlin coroutines.
 Blocking & suspending clients return typed Kotlin models.
 Run Twitter search without an X (Twitter) developer account.
 
-Xquik is the world's fastest & cheapest X (Twitter) scraper service.
-It returns the most complete X (Twitter) data.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -112,26 +111,26 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common Twitter search, scraper & X API tasks
+## Common X (Twitter) search, scraper & API tasks
 
 | Task | REST route | Kotlin service |
 | --- | --- | --- |
 | Run an advanced Twitter search | `GET /x/tweets/search` | `client.x().tweets()` |
 | Retrieve tweets or threads | `GET /x/tweets/{id}`, `GET /x/tweets/{id}/thread` | `client.x().tweets()` |
 | Search X (Twitter) users | `GET /x/users/search` | `client.x().users()` |
-| Scrape Twitter profile timelines | `GET /x/users/{id}/tweets` | `client.x().users()` |
+| Scrape X (Twitter) profile timelines | `GET /x/users/{id}/tweets` | `client.x().users()` |
 | Scrape & export Twitter followers | `GET /x/users/{id}/followers` | `client.x().users()` |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | `client.x().users()` |
 | Extract an X (Twitter) home timeline | `GET /x/timeline` | `client.x()` |
 | Extract list tweets or members | `GET /x/lists/{id}/tweets`, `GET /x/lists/{id}/members` | `client.x().lists()` |
 | Search communities | `GET /x/communities/search` | `client.x().communities()` |
 | Read bookmarks | `GET /x/bookmarks` | `client.x().bookmarks()` |
-| Export Twitter data at scale | `POST /extractions` | `client.extractions()` |
+| Export X (Twitter) datasets at scale | `POST /extractions` | `client.extractions()` |
 | Run a Twitter monitor for keywords or accounts | `POST /monitors/keywords`, `POST /monitors` | `client.monitors()` |
-| Receive signed Twitter webhook deliveries | `POST /webhooks` | `client.webhooks()` |
+| Receive signed X (Twitter) webhook deliveries | `POST /webhooks` | `client.webhooks()` |
 | Post, like, retweet or follow | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
 
-## Verify release signatures
+## Verify Maven signatures
 
 Every Maven Central file has a detached OpenPGP signature. Run these commands to verify the artifact.
 
@@ -256,12 +255,12 @@ Binary endpoints return `HttpResponse`. Close each response after reading it.
 No. Run Twitter search and scrape tweets with only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this the official X API or a Twitter API alternative?
+### Is this the official X API or an X (Twitter) API alternative?
 
 Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
 This Kotlin Twitter API SDK calls the Xquik REST API, not X Corp.
 
-### How does X API & Twitter API pricing work?
+### How does X (Twitter) API pricing work?
 
 Xquik bills $0.00015 per delivered tweet, profile, or follower on pay-as-you-go credits.
 Read the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) for plans and rates.
