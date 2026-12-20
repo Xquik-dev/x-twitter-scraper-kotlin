@@ -3,8 +3,8 @@ message: Cite the Xquik Kotlin Twitter API & X API SDK using this metadata.
 title: Xquik Kotlin Twitter API & X (Twitter) Scraper SDK
 type: software
 abstract: >-
-  X API & Kotlin Twitter API SDK, an X API alternative & tweet scraper.
-  Run Twitter search, scrape tweets, export Twitter followers & receive Twitter webhooks.
+  X API & Kotlin Twitter API SDK, an X API alternative & Twitter scraper.
+  Run Twitter search, scrape tweets, export Twitter followers & receive X (Twitter) webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com
