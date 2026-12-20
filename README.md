@@ -1,13 +1,14 @@
-# Kotlin X (Twitter) API SDK & Scraper by Xquik
+# Kotlin Twitter API & X (Twitter) Scraper SDK by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Kotlin SDK calls the Xquik API.
+This Kotlin Twitter API SDK calls the Xquik REST API.
 
-Search tweets, scrape profiles & export followers with the Kotlin X (Twitter) API SDK.
-Blocking & coroutine clients return typed Kotlin models.
-Public reads need no X (Twitter) developer account.
+Use this X API & Twitter API alternative to run Twitter search and scrape tweets.
+Scrape profiles, export Twitter followers & receive Twitter webhooks with Kotlin coroutines.
+Blocking & suspending clients return typed Kotlin models.
+Run Twitter search without an X (Twitter) developer account.
 
 Xquik is the world's fastest & cheapest X (Twitter) scraper service.
 It returns the most complete X (Twitter) data.
@@ -21,7 +22,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the X (Twitter) API Kotlin SDK
+## Install the Kotlin Twitter API & X API SDK
 
 Add the Gradle dependency from [Maven Central](https://central.sonatype.com/artifact/com.xquik.api/x-twitter-scraper-kotlin).
 
@@ -65,7 +66,7 @@ With Maven, import the same BOM in `dependencyManagement`.
 </dependencyManagement>
 ```
 
-## Scrape tweets with the X (Twitter) Kotlin client
+## Scrape tweets with the Kotlin Twitter API client
 
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
 
@@ -111,23 +112,23 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common X (Twitter) tasks
+## Common Twitter search, scraper & X API tasks
 
 | Task | REST route | Kotlin service |
 | --- | --- | --- |
-| Run an advanced X (Twitter) tweet search | `GET /x/tweets/search` | `client.x().tweets()` |
+| Run an advanced Twitter search | `GET /x/tweets/search` | `client.x().tweets()` |
 | Retrieve tweets or threads | `GET /x/tweets/{id}`, `GET /x/tweets/{id}/thread` | `client.x().tweets()` |
 | Search X (Twitter) users | `GET /x/users/search` | `client.x().users()` |
-| Scrape an X (Twitter) profile timeline | `GET /x/users/{id}/tweets` | `client.x().users()` |
-| Export X (Twitter) followers | `GET /x/users/{id}/followers` | `client.x().users()` |
+| Scrape Twitter profile timelines | `GET /x/users/{id}/tweets` | `client.x().users()` |
+| Scrape & export Twitter followers | `GET /x/users/{id}/followers` | `client.x().users()` |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | `client.x().users()` |
 | Extract an X (Twitter) home timeline | `GET /x/timeline` | `client.x()` |
 | Extract list tweets or members | `GET /x/lists/{id}/tweets`, `GET /x/lists/{id}/members` | `client.x().lists()` |
 | Search communities | `GET /x/communities/search` | `client.x().communities()` |
 | Read bookmarks | `GET /x/bookmarks` | `client.x().bookmarks()` |
-| Export large X (Twitter) datasets | `POST /extractions` | `client.extractions()` |
-| Monitor tweet keywords or accounts | `POST /monitors/keywords`, `POST /monitors` | `client.monitors()` |
-| Receive signed event deliveries | `POST /webhooks` | `client.webhooks()` |
+| Export Twitter data at scale | `POST /extractions` | `client.extractions()` |
+| Run a Twitter monitor for keywords or accounts | `POST /monitors/keywords`, `POST /monitors` | `client.monitors()` |
+| Receive signed Twitter webhook deliveries | `POST /webhooks` | `client.webhooks()` |
 | Post, like, retweet or follow | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
 
 ## Verify release signatures
@@ -252,12 +253,18 @@ Binary endpoints return `HttpResponse`. Close each response after reading it.
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key.
+No. Run Twitter search and scrape tweets with only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this the official X (Twitter) API?
+### Is this the official X API or a Twitter API alternative?
 
-No. Xquik runs its own X (Twitter) REST API. This Kotlin SDK calls that API, not the official X API.
+Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
+This Kotlin Twitter API SDK calls the Xquik REST API, not X Corp.
+
+### How does X API & Twitter API pricing work?
+
+Xquik bills $0.00015 per delivered tweet, profile, or follower on pay-as-you-go credits.
+Read the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) for plans and rates.
 
 ## More Xquik tools
 

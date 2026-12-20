@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: Cite the Xquik X (Twitter) API Kotlin SDK using this metadata.
-title: Xquik X (Twitter) API Kotlin SDK & Scraper
+message: Cite the Xquik Kotlin Twitter API & X API SDK using this metadata.
+title: Xquik Kotlin Twitter API & X (Twitter) Scraper SDK
 type: software
 abstract: >-
-  X (Twitter) API Kotlin SDK & Twitter scraper by Xquik. Search tweets, read
-  profiles, export followers & manage webhooks with Kotlin coroutines.
+  X API & Kotlin Twitter API SDK, an X API alternative & tweet scraper.
+  Run Twitter search, scrape tweets, export Twitter followers & receive Twitter webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com
