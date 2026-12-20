@@ -240,9 +240,17 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 
 ## Releases
 
-Maintainers release from a maintained macOS machine with `bin/release-local` after the release commit reaches `main`.
+Push a matching `v<version>` tag on `main` to publish to Maven Central.
+You can also run [Release](.github/workflows/release.yml) manually on `main` or the tag.
+The workflow reads the version from the release manifest and checks `build.gradle.kts`.
+It verifies the published signature even when the version already exists.
 
-GitHub Actions does not publish packages.
+Set the repository secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` to the Central Portal token credentials.
+Store the ASCII-armored private key in `MAVEN_GPG_PRIVATE_KEY` and its passphrase in `MAVEN_GPG_PASSPHRASE`.
+
+### Local releases
+
+Maintainers can still release from macOS with `bin/release-local` after the release commit reaches `main`.
 
 The script refuses unless `main` is clean and matches `origin/main`.
 It reads the version from `build.gradle.kts` and refuses when its `v*` tag already exists.
