@@ -170,4 +170,55 @@ internal class PaginatedTweetsTest {
                 .build()
         assertThat(paginatedTweets0.skipped()).isNull()
     }
+
+    @Test
+    fun batchPreservesOrderAndDistinguishesMissingFromEmptyLists() {
+        val mapper = jsonMapper()
+        val ids = mutableListOf("91", "17")
+        val page =
+            PaginatedTweets.Batch.builder()
+                .hasNextPage(false)
+                .nextCursor("")
+                .tweets(emptyList())
+                .failedIds(ids)
+                .unprocessedIds(emptyList())
+                .build()
+        ids.clear()
+        val json = mapper.writeValueAsString(page)
+        val copy = mapper.readValue(json, jacksonTypeRef<PaginatedTweets.Batch>())
+        assertThat(copy).isEqualTo(page)
+        assertThat(copy.toBuilder().additionalProperties(emptyMap()).build()).isEqualTo(page)
+        val withoutFailures = copy.toBuilder().failedIds(JsonMissing.of()).build()
+        assertThat(withoutFailures.failedIds()).isNull()
+        assertThat(withoutFailures.unprocessedIds()).isEmpty()
+        assertThat(copy.failedIds()).containsExactly("91", "17")
+        assertThat(copy.unprocessedIds()).isEmpty()
+        assertThat(json.split("failed_ids")).hasSize(2)
+        assertThat(json.split("unprocessed_ids")).hasSize(2)
+        val full =
+            mapper.readValue(
+                """{"has_next_page":false,"next_cursor":"","tweets":[]}""",
+                jacksonTypeRef<PaginatedTweets.Batch>(),
+            )
+        assertThat(full.validate().failedIds()).isNull()
+        assertThat(full.unprocessedIds()).isNull()
+    }
+
+    @Test
+    fun batchRejectsMalformedIdsAndRetainsUnrecognizedFields() {
+        val mapper = jsonMapper()
+        val json =
+            """{"has_next_page":false,"next_cursor":"","tweets":[],"failed_ids":[1],"unprocessed_ids":"no","future":true}"""
+        val batch = mapper.readValue(json, jacksonTypeRef<PaginatedTweets.Batch>())
+        assertThat(batch.isValid()).isFalse()
+        val ordinaryPage = mapper.readValue(json, jacksonTypeRef<PaginatedTweets>())
+        assertThat(ordinaryPage.isValid()).isTrue()
+        assertThat(ordinaryPage._additionalProperties())
+            .containsKeys("failed_ids", "unprocessed_ids")
+        assertThat(batch._failedIds().asUnknown()).isNotNull()
+        assertThat(batch._unprocessedIds().asUnknown()).isNotNull()
+        assertThat(batch._additionalProperties().keys).containsExactly("future")
+        assertThat(mapper.readTree(mapper.writeValueAsString(batch.toBuilder().build())))
+            .isEqualTo(mapper.readTree(json))
+    }
 }

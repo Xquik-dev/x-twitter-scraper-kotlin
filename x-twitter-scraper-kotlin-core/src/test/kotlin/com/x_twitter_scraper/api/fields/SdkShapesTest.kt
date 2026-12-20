@@ -38,8 +38,8 @@ internal class SdkShapesTest {
 
     @Test
     fun recordsTheMethodAndPathEachOperationSends() {
-        assertThat(operations).hasSize(213)
-        assertThat(operations.map { it.label }.distinct()).hasSize(210)
+        assertThat(operations).hasSize(214)
+        assertThat(operations.map { it.label }.distinct()).hasSize(211)
         assertThat(
                 operations.map {
                     val contentType = it.contentType?.substringBefore(';')
@@ -47,6 +47,9 @@ internal class SdkShapesTest {
                 }
             )
             .doesNotHaveDuplicates()
+        val replay = operation("webhooks().replay")
+        assertThat(replay.method).isEqualTo("POST")
+        assertThat(replay.pathSegments).containsExactly("webhooks", "zz-sample-a", "replay")
         assertThat(operation("x().spaces().search").method).isEqualTo("GET")
         assertThat(operation("x().spaces().search").pathSegments)
             .containsExactly("x", "spaces", "search")
@@ -205,6 +208,10 @@ internal class SdkShapesTest {
         val users = reader.shapeOf(PaginatedUsers::class.java) as Shape.Fields
         val tweet = reader.shapeOf(SearchTweet::class.java) as Shape.Fields
 
+        val batch = operation("x().tweets().list").response as Shape.Fields
+        assertThat(batch.props.getValue("failed_ids").required).isFalse()
+        assertThat(batch.props.getValue("unprocessed_ids").required).isFalse()
+        assertThat(tweets.props).doesNotContainKeys("failed_ids", "unprocessed_ids")
         assertThat(tweets.props.getValue("skipped").required).isFalse()
         assertThat(users.props.getValue("scanLimit").required).isFalse()
         assertThat(users.props.getValue("diagnostic").required).isFalse()

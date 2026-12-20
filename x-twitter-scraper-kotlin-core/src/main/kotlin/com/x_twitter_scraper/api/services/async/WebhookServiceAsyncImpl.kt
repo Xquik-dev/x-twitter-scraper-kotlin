@@ -29,6 +29,8 @@ import com.x_twitter_scraper.api.models.webhooks.WebhookListDeliveriesParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookListDeliveriesResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookListParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookListResponse
+import com.x_twitter_scraper.api.models.webhooks.WebhookReplayParams
+import com.x_twitter_scraper.api.models.webhooks.WebhookReplayResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookResumeParams
 import com.x_twitter_scraper.api.models.webhooks.WebhookResumeResponse
 import com.x_twitter_scraper.api.models.webhooks.WebhookTestParams
@@ -73,6 +75,11 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): WebhookListDeliveriesResponse =
         withRawResponse().listDeliveries(params, requestOptions).parse()
+
+    override suspend fun replay(
+        params: WebhookReplayParams,
+        requestOptions: RequestOptions,
+    ): WebhookReplayResponse = withRawResponse().replay(params, requestOptions).parse()
 
     override suspend fun resume(
         params: WebhookResumeParams,
@@ -235,6 +242,35 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             return errorHandler.handle(response).parseable {
                 response
                     .use { listDeliveriesHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val replayHandler: Handler<WebhookReplayResponse> =
+            jsonHandler<WebhookReplayResponse>(clientOptions.jsonMapper)
+
+        override suspend fun replay(
+            params: WebhookReplayParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookReplayResponse> {
+            checkRequired("id", params.id())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("webhooks", params._pathParam(0), "replay")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.executeAsync(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { replayHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

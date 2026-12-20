@@ -95,8 +95,10 @@ class TweetServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): TweetRetrieveResponse = withRawResponse().retrieve(params, requestOptions).parse()
 
-    override fun list(params: TweetListParams, requestOptions: RequestOptions): PaginatedTweets =
-        withRawResponse().list(params, requestOptions).parse()
+    override fun list(
+        params: TweetListParams,
+        requestOptions: RequestOptions,
+    ): PaginatedTweets.Batch = withRawResponse().list(params, requestOptions).parse().asBatch()
 
     override fun delete(
         params: TweetDeleteParams,
@@ -267,8 +269,8 @@ class TweetServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val listHandler: Handler<PaginatedTweets> =
-            jsonHandler<PaginatedTweets>(clientOptions.jsonMapper)
+        private val listHandler: Handler<PaginatedTweets.Batch> =
+            jsonHandler<PaginatedTweets.Batch>(clientOptions.jsonMapper)
 
         override fun list(
             params: TweetListParams,

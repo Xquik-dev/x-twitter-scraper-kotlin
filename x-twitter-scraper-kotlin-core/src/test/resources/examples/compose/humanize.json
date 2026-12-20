@@ -1,0 +1,17 @@
+{
+  "step": "humanize",
+  "generated": true,
+  "creditsCharged": 1,
+  "before": {
+    "humanScore": 43.5,
+    "detectorScores": { "deberta": 42.0, "modernbert": 48.5, "roberta": 40.0 }
+  },
+  "drafts": [
+    {
+      "text": "The query took longer because it spent most of its time sorting rows.",
+      "humanScore": 85.0,
+      "detectorScores": { "deberta": 83.0, "modernbert": 87.0, "roberta": 85.0 },
+      "voiceGate": { "passed": true, "score": 0.9 }
+    }
+  ]
+}
