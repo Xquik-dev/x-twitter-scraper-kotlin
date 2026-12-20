@@ -1,14 +1,16 @@
 # Kotlin X (Twitter) API SDK & Scraper by Xquik
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Kotlin SDK calls the Xquik API.
 
-Use this X (Twitter) scraper Kotlin SDK by Xquik to search tweets & posts.
-Blocking & coroutine clients return typed models.
+Search tweets, scrape profiles & export followers with the Kotlin X (Twitter) API SDK.
+Blocking & coroutine clients return typed Kotlin models.
 Public reads need no X (Twitter) developer account.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
+Xquik is the world's fastest & cheapest X (Twitter) scraper service.
+It returns the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -37,9 +39,10 @@ Or add the Maven dependency.
 </dependency>
 ```
 
-### Use the fixed Jackson
+### Pin `jackson-bom` 2.22.3
 
-Version 0.9.3 depends on Jackson 2.22.1, which has [7 known advisories](https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core), 5 of them high.
+Version 0.9.3 depends on Jackson 2.22.1.
+Jackson 2.22.1 has [7 known advisories](https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core), including 5 high.
 Jackson 2.22.3 fixes all 7. Import its BOM to use it. Your code stays the same.
 
 ```kotlin
@@ -62,9 +65,9 @@ With Maven, import the same BOM in `dependencyManagement`.
 </dependencyManagement>
 ```
 
-## Scrape tweets with the Twitter Kotlin client
+## Scrape tweets with the X (Twitter) Kotlin client
 
-Create an API key in the [Xquik dashboard](https://dashboard.xquik.com) and export it.
+Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
 
 ```bash
 export X_TWITTER_SCRAPER_API_KEY="your-api-key"
@@ -112,7 +115,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 | Task | REST route | Kotlin service |
 | --- | --- | --- |
-| Run an advanced Twitter search | `GET /x/tweets/search` | `client.x().tweets()` |
+| Run an advanced X (Twitter) tweet search | `GET /x/tweets/search` | `client.x().tweets()` |
 | Retrieve tweets or threads | `GET /x/tweets/{id}`, `GET /x/tweets/{id}/thread` | `client.x().tweets()` |
 | Search X (Twitter) users | `GET /x/users/search` | `client.x().users()` |
 | Scrape an X (Twitter) profile timeline | `GET /x/users/{id}/tweets` | `client.x().users()` |
@@ -127,7 +130,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 | Receive signed event deliveries | `POST /webhooks` | `client.webhooks()` |
 | Post, like, retweet or follow | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
 
-## Verify Maven signatures
+## Verify release signatures
 
 Every Maven Central file has a detached OpenPGP signature. Run these commands to verify the artifact.
 
@@ -147,6 +150,7 @@ Confirm the fingerprint `6965 E561 C0AC EE32 060A B961 D203 7E41 57E6 2A59`.
 
 `fromEnv()` reads `X_TWITTER_SCRAPER_API_KEY`.
 OAuth users can set `X_TWITTER_SCRAPER_BEARER_TOKEN` instead.
+Read the [authentication guide](https://xquik.com/auth.md) for every option.
 
 Pass credentials directly when environment variables do not fit.
 
@@ -251,9 +255,9 @@ Binary endpoints return `HttpResponse`. Close each response after reading it.
 No. Public reads need only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this the official X API?
+### Is this the official X (Twitter) API?
 
-No. Xquik runs its own REST API. This SDK calls that API, not the official X API.
+No. Xquik runs its own X (Twitter) REST API. This Kotlin SDK calls that API, not the official X API.
 
 ## More Xquik tools
 
