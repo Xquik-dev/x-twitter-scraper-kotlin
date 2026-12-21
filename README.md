@@ -3,12 +3,13 @@
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Kotlin SDK calls the Xquik X (Twitter) API.
+This Kotlin SDK calls the Xquik X (Twitter) REST API.
 
-Use this X (Twitter) scraper Kotlin SDK to search tweets and run Twitter search.
-Scrape X (Twitter) profiles, export Twitter followers & receive X (Twitter) webhooks with Kotlin coroutines.
+Use this X (Twitter) scraper Kotlin SDK to search tweets.
+Run Twitter search, scrape X (Twitter) profiles & export Twitter followers with Kotlin coroutines.
+Monitor X (Twitter) account updates & receive X (Twitter) webhooks.
 Blocking & suspending clients return typed Kotlin models.
-Run Twitter search with no X (Twitter) developer account.
+Public reads need no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -67,7 +68,8 @@ With Maven, import the same BOM in `dependencyManagement`.
 
 ## Scrape tweets with the Kotlin Twitter API client
 
-Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
+Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
+Export that Xquik X (Twitter) API key before running this search.
 
 ```bash
 export X_TWITTER_SCRAPER_API_KEY="your-api-key"
@@ -130,7 +132,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 | Receive signed X (Twitter) webhook deliveries | `POST /webhooks` | `client.webhooks()` |
 | Post, like, retweet or follow | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
 
-## Verify Maven signatures
+## Verify release signatures
 
 Every Maven Central file has a detached OpenPGP signature. Run these commands to verify the artifact.
 
@@ -253,7 +255,10 @@ Binary endpoints return `HttpResponse`. Close each response after reading it.
 ### Do I need an X (Twitter) developer account?
 
 No. Run Twitter search and scrape tweets with only an Xquik API key.
-Private reads & account actions need a connected X (Twitter) account.
+Public reads need no connected X account.
+Writes and private reads need a connected X (Twitter) account.
+Private reads include bookmarks, notifications, home timeline & DM history.
+Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API or an X (Twitter) API alternative?
 
@@ -262,8 +267,22 @@ This X (Twitter) API Kotlin SDK calls the Xquik REST API, not X Corp.
 
 ### How does X (Twitter) API pricing work?
 
-Xquik bills $0.00015 per delivered tweet, profile, or follower on pay-as-you-go credits.
-Read the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) for plans and rates.
+Xquik charges only for delivered, unique, filter-matching results.
+Monthly plans start from $20, with up to 20% volume discounts.
+X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
+Most reads cost 1 credit, or $0.00015 on top-ups.
+Articles cost 5 credits, and analyzed posts cost 2 credits.
+Active monitors cost 30 credits per active monitor-hour.
+X sign-in costs 10 credits.
+Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
+
+### What are the X (Twitter) API rate limits?
+
+Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
+Reads allow 500 requests per second.
+Xquik changes allow 6,000 requests per 60 seconds.
+Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ## More Xquik tools
 
