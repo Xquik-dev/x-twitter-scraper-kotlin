@@ -98,7 +98,7 @@ class TweetServiceAsyncImpl internal constructor(private val clientOptions: Clie
     override suspend fun list(
         params: TweetListParams,
         requestOptions: RequestOptions,
-    ): PaginatedTweets = withRawResponse().list(params, requestOptions).parse()
+    ): PaginatedTweets.Batch = withRawResponse().list(params, requestOptions).parse().asBatch()
 
     override suspend fun delete(
         params: TweetDeleteParams,
@@ -271,8 +271,8 @@ class TweetServiceAsyncImpl internal constructor(private val clientOptions: Clie
             }
         }
 
-        private val listHandler: Handler<PaginatedTweets> =
-            jsonHandler<PaginatedTweets>(clientOptions.jsonMapper)
+        private val listHandler: Handler<PaginatedTweets.Batch> =
+            jsonHandler<PaginatedTweets.Batch>(clientOptions.jsonMapper)
 
         override suspend fun list(
             params: TweetListParams,

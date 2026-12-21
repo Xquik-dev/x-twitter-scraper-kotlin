@@ -46,10 +46,12 @@ configure<MavenPublishBaseExtension> {
     )
 
     pom {
-        name.set("X API & Twitter API Kotlin SDK by Xquik")
+        name.set("Kotlin Twitter API & X (Twitter) Scraper SDK by Xquik")
         description.set(
-            "X API & Twitter API SDK for Kotlin. Scrape Twitter search, profiles & followers " +
-                "as a Twitter scraper & tweet scraper. Not affiliated with X Corp."
+            "X API & Twitter API SDK for Kotlin, an X API alternative & Twitter scraper. " +
+                "Scrape Twitter search & tweets with this Twitter API Kotlin tweet scraper. " +
+                "Export Twitter followers & receive X (Twitter) webhooks. " +
+                "Not affiliated with X Corp."
         )
         url.set("https://xquik.com")
 

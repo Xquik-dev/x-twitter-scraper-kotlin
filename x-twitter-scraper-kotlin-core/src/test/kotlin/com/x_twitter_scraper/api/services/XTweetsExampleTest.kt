@@ -21,6 +21,7 @@ import com.x_twitter_scraper.api.models.x.tweets.TweetGetHiddenRepliesParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetGetInsightsParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetGetRetweeterIdsParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetGetSubtitlesParams
+import com.x_twitter_scraper.api.models.x.tweets.TweetListParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetListTopParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetResolveLinksParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetTranslateParams
@@ -45,6 +46,36 @@ internal class XTweetsExampleTest {
                 .bearerToken("My Bearer Token")
                 .responseValidation(true)
                 .build()
+    }
+
+    @Test
+    suspend fun listReportsFailedAndUnprocessedIdsSeparately() {
+        stubFor(
+            get(urlPathEqualTo("/x/tweets"))
+                .willReturn(okJson(ExampleResponses.read("examples/x/tweets/partial-batch.json")))
+        )
+        val params = TweetListParams.builder().ids("91,17,60").build()
+        val tweets = client.x().tweets()
+        val async = client.async().x().tweets()
+        val responses =
+            listOf(
+                tweets.list(params),
+                async.list(params),
+                tweets.withRawResponse().list(params).use { it.parse() },
+                async.withRawResponse().list(params).use { it.parse() },
+            )
+
+        verify(
+            4,
+            getRequestedFor(urlPathEqualTo("/x/tweets")).withQueryParam("ids", equalTo("91,17,60")),
+        )
+        responses.forEach { response ->
+            assertThat(response.failedIds()).containsExactly("91", "17")
+            assertThat(response.unprocessedIds()).containsExactly("60")
+            assertThat(response._additionalProperties())
+                .doesNotContainKeys("failed_ids", "unprocessed_ids")
+            assertThat(response.toBuilder().build()).isEqualTo(response)
+        }
     }
 
     @Test

@@ -26,7 +26,7 @@ import java.util.Objects
  * report more, filtered or not. Automatic search, user Tweet & reply coverage keeps shape, filters,
  * aliases & billing. Unprefixed cursors are legacy.
  */
-class PaginatedTweets
+open class PaginatedTweets
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val hasNextPage: JsonField<Boolean>,
@@ -321,6 +321,76 @@ private constructor(
     @ExcludeMissing
     fun _imageFilter(): JsonField<ImageFilterSummary> = imageFilter
 
+    /** IDs to retry after a failed batch lookup, in request order. */
+    fun failedIds(): List<String>? = _failedIds().getNullable("failed_ids")
+
+    /** IDs to retry when the account has more credits, in request order. */
+    fun unprocessedIds(): List<String>? = _unprocessedIds().getNullable("unprocessed_ids")
+
+    open fun _failedIds(): JsonField<List<String>> = ids("failed_ids")
+
+    open fun _unprocessedIds(): JsonField<List<String>> = ids("unprocessed_ids")
+
+    private fun ids(name: String): JsonField<List<String>> {
+        val raw = additionalProperties[name] ?: return JsonMissing.of()
+        val values = raw.asArray() ?: return raw
+        return JsonField.of(values.map { it.asString() ?: return raw }.toImmutable())
+    }
+
+    internal fun asBatch(): Batch = if (this is Batch) this else Batch(this)
+
+    class Batch
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    internal constructor(page: PaginatedTweets) :
+        PaginatedTweets(
+            page.hasNextPage,
+            page.nextCursor,
+            page.nextStep,
+            page.tweets,
+            page.filteredCount,
+            page.readBackTo,
+            page.searchContext,
+            page.searchedQuery,
+            page.hiddenTimeline,
+            page.endReason,
+            page.windowComplete,
+            page.skipped,
+            page.topicFilter,
+            page.imageFilter,
+            page.additionalProperties,
+        ) {
+
+        private val failedIds = page._failedIds()
+        private val unprocessedIds = page._unprocessedIds()
+
+        @JsonProperty("failed_ids")
+        @ExcludeMissing
+        override fun _failedIds(): JsonField<List<String>> = failedIds
+
+        @JsonProperty("unprocessed_ids")
+        @ExcludeMissing
+        override fun _unprocessedIds(): JsonField<List<String>> = unprocessedIds
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        override fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(
+                super._additionalProperties() - "failed_ids" - "unprocessed_ids"
+            )
+
+        internal override fun validity(): Int =
+            super.validity() +
+                (failedIds.asKnown()?.size ?: 0) +
+                (unprocessedIds.asKnown()?.size ?: 0)
+
+        override fun toString() =
+            "Batch{page=${super.toString()}, failedIds=$failedIds, unprocessedIds=$unprocessedIds}"
+
+        companion object {
+            @JvmStatic fun builder() = Builder().apply { batch = true }
+        }
+    }
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -328,7 +398,7 @@ private constructor(
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
+    open fun _additionalProperties(): Map<String, JsonValue> =
         Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
@@ -367,7 +437,12 @@ private constructor(
         private var imageFilter: JsonField<ImageFilterSummary> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
+        private var failedIds: JsonValue = JsonMissing.of()
+        private var unprocessedIds: JsonValue = JsonMissing.of()
+        internal var batch = false
+
         internal fun from(paginatedTweets: PaginatedTweets) = apply {
+            batch = paginatedTweets is Batch
             hasNextPage = paginatedTweets.hasNextPage
             nextCursor = paginatedTweets.nextCursor
             nextStep = paginatedTweets.nextStep
@@ -382,7 +457,12 @@ private constructor(
             skipped = paginatedTweets.skipped.map { it.toMutableList() }
             topicFilter = paginatedTweets.topicFilter
             imageFilter = paginatedTweets.imageFilter
-            additionalProperties = paginatedTweets.additionalProperties.toMutableMap()
+            additionalProperties = paginatedTweets._additionalProperties().toMutableMap()
+            if (batch) {
+                failedIds = paginatedTweets.additionalProperties["failed_ids"] ?: JsonMissing.of()
+                unprocessedIds =
+                    paginatedTweets.additionalProperties["unprocessed_ids"] ?: JsonMissing.of()
+            }
         }
 
         fun hasNextPage(hasNextPage: Boolean) = hasNextPage(JsonField.of(hasNextPage))
@@ -526,6 +606,21 @@ private constructor(
             this.imageFilter = imageFilter
         }
 
+        fun failedIds(failedIds: List<String>) = failedIds(JsonField.of(failedIds))
+
+        fun failedIds(failedIds: JsonField<List<String>>) = apply {
+            batch = true
+            this.failedIds = JsonValue.from(failedIds)
+        }
+
+        fun unprocessedIds(unprocessedIds: List<String>) =
+            unprocessedIds(JsonField.of(unprocessedIds))
+
+        fun unprocessedIds(unprocessedIds: JsonField<List<String>>) = apply {
+            batch = true
+            this.unprocessedIds = JsonValue.from(unprocessedIds)
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -561,22 +656,26 @@ private constructor(
          */
         fun build(): PaginatedTweets =
             PaginatedTweets(
-                checkRequired("hasNextPage", hasNextPage),
-                checkRequired("nextCursor", nextCursor),
-                nextStep,
-                checkRequired("tweets", tweets).map { it.toImmutable() },
-                filteredCount,
-                readBackTo,
-                searchContext,
-                searchedQuery,
-                hiddenTimeline,
-                endReason,
-                windowComplete,
-                (skipped ?: JsonMissing.of()).map { it.toImmutable() },
-                topicFilter,
-                imageFilter,
-                additionalProperties.toMutableMap(),
-            )
+                    checkRequired("hasNextPage", hasNextPage),
+                    checkRequired("nextCursor", nextCursor),
+                    nextStep,
+                    checkRequired("tweets", tweets).map { it.toImmutable() },
+                    filteredCount,
+                    readBackTo,
+                    searchContext,
+                    searchedQuery,
+                    hiddenTimeline,
+                    endReason,
+                    windowComplete,
+                    (skipped ?: JsonMissing.of()).map { it.toImmutable() },
+                    topicFilter,
+                    imageFilter,
+                    additionalProperties.toMutableMap().apply {
+                        if (!failedIds.isMissing()) put("failed_ids", failedIds)
+                        if (!unprocessedIds.isMissing()) put("unprocessed_ids", unprocessedIds)
+                    },
+                )
+                .let { if (batch) it.asBatch() else it }
     }
 
     private var validated: Boolean = false
@@ -606,6 +705,10 @@ private constructor(
         endReason()?.validate()
         windowComplete()
         skipped()?.forEach { it.validate() }
+        if (this is Batch) {
+            failedIds()
+            unprocessedIds()
+        }
         topicFilter()?.validate()
         imageFilter()?.validate()
         validated = true
@@ -619,7 +722,7 @@ private constructor(
             false
         }
 
-    internal fun validity(): Int =
+    internal open fun validity(): Int =
         (imageFilter.asKnown()?.validity() ?: 0) +
             (topicFilter.asKnown()?.validity() ?: 0) +
             (skipped.asKnown()?.sumOf { it.validity() } ?: 0) +
