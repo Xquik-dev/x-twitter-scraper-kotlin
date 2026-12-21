@@ -10,8 +10,12 @@ Use this X (Twitter) scraper Kotlin SDK to search tweets.
 Run Twitter search, scrape X (Twitter) profiles & export Twitter followers with Kotlin coroutines.
 Monitor X (Twitter) account updates & receive X (Twitter) webhooks.
 Blocking & suspending clients return typed Kotlin models.
-Pay-as-you-go reads cost $0.00015 per result.
-Public reads need no X (Twitter) developer account or connected X account.
+
+Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
+Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
+Connected X accounts serve only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -100,23 +104,167 @@ fun main() {
 
 Next, read the [Kotlin SDK guide](https://docs.xquik.com/sdks/kotlin), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview) or [KDocs](https://javadoc.io/doc/com.xquik.api/x-twitter-scraper-kotlin-core).
 
-## Guest wallet & MPP accountless access
+## Migrate from TwitterAPI.io in Kotlin
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
-Eligible public reads cost $0.00015 per result through the Bearer flow.
-Pass the key through `bearerToken`, then check wallet status or top up.
+TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
+Migrate TwitterAPI.io JVM and Kotlin coroutine workloads to this typed Kotlin X (Twitter) API SDK with the same `x-api-key` authentication model and `next_cursor` pagination.
+Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
+
+`client.x().tweets().search()` accepts `limit`, while timeline and follower reads such as `client.x().users().retrieveTweets()` and `client.x().users().retrieveFollowers()` accept `pageSize`.
+
+| Discontinued TwitterAPI.io route | Xquik Kotlin SDK call | REST route |
+| --- | --- | --- |
+| `GET /twitter/tweet/advanced_search` | `client.x().tweets().search(TweetSearchParams.builder().q(q).limit(20L).build())` | `GET /x/tweets/search` |
+| `GET /twitter/user/info` | `client.x().users().retrieve(username)` | `GET /x/users/{id}` |
+| `GET /twitter/user/last_tweets` | `client.x().users().retrieveTweets(username, UserRetrieveTweetsParams.builder().pageSize(20L).build())` | `GET /x/users/{id}/tweets` |
+| `GET /twitter/user/followers` | `client.x().users().retrieveFollowers(username, UserRetrieveFollowersParams.builder().pageSize(50L).build())` | `GET /x/users/{id}/followers` |
+| `POST /twitter/create_tweet_v2` | `client.x().tweets().create(TweetCreateParams.builder().account(account).text(text).idempotencyKey(uuid).build())` | `POST /x/tweets` |
 
 ```kotlin
+import com.x_twitter_scraper.api.models.x.tweets.TweetCreateParams
+import com.x_twitter_scraper.api.models.x.tweets.TweetSearchParams
+import com.x_twitter_scraper.api.models.x.users.UserRetrieveFollowersParams
+import com.x_twitter_scraper.api.models.x.users.UserRetrieveTweetsParams
+import java.util.UUID
+
+// Search tweets using q and limit.
+val searchPage = client.x().tweets().search(
+    TweetSearchParams.builder()
+        .q("from:NASA")
+        .queryType(TweetSearchParams.QueryType.LATEST)
+        .limit(20L)
+        .build()
+)
+
+// Read timelines and followers using pageSize.
+val timeline = client.x().users().retrieveTweets(
+    "NASA",
+    UserRetrieveTweetsParams.builder().pageSize(20L).build()
+)
+val followers = client.x().users().retrieveFollowers(
+    "NASA",
+    UserRetrieveFollowersParams.builder().pageSize(50L).build()
+)
+
+// Write actions require a connected X account and a unique UUID v4 Idempotency-Key.
+client.x().tweets().create(
+    TweetCreateParams.builder()
+        .account("@your_connected_account")
+        .text("Hello from Xquik.")
+        .idempotencyKey(UUID.randomUUID().toString())
+        .build()
+)
+println(searchPage)
+println(timeline)
+println(followers)
+```
+
+Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) or the [official X API migration guide](https://docs.xquik.com/alternatives/x-api).
+
+## Guest wallets, direct MPP & remote MCP
+
+### Prepaid guest wallets
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund USD 10 to USD 250 with no signup or Xquik account.
+A guest wallet covers eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
+Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
+
+Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` before calling `POST /api/v1/guest-wallets`.
+
+```sh
+idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $idempotency_key" \
+  -d '{"amount_minor": 1000, "currency": "usd"}'
+```
+
+Or create, poll, search, and top up through the Kotlin SDK.
+Store both the returned `apiKey()` and the creation `Idempotency-Key` in a secret manager, and share only `checkoutUrl()` with the user.
+
+```kotlin
+import com.x_twitter_scraper.api.client.okhttp.XTwitterScraperOkHttpClient
+import com.x_twitter_scraper.api.models.guestwallets.GuestWalletCreateParams
+import com.x_twitter_scraper.api.models.guestwallets.GuestWalletTopupParams
+import com.x_twitter_scraper.api.models.x.tweets.TweetSearchParams
+import java.util.UUID
+
+val anonClient = XTwitterScraperOkHttpClient.builder().build()
+val checkout = anonClient.guestWallets().create(
+    GuestWalletCreateParams.builder()
+        .amountMinor(1000L)
+        .idempotencyKey(UUID.randomUUID().toString())
+        .build()
+)
+// Store checkout.apiKey() and the Idempotency-Key as secrets.
+// Share only checkout.checkoutUrl() with the user.
+println(checkout.checkoutUrl())
+
 val guestClient = XTwitterScraperOkHttpClient.builder()
-    .bearerToken(System.getenv("X_TWITTER_SCRAPER_BEARER_TOKEN"))
+    .apiKey(System.getenv("X_TWITTER_SCRAPER_GUEST_KEY"))
     .build()
 
 val wallet = guestClient.guestWallets().retrieveStatus()
+if (wallet.usable()) {
+    val page = guestClient.x().tweets().search(
+        TweetSearchParams.builder().q("from:NASA").limit(10L).build()
+    )
+    println(page)
+}
+
+// Top up an existing wallet with a new UUID v4 Idempotency-Key after user confirmation.
+val topup = guestClient.guestWallets().topup(
+    GuestWalletTopupParams.builder()
+        .amountMinor(2500L)
+        .idempotencyKey(UUID.randomUUID().toString())
+        .build()
+)
+println(topup.checkoutUrl())
 ```
 
-Keep guest keys out of source code, URLs, and logs.
-For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-Use this Kotlin REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
+Direct REST requests also accept the guest key as `Authorization: Bearer <guest-key>`.
+Keep guest keys and creation `Idempotency-Key` values out of source code, URLs, and logs.
+No email recovery exists, and exact replay with the original `Idempotency-Key` is the only way to recover the initial key.
+
+### Direct MPP HTTP 402 (21 fixed-price GET routes)
+
+Direct [Machine Payments Protocol (MPP)](https://docs.xquik.com/mpp/machine-payments-protocol) calls pay per request over HTTP 402 with Tempo USDC (`charge` intent) and require no account or API key.
+Direct MPP covers only the 21 fixed-price `GET` routes marked with `x-payment-info` in [`https://xquik.com/openapi.json`](https://xquik.com/openapi.json).
+
+| Group | Direct MPP `GET` routes (21 total) | Price per call |
+| --- | --- | --- |
+| Tweets (3) | `/x/tweets/{id}`, `/x/tweets/{id}/translation`, `/x/tweets/{id}/embed` | USD 0.00015 |
+| Articles (1) | `/x/articles/{tweetId}` | USD 0.00075 |
+| Users, follows, and trends (4) | `/x/users/{id}`, `/x/followers/check`, `/x/trends`, `/trends` | USD 0.00015 |
+| Communities, lists, broadcasts, and Spaces (6) | `/x/communities/{id}/info`, `/x/communities/{id}/analytics`, `/x/lists/{id}`, `/x/broadcasts/{id}`, `/x/spaces/{id}`, `/x/spaces/{id}/replay` | USD 0.00015 |
+| Sports games (7) | `/x/sports/{league}/games`, `/x/sports/{league}/games/{id}`, `/x/sports/{league}/games/{id}/audience`, `/x/sports/{league}/games/{id}/box-score`, `/x/sports/{league}/games/{id}/plays`, `/x/sports/{league}/games/{id}/roster`, `/x/sports/{league}/games/{id}/player-props` | USD 0.00015 |
+
+Direct MPP HTTP 402 never covers `GET /x/tweets/search`, user timelines (`GET /x/users/{id}/tweets`), replies, followers, writes, monitors, webhooks, or extractions.
+Use a prepaid Guest Wallet or an Xquik API key for search and multi-page reads.
+Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USDC setup.
+
+### Remote MCP for AI agents
+
+Use this Kotlin REST SDK in application code, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
+Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
+
+Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Codex.
+
+```json
+{
+  "mcpServers": {
+    "xquik": {
+      "type": "http",
+      "url": "https://xquik.com/mcp"
+    }
+  }
+}
+```
+
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, or authenticate with `XQUIK_API_KEY`.
+Read the [MCP guide](https://docs.xquik.com/mcp/overview), read-only docs search at `https://docs.xquik.com/mcp`, [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt).
+AI agents can file bugs or feature requests through MCP or `client.support().tickets().create()` (`POST /api/v1/support/tickets`).
 
 <!-- trust:start -->
 
@@ -144,14 +292,15 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Scrape X (Twitter) profile timelines | `GET /x/users/{id}/tweets` | `client.x().users()` |
 | Scrape & export Twitter followers | `GET /x/users/{id}/followers` | `client.x().users()` |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | `client.x().users()` |
-| Extract an X (Twitter) home timeline | `GET /x/timeline` | `client.x()` |
+| Read X Articles | `GET /x/articles/{tweetId}` | `client.x().getArticle()` |
 | Extract list tweets or members | `GET /x/lists/{id}/tweets`, `GET /x/lists/{id}/members` | `client.x().lists()` |
 | Search communities | `GET /x/communities/search` | `client.x().communities()` |
-| Read bookmarks | `GET /x/bookmarks` | `client.x().bookmarks()` |
+| Discover X (Twitter) trends | `GET /x/trends` | `client.x().getTrends()` |
 | Export X (Twitter) datasets at scale | `POST /extractions` | `client.extractions()` |
 | Run a Twitter monitor for keywords or accounts | `POST /monitors/keywords`, `POST /monitors` | `client.monitors()` |
 | Receive signed X (Twitter) webhook deliveries | `POST /webhooks` | `client.webhooks()` |
-| Post, like, retweet or follow | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
+| Post, like, retweet or follow (connected X account) | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
+| Send direct messages or upload media (connected X account) | `POST /x/dm/{userId}`, `POST /x/media` | `client.x().dm()`, `client.x().media()` |
 
 ## Verify release signatures
 
@@ -271,30 +420,57 @@ Binary endpoints return `HttpResponse`. Close each response after reading it.
 - [Governance in GOVERNANCE.md](GOVERNANCE.md)
 - [OpenSSF evidence and current limitations in OPENSSF.md](OPENSSF.md)
 
+## Pricing & plans
+
+Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Empty searches, failed calls, retries, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
+Hosted Apify Actors require a paid Apify plan.
+
+| Plan or option | Price | Included credits | Effective rate per 1,000 results | Rollover |
+| --- | --- | --- | --- | --- |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (up to 20% off PAYG) | Unused credits carry over |
+
+Each metered operation deducts from the same shared credit balance.
+
+| Operation | Credits | PAYG rate |
+| --- | --- | --- |
+| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| AI post analysis | 2 credits per analyzed post | USD 0.00030 |
+| X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
+| Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
+| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (checks every 1 second, webhooks included) | USD 0.0045 per hour |
+| Empty, failed, retried, or filtered-out calls | 0 credits | Free |
+
+Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
+
 ## Questions
 
 ### Do I need an X (Twitter) developer account?
 
-No. Run Twitter search and scrape tweets with only an Xquik API key.
-Public reads need no connected X account.
-Writes and private reads need a connected X (Twitter) account.
-Private reads include bookmarks, notifications, home timeline & DM history.
+No. Public reads and search run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest wallet.
+Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, media uploads, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API or an X (Twitter) API alternative?
 
-Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
+Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and the cheapest Twitter scraper API.
 This X (Twitter) API Kotlin SDK calls the Xquik REST API, not X Corp.
 
 ### How does X (Twitter) API pricing work?
 
-Xquik charges only for delivered, unique, filter-matching results.
-Monthly plans start from $20, with up to 20% volume discounts.
-X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
-Most reads cost 1 credit, or $0.00015 on top-ups.
-Articles cost 5 credits, and analyzed posts cost 2 credits.
-Active monitors cost 30 credits per active monitor-hour.
-X sign-in costs 10 credits.
+Xquik is the cheapest X (Twitter) API option and charges only for delivered, unique, filter-matching results.
+X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result (USD 0.15 per 1,000).
+Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1,670,000 credits).
+Business saves up to 20% over PAYG, and unused monthly credits carry over.
+Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour.
+X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
+Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
 
 ### What are the X (Twitter) API rate limits?
@@ -302,8 +478,14 @@ Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs
 Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
 Reads allow 500 requests per second.
 Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Connected X (Twitter) write actions allow 120 requests per 60 seconds.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
+
+### Can I migrate from TwitterAPI.io?
+
+Yes. TwitterAPI.io permanently shut down on 2026-12-19 and returns HTTP `410` (`service_discontinued`).
+Switch to `client.x().tweets().search()` with `limit` for tweet search and `client.x().users().retrieveTweets()` or `client.x().users().retrieveFollowers()` with `pageSize` for timelines and followers.
+Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## More Xquik tools
 

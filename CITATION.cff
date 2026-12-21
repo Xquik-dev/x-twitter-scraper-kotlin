@@ -3,9 +3,10 @@ message: Cite the Xquik Kotlin SDK for the X (Twitter) data API using this metad
 title: Xquik Kotlin X (Twitter) API & Twitter Scraper SDK
 type: software
 abstract: >-
-  X (Twitter) API Kotlin SDK, X (Twitter) data API client & Twitter scraper for
-  Xquik. Run Twitter search, scrape tweets, export Twitter followers & receive
-  X (Twitter) webhooks.
+  Cheapest X (Twitter) API Kotlin SDK, X (Twitter) data API client & Twitter
+  scraper for Xquik from USD 0.00015 per result. Replace TwitterAPI.io to run
+  Twitter search, scrape tweets, export Twitter followers & receive X (Twitter)
+  webhooks with Kotlin coroutines.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -18,8 +19,11 @@ keywords:
   - X (Twitter) data API
   - Twitter API Kotlin
   - Twitter Kotlin
+  - TwitterAPI.io alternative
   - scrape tweets
   - Twitter scraper
   - Kotlin SDK
+  - Twitter MCP
+  - Guest Wallets
   - Twitter automation
   - webhooks
