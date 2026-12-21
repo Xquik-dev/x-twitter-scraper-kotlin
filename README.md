@@ -4,11 +4,13 @@
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Kotlin SDK calls the Xquik X (Twitter) REST API.
+It is a typed Kotlin client for the Xquik X (Twitter) data API.
 
 Use this X (Twitter) scraper Kotlin SDK to search tweets.
 Run Twitter search, scrape X (Twitter) profiles & export Twitter followers with Kotlin coroutines.
 Monitor X (Twitter) account updates & receive X (Twitter) webhooks.
 Blocking & suspending clients return typed Kotlin models.
+Pay-as-you-go reads cost $0.00015 per result.
 Public reads need no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -68,6 +70,7 @@ With Maven, import the same BOM in `dependencyManagement`.
 
 ## Scrape tweets with the Kotlin Twitter API client
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
 Export that Xquik X (Twitter) API key before running this search.
 
@@ -95,7 +98,25 @@ fun main() {
 }
 ```
 
-Next, read the [Kotlin SDK guide](https://docs.xquik.com/sdks/kotlin), [REST API reference](https://docs.xquik.com/api-reference/overview) or [KDocs](https://javadoc.io/doc/com.xquik.api/x-twitter-scraper-kotlin-core).
+Next, read the [Kotlin SDK guide](https://docs.xquik.com/sdks/kotlin), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview) or [KDocs](https://javadoc.io/doc/com.xquik.api/x-twitter-scraper-kotlin-core).
+
+## Guest wallet & MPP accountless access
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
+Eligible public reads cost $0.00015 per result through the Bearer flow.
+Pass the key through `bearerToken`, then check wallet status or top up.
+
+```kotlin
+val guestClient = XTwitterScraperOkHttpClient.builder()
+    .bearerToken(System.getenv("X_TWITTER_SCRAPER_BEARER_TOKEN"))
+    .build()
+
+val wallet = guestClient.guestWallets().retrieveStatus()
+```
+
+Keep guest keys out of source code, URLs, and logs.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+Use this Kotlin REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 <!-- trust:start -->
 
@@ -289,7 +310,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
@@ -297,6 +318,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## License
 
