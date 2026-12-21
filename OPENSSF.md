@@ -1,4 +1,4 @@
-# OpenSSF Best Practices Evidence
+# OpenSSF badge evidence
 
 This register tracks the Gold assessment for this repository.
 
@@ -10,7 +10,7 @@ The assessment date is 2026-07-24.
 
 This active, released Kotlin SDK meets the OpenSSF eligibility rules.
 
-## Verified Technical Controls
+## Verified technical controls
 
 | Area | Evidence |
 | --- | --- |
@@ -31,7 +31,7 @@ This active, released Kotlin SDK meets the OpenSSF eligibility rules.
 | Release integrity | Maven Central provides OpenPGP signatures for all 15 artifacts |
 | Local gates | `bin/check-local` runs every gate before review, merge, and release |
 | Script tests | 54 tests run the check, audit, CodeQL, signature, and release scripts with fake commands |
-| Release process | `bin/release-local` publishes from a maintained local machine |
+| Release process | `.github/workflows/release.yml` or `bin/release-local` publishes to Maven Central |
 | Two-factor authentication | The Xquik-dev organization requires 2FA |
 
 The maintained-source gate uses the provider-neutral generated header.
@@ -66,13 +66,13 @@ The root JAR SHA-256 follows.
 
 `fa72055cbf4698ee196aead8d8f5ffcde3ee58c91ca5ca7fc52070038aca5da0`
 
-## Outstanding Gold Blockers
+## Gold badge blockers
 
 Human and organizational evidence remains incomplete.
 
 Do not claim Gold while any mandatory criterion remains unmet.
 
-| Gold Requirement | Current Evidence | Required Action |
+| Gold requirement | Current evidence | Required action |
 | --- | --- | --- |
 | Access continuity | Public evidence does not prove 2 release-capable maintainers | Grant and verify another maintainer's access |
 | Bus factor | Git history shows one significant contributor | Add another significant contributor |

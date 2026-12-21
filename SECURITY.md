@@ -1,6 +1,6 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
 | Version | Supported |
 | --- | --- |
@@ -9,7 +9,7 @@
 
 Upgrade before reporting behavior already fixed in the latest release.
 
-## Report a Vulnerability
+## Report a vulnerability
 
 Use [GitHub private vulnerability reporting][private-report].
 
@@ -21,7 +21,7 @@ Include affected versions, impact, reproduction steps, and suggested fixes.
 
 Exclude secrets, personal data, and data from unrelated accounts.
 
-## Response Process
+## Response process
 
 Maintainers acknowledge reports within 3 business days and complete initial triage within 7.
 During active remediation, maintainers update reporters at least every 14 days.
@@ -43,7 +43,7 @@ Security-sensitive areas include the following.
 
 Service availability and upstream platform behavior remain outside this repository.
 
-## Threat Model
+## Threat model
 
 Protected assets include credentials, response data, and package integrity.
 
@@ -57,7 +57,7 @@ Untrusted responses must not create unbounded retries or delays.
 
 Release inputs must remain pinned, verified, and auditable.
 
-## Disclosure and Releases
+## Disclosure and releases
 
 Coordinate public disclosure with the maintainers.
 
@@ -67,7 +67,7 @@ Validated fixes require tests, the maintainer's review, and a patched release.
 
 The advisory or changelog records affected and fixed versions.
 
-## Safe Harbor
+## Safe harbor
 
 We support good-faith research that follows this policy.
 
