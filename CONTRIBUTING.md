@@ -241,12 +241,19 @@ Follow [SECURITY.md](SECURITY.md) for private reporting.
 ## Releases
 
 Push a matching `v<version>` tag on `main` to publish to Maven Central.
-You can also run [Release](.github/workflows/release.yml) manually on `main` or the tag.
+You can also run [Release](.github/workflows/release.yml) manually on the tag.
 The workflow reads the version from the release manifest and checks `build.gradle.kts`.
 It verifies the published signature even when the version already exists.
 
-Set the repository secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` to the Central Portal token credentials.
-Store the ASCII-armored private key in `MAVEN_GPG_PRIVATE_KEY` and its passphrase in `MAVEN_GPG_PASSPHRASE`.
+The publish job requires approval in the `maven-central` environment.
+Set these repository secrets for Maven Central.
+
+- Store the Central Portal token credentials in `SONATYPE_USERNAME` and `SONATYPE_PASSWORD`.
+- Store the ASCII-armored private key in `X_TWITTER_SCRAPER_SONATYPE_GPG_SIGNING_KEY`.
+- Store its passphrase in `X_TWITTER_SCRAPER_SONATYPE_GPG_SIGNING_PASSWORD`.
+
+The workflow falls back to `GPG_SIGNING_KEY` and `GPG_SIGNING_PASSWORD`, respectively.
+Before publishing, it checks the key fingerprint against `bin/verify-release-signature`.
 
 ### Local releases
 
