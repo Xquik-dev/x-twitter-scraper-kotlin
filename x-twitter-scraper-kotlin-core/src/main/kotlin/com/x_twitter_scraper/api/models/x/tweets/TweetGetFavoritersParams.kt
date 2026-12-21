@@ -10,10 +10,9 @@ import com.x_twitter_scraper.api.core.http.QueryParams
 import java.util.Objects
 
 /**
- * Returns who liked a post. X shows likers only to the post author. Xquik reads them through your
- * connected X account that wrote the post. Without a connected account, it answers 424
- * `account_required`. If none of your accounts wrote the post, it answers 424
- * `favoriters_unavailable`.
+ * Returns who liked a post. X shows likers only to the author. One of your connected X accounts
+ * must own the post. Without a connected account, it answers 424 `account_required`. If none of
+ * your accounts wrote the post, it answers 424 `favoriters_unavailable`.
  */
 class TweetGetFavoritersParams
 private constructor(
