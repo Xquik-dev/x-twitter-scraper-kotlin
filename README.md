@@ -8,7 +8,7 @@ This Kotlin SDK calls the Xquik X (Twitter) API.
 Use this X (Twitter) scraper Kotlin SDK to search tweets and run Twitter search.
 Scrape X (Twitter) profiles, export Twitter followers & receive X (Twitter) webhooks with Kotlin coroutines.
 Blocking & suspending clients return typed Kotlin models.
-Run Twitter search without an X (Twitter) developer account.
+Run Twitter search with no X (Twitter) developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -21,7 +21,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 
 <!-- trust:win:end -->
 
-## Install the Kotlin Twitter API & X API SDK
+## Install the Kotlin X (Twitter) API SDK
 
 Add the Gradle dependency from [Maven Central](https://central.sonatype.com/artifact/com.xquik.api/x-twitter-scraper-kotlin).
 
@@ -258,7 +258,7 @@ Private reads & account actions need a connected X (Twitter) account.
 ### Is this the official X API or an X (Twitter) API alternative?
 
 Xquik is an independent [X API alternative](https://docs.xquik.com/alternatives/x-api) and Twitter scraper API.
-This Kotlin Twitter API SDK calls the Xquik REST API, not X Corp.
+This X (Twitter) API Kotlin SDK calls the Xquik REST API, not X Corp.
 
 ### How does X (Twitter) API pricing work?
 
