@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Xquik-dev/x-twitter-scraper-kotlin' && github.ref_type == 'tag' && github.event.deleted != true
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release version on main
+        id: release
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(jq -er '."."' .release-please-manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$version" != *-SNAPSHOT ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          [[ "$(awk -F '"' '/^ *version = "/ { print $2; exit }' build.gradle.kts)" == "$version" ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          module=x-twitter-scraper-kotlin
+          url="https://repo.maven.apache.org/maven2/com/xquik/api/$module/$version/$module-$version.pom"
+          status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "$url")
+          case "$status" in
+            200) echo "Maven Central already has $module $version." ;;
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Maven Central returned HTTP $status." >&2; exit 1 ;;
+          esac
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.release.outputs.publish == 'true'
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            26
+
+      - name: Test the SDK and audit dependencies
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          export SHRINKER_JAVA_HOME="$JAVA_HOME_25_X64"
+          ./scripts/test --no-configuration-cache
+          ./scripts/audit
+
+      - name: Sign and publish to Maven Central
+        if: steps.release.outputs.publish == 'true'
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.SONATYPE_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SONATYPE_PASSWORD }}
+          GPG_SIGNING_KEY: ${{ secrets.X_TWITTER_SCRAPER_SONATYPE_GPG_SIGNING_KEY || secrets.GPG_SIGNING_KEY }}
+          GPG_SIGNING_PASSWORD: ${{ secrets.X_TWITTER_SCRAPER_SONATYPE_GPG_SIGNING_PASSWORD || secrets.GPG_SIGNING_PASSWORD }}
+        shell: bash
+        run: |
+          expected=$(awk -F '"' '/^expected_fingerprint=/ { print $2 }' bin/verify-release-signature)
+          fingerprint=$(
+            gpg --batch --with-colons --show-keys <<< "$GPG_SIGNING_KEY" |
+              awk -F: '/^sec:/ { primary = 1 } /^fpr:/ && primary { print $10; primary = 0 }'
+          )
+          if [[ ! "$expected" =~ ^[0-9A-F]{40}$ || "$fingerprint" != "$expected" ]]; then
+            echo "The signing key does not match bin/verify-release-signature." >&2
+            exit 1
+          fi
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$GPG_SIGNING_KEY"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword="$GPG_SIGNING_PASSWORD"
+          ./gradlew publishAndReleaseToMavenCentral \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            --no-build-cache --no-configuration-cache --no-daemon
+
+      - name: Verify the published signature
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: bin/verify-release-signature "v$VERSION"
