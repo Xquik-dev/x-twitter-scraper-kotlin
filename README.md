@@ -5,8 +5,8 @@
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Kotlin SDK calls the Xquik X (Twitter) REST API.
 
-Use this X (Twitter) scraper Kotlin SDK to scrape tweets.
-Run Twitter search, read profiles & export Twitter followers with Kotlin coroutines.
+Use this X (Twitter) scraper Kotlin SDK to search tweets.
+Run Twitter search, scrape X (Twitter) profiles & export Twitter followers with Kotlin coroutines.
 Monitor X (Twitter) account updates & receive X (Twitter) webhooks.
 Blocking & suspending clients return typed Kotlin models.
 Public reads need no X (Twitter) developer account or connected X account.
@@ -68,8 +68,8 @@ With Maven, import the same BOM in `dependencyManagement`.
 
 ## Scrape tweets with the Kotlin Twitter API client
 
-Create an Xquik X (Twitter) API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
-Export it before running this search.
+Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
+Export that Xquik X (Twitter) API key before running this search.
 
 ```bash
 export X_TWITTER_SCRAPER_API_KEY="your-api-key"
