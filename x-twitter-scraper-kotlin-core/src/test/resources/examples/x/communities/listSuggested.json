@@ -12,7 +12,8 @@
       "membersFacepile": [
         {
           "id": "2864203879",
-          "profilePicture": "https://pbs.twimg.com/profile_images/example.jpg"
+          "profilePicture": "https://pbs.twimg.com/profile_images/example.jpg",
+          "username": "example"
         }
       ]
     }

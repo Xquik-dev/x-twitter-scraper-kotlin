@@ -230,4 +230,49 @@ internal class CommunityTest {
         assertThat(creator.asUserProfile().name()).isEqualTo("Maker")
         assertThat(creator.asUserProfile().username()).isEqualTo("maker")
     }
+
+    @Test
+    fun readsMemberPreviewWithUsername() {
+        val community =
+            jsonMapper()
+                .readValue(
+                    """{"id":"1","name":"Builders","member_count":2,"is_nsfw":false,"membersFacepile":[{"id":"7","profilePicture":"https://example.com/7_normal.jpg","profilePictureOriginal":"https://example.com/7.jpg","username":"maker"}]}""",
+                    jacksonTypeRef<Community>(),
+                )
+
+        val member = community.membersFacepile()!!.single()
+        assertThat(member.isCommunityMemberPreview()).isTrue()
+        assertThat(member.asCommunityMemberPreview().id()).isEqualTo("7")
+        assertThat(community.validate()).isSameAs(community)
+    }
+
+    @Test
+    fun readsMemberPreviewWithoutUsername() {
+        val community =
+            jsonMapper()
+                .readValue(
+                    """{"id":"1","name":"Builders","member_count":2,"is_nsfw":false,"membersFacepile":[{"id":"7","profilePicture":"https://example.com/7_normal.jpg","profilePictureOriginal":"https://example.com/7.jpg"}]}""",
+                    jacksonTypeRef<Community>(),
+                )
+
+        val member = community.membersFacepile()!!.single()
+        assertThat(member.isCommunityMemberPreview()).isTrue()
+        assertThat(member.asCommunityMemberPreview().id()).isEqualTo("7")
+        assertThat(community.validate()).isSameAs(community)
+    }
+
+    @Test
+    fun readsFullMember() {
+        val community =
+            jsonMapper()
+                .readValue(
+                    """{"id":"1","name":"Builders","member_count":2,"is_nsfw":false,"membersFacepile":[{"id":"7","name":"Maker","profilePicture":"https://example.com/7_normal.jpg","profilePictureOriginal":"https://example.com/7.jpg","username":"maker"}]}""",
+                    jacksonTypeRef<Community>(),
+                )
+
+        val member = community.membersFacepile()!!.single()
+        assertThat(member.isUserProfile()).isTrue()
+        assertThat(member.asUserProfile().name()).isEqualTo("Maker")
+        assertThat(community.validate()).isSameAs(community)
+    }
 }
