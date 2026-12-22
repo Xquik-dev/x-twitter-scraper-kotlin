@@ -21,4 +21,5 @@ internal fun assertCommunityExample(community: Community) {
     assertThat(member.asCommunityMemberPreview().id()).isEqualTo("2864203879")
     assertThat(member.asCommunityMemberPreview().profilePicture())
         .isEqualTo("https://pbs.twimg.com/profile_images/example.jpg")
+    assertThat(member.asCommunityMemberPreview().username()).isEqualTo("example")
 }
