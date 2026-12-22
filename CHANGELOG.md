@@ -30,7 +30,7 @@
 
 * `Community.MembersFacepile.CommunityMemberPreview` reads `username()`, the optional X (Twitter) username that X sends on community member previews.
 * `webhooks().replay()` replays webhook deliveries for a time window, status, or event type filter and returns the `queued()` delivery count in `WebhookReplayResponse`.
-* `PaginatedTweets` reads `failedIds()` and `unprocessedIds()` on batch tweet lookups through `x().tweets().list()`. Failed posts stay separate from IDs not read before the request time or credit limit.
+* `PaginatedTweets` reads `failedIds()` and `unprocessedIds()` on batch tweet lookups through `x().tweets().list()`. Failed posts stay separate from IDs skipped because credits ran out.
 * `compose().create()` adds generation and writing request variants: `ComposeGenerateRequest`, `ComposeTargetTextRequest`, `ComposeTargetIdRequest`, `ComposeHumanizeRequest`, `ComposeThreadRequest`, and `ComposeHooksRequest`. Prepare and refine requests also accept `generate` and `candidateCount`. `ComposeCreateResponse` adds `ComposeGenerationResult` and `ComposeWritingResult` with `ComposeVerifiedDraft`, `ComposeDetectorScores`, `ComposeOriginalScores`, and fallback reasons.
 * `TweetListTopParams.Builder.pageBudgetMs` limits the wait for top posts. Zero asks for an immediate answer.
 * Email challenges read `challengeId()`, and failed connection attempts read `retryAfterMs()`.
