@@ -1,23 +1,13 @@
 # Changelog
 
-## Unreleased
-
-- Set `TweetListTopParams.Builder.pageBudgetMs` to limit the wait for top posts. Zero asks for an immediate answer.
-- Read `challengeId()` on email challenges and `retryAfterMs()` on failed connection attempts. A repeated challenge now validates without connected account details.
-- Listed drafts expose `updatedAt()`. When building responses by hand, supply `updatedAt` on drafts and `challengeId` on email challenge variants.
-- Read the rejected parameter, required fields and permissions, field suggestions and structured error guidance on `Error`.
-
-- `UserProfile` reads `workExperience()`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each carries its `title()`, `companyName()`, `employmentType()`, `location()`, `description()`, start and end month and year, the `companyImage()` and the linked `companyUser()` account. A current role has no `endMonth()` or `endYear()`. A Community's `Creator` and a post's `TweetAuthor` read it too.
-- A streamed response's `asSequence()` keeps the response open while a reader iterates it, so a garbage collection mid-read no longer closes the stream and ends the sequence before its last event. A response that nothing reads still closes after a garbage collection.
-- Every page read's response reads `nextStep()`, which says how to get the next page. A last page leaves it out, so it reads `null`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
-- `Error` reads `nextStep()`, which says what to do next, and `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` know `INVALID_LANGUAGE`, `INVALID_LEAGUE`, `INVALID_GAME_ID`, `UNSUPPORTED_LEAGUE` and `GAME_NOT_FOUND`.
-
-## 0.10.0 (2026-11-24)
+## 0.10.0 (2026-12-22)
 
 [Full changelog from v0.9.3 to v0.10.0](https://github.com/Xquik-dev/x-twitter-scraper-kotlin/compare/v0.9.3...v0.10.0)
 
 ### Breaking changes
 
+* `Draft.builder()` requires `updatedAt`, which the API always sends. Code that builds a draft by hand must set it.
+* `AccountConnectionAttemptRetrieveResponse.RequiresEmailCode.builder()`, `AccountCreateResponse.XAccountConnectionChallenge.builder()`, and `AccountReauthResponse.XAccountConnectionChallenge.builder()` require `challengeId`, which the API always sends. Code that builds an email challenge variant by hand must set it.
 * `UserRetrieveBatchResponse.builder()` requires `notFoundIds` and `suspendedIds`, and `UserRetrieveBatchTweetsResponse.builder()` requires those and `protectedIds`, which the API always sends. Code that builds either response by hand must set them.
 * `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` drop `TOO_MANY_IDS`, `TOO_MANY_TWEETS` and 1 older code, since the API no longer sends them. A download now returns the posts it had no time to read in `unprocessedTweetIds()`. Code that names a dropped constant must drop it too.
 * `x().accounts().reauth()` returns 1 of 3 variants instead of the account. `asSanitizedXAccount()` holds the account, `asXAccountConnectionAttemptPending()` holds an attempt to poll with `x().accountConnectionAttempts().retrieve()`, and `asXAccountConnectionChallenge()` holds a challenge to answer. Code that read `id()` or `xUsername()` on the response calls `asSanitizedXAccount()` first.
@@ -30,13 +20,24 @@
 
 ### Security
 
-* Update jackson-core & jackson-databind from 2.22.1 to 2.22.3, which fixes 7 advisories, 5 high & 2 moderate.
-* The jackson-core fixes are GHSA-7hhh-6rmp-j9qf & GHSA-p6pp-m3f8-5c89.
-* The jackson-databind fixes are GHSA-cxp5-3px4-pw24, GHSA-q4xh-88c3-wmh7, GHSA-wv8q-qhhj-9h54, GHSA-gx83-3vf8-gh7j & GHSA-wjgm-6hv5-3cvf.
+* Update `jackson-core` and `jackson-databind` from 2.22.1 to 2.22.3, which fixes 7 advisories, 5 high and 2 moderate.
+* The `jackson-core` fixes are GHSA-7hhh-6rmp-j9qf and GHSA-p6pp-m3f8-5c89.
+* The `jackson-databind` fixes are GHSA-cxp5-3px4-pw24, GHSA-q4xh-88c3-wmh7, GHSA-wv8q-qhhj-9h54, GHSA-gx83-3vf8-gh7j, and GHSA-wjgm-6hv5-3cvf.
 * The SDK's own JSON handling does not use the affected features. Your application gets the same Jackson version through the SDK, so update if it parses untrusted JSON with Jackson.
+* Force `org.json` 20260814 on the ProGuard test classpath to clear GHSA-ghc9-756g-vrcv. This dependency runs in shrinker tests only and does not ship in published runtime artifacts.
 
 ### Features
 
+* `Community.MembersFacepile.CommunityMemberPreview` reads `username()`, the optional X (Twitter) username that X sends on community member previews.
+* `webhooks().replay()` replays webhook deliveries for a time window, status, or event type filter and returns the `queued()` delivery count in `WebhookReplayResponse`.
+* `PaginatedTweets` reads `failedIds()` and `unprocessedIds()` on batch tweet lookups through `x().tweets().list()`. Failed posts stay separate from IDs not read before the request time or credit limit.
+* `compose().create()` adds generation and writing request variants: `ComposeGenerateRequest`, `ComposeTargetTextRequest`, `ComposeTargetIdRequest`, `ComposeHumanizeRequest`, `ComposeThreadRequest`, and `ComposeHooksRequest`. Prepare and refine requests also accept `generate` and `candidateCount`. `ComposeCreateResponse` adds `ComposeGenerationResult` and `ComposeWritingResult` with `ComposeVerifiedDraft`, `ComposeDetectorScores`, `ComposeOriginalScores`, and fallback reasons.
+* `TweetListTopParams.Builder.pageBudgetMs` limits the wait for top posts. Zero asks for an immediate answer.
+* Email challenges read `challengeId()`, and failed connection attempts read `retryAfterMs()`.
+* `Draft` exposes `updatedAt()` on listed drafts.
+* `Error` reads `nextStep()`, `parameter()`, `required()`, `requiredPermission()`, `requiredScope()`, `allowedFields()`, `fieldErrors()`, and structured error guidance. `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` add `INVALID_LANGUAGE`, `INVALID_LEAGUE`, `INVALID_GAME_ID`, `UNSUPPORTED_LEAGUE`, and `GAME_NOT_FOUND`.
+* Every page read response reads `nextStep()`, which says how to get the next page and returns `null` on a last page. This covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage`, and the list, community note, DM, job, Space, and ID pages.
+* `UserProfile` reads `workExperience()`, the public work history X shows on a profile, as `UserWorkExperienceEntry` items. Each item carries `title()`, `companyName()`, `employmentType()`, `location()`, `description()`, start and end month and year, `companyImage()`, and `companyUser()`. A current role has no `endMonth()` or `endYear()`. A Community `Creator` and a post's `TweetAuthor` read it too.
 * `Timeout.request()` now defaults to 80 seconds, up from 1 minute, since some API reads take longer than a minute to answer. The read and write timeouts follow it. The connect timeout and a stream's read timeout stay at 1 minute.
 * `SearchTweet`, `EmbeddedTweet` and `TweetDetail` read `communityUnavailable()` when X shows no Community for the post, with X's reason in `reason()` as X writes it, so parent, quoted and retweeted posts carry it too. Each `FootballScheduleGame` from `x().sports().listGames()` reads `rankings()`, the teams X ranks in its college football poll with their `rank()`, empty when X ranks neither team & for the NFL.
 * `x().users().retrieveBatch()` returns `notFoundIds()` and `suspendedIds()`, and `retrieveBatchTweets()` returns those and `protectedIds()`. They split `unavailableIds()` by X's answer. `notFoundIds()` holds accounts that were deactivated or deleted, `suspendedIds()` the accounts X suspended, and `protectedIds()` the users whose posts only approved followers see.
@@ -122,8 +123,12 @@
 * `TweetSearchParams`, `ExtractionRunParams` & `ExtractionEstimateCostParams` take `textOnlyTerms`. It keeps posts whose text, link, card or quote holds 1 of the terms.
 * User insights return `medianViews`. Radar item metadata returns `sentiment` & `windows`.
 
-### Bug Fixes
+### Bug fixes
 
+* `Community.MembersFacepile` now deserializes a member preview that carries `username` as `CommunityMemberPreview` instead of an invalid `UserProfile`. Both `isCommunityMemberPreview()` and `validate()` succeed on live community responses.
+* A repeated email challenge in `AccountConnectionChallengeSubmitResponse` now validates without connected account details.
+* A streamed response's `asSequence()` keeps the response open while a reader iterates it, so a garbage collection mid-read no longer closes the stream before its last event. An unread stream still closes after garbage collection.
+* `TicketCreateParams.build()` rejects a blank `body` when no `attachments` are set, and `TicketReplyParams.build()` rejects a blank `body`.
 * Media, avatar and banner uploads send JSON for URLs and multipart form data for files.
 * File uploads detect PNG, JPEG, GIF, WebP, AVIF and MP4 content and preserve every byte.
 * File uploads use `application/octet-stream` and the filename `upload` for unknown content.
@@ -139,12 +144,15 @@
 
 ### Documentation
 
-* The README title is now "X API & Twitter API Kotlin SDK by Xquik".
-* The README says near the top what Xquik is, how it bills and that it is not affiliated with X Corp.
-* Doc comments use the current price. An active monitor costs 30 credits per hour.
+* The README title is now "Kotlin X (Twitter) API & Twitter scraper SDK by Xquik".
+* The README leads with a working Gradle and Maven setup, pricing per unique, delivered, filter-matching result, TwitterAPI.io migration, guest wallets, MCP setup, and the X Corp non-affiliation notice.
+* `CITATION.cff` adds GitHub citation metadata for the X (Twitter) API Kotlin SDK.
+* Doc comments reflect current pricing and limits, including 30 credits per hour for an active monitor and up to 10,000 results per extraction result page.
 
 ### Chores
 
+* Replace `gradle-wrapper.jar` and `gradlew.bat` with a checksum-verified `./gradlew` launcher for Gradle 9.8.1 and update the Kotlin Gradle plugin to 2.4.21.
+* Add a tag-triggered GitHub Actions Maven Central release workflow alongside `bin/release-local`, and harden `bin/release-local` with privileged mode and exact-commit check verification.
 * The prefix of the idempotency key that the client can generate is now `xquik-kotlin-retry-`. The client never sends that key by default, so no request changes.
 * The SDK now depends on kotlin-stdlib 2.3.21, the latest patch of the 2.3 line, instead of 2.3.20.
 
