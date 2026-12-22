@@ -23,10 +23,7 @@ private constructor(
 
     fun userId(): String? = userId
 
-    /**
-     * X handle (without the `@` prefix) of the connected X account used to read the conversation.
-     * The account must be a participant in the conversation.
-     */
+    /** X handle (without `@`) of your connected X account in this conversation. */
     fun account(): String = account
 
     /** Pagination cursor for DM history */
@@ -77,10 +74,7 @@ private constructor(
 
         fun userId(userId: String?) = apply { this.userId = userId }
 
-        /**
-         * X handle (without the `@` prefix) of the connected X account used to read the
-         * conversation. The account must be a participant in the conversation.
-         */
+        /** X handle (without `@`) of your connected X account in this conversation. */
         fun account(account: String) = apply { this.account = account }
 
         /** Pagination cursor for DM history */

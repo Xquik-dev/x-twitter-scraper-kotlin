@@ -260,10 +260,7 @@ private constructor(
             (if (nextCursor.asKnown() == null) 0 else 1) +
             (if (nextStep.asKnown() == null) 0 else 1)
 
-    /**
-     * Public X List with its owner's public profile. Leaves out what X tells the reading account,
-     * such as whether it follows the List.
-     */
+    /** Public X List with its owner's public profile. It holds public fields only. */
     class XList
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

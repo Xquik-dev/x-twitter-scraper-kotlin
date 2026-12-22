@@ -34,8 +34,7 @@ private constructor(
     ) : this(list, mutableMapOf())
 
     /**
-     * Public X List with its owner's public profile. Leaves out what X tells the reading account,
-     * such as whether it follows the List.
+     * Public X List with its owner's public profile. It holds public fields only.
      *
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null.
@@ -85,10 +84,7 @@ private constructor(
             additionalProperties = listRetrieveResponse.additionalProperties.toMutableMap()
         }
 
-        /**
-         * Public X List with its owner's public profile. Leaves out what X tells the reading
-         * account, such as whether it follows the List.
-         */
+        /** Public X List with its owner's public profile. It holds public fields only. */
         fun list(list: XList) = list(JsonField.of(list))
 
         /** Sets [Builder.list] to an arbitrary JSON value. */
@@ -158,10 +154,7 @@ private constructor(
 
     internal fun validity(): Int = (list.asKnown()?.validity() ?: 0)
 
-    /**
-     * Public X List with its owner's public profile. Leaves out what X tells the reading account,
-     * such as whether it follows the List.
-     */
+    /** Public X List with its owner's public profile. It holds public fields only. */
     class XList
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
