@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. A line break or another character rejected by HTTP headers inside the value throws `IllegalStateException` from `build()`, before any request is sent.
+- HTTP logs now emit metadata including method, path, query parameter names, status, duration, header names, and body size without bodies, show values for a fixed header list while masking other header and query values as `██` alongside `redactedHeaders`, and log error types without changing thrown exceptions.
+- Path parameters that are empty, `.`, or `..` now throw `XTwitterScraperInvalidDataException` before a request is sent.
 - Set `TweetListTopParams.Builder.pageBudgetMs` to limit the wait for top posts. Zero asks for an immediate answer.
 - Read `challengeId()` on email challenges and `retryAfterMs()` on failed connection attempts. A repeated challenge now validates without connected account details.
 - Listed drafts expose `updatedAt()`. When building responses by hand, supply `updatedAt` on drafts and `challengeId` on email challenge variants.

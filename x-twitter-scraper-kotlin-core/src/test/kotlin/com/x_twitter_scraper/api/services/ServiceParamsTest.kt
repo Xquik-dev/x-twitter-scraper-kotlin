@@ -20,13 +20,17 @@ import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.x_twitter_scraper.api.client.XTwitterScraperClient
 import com.x_twitter_scraper.api.client.okhttp.XTwitterScraperOkHttpClient
+import com.x_twitter_scraper.api.errors.XTwitterScraperInvalidDataException
 import com.x_twitter_scraper.api.models.account.AccountRetrieveParams
 import com.x_twitter_scraper.api.models.x.accounts.AccountBulkRetryParams
 import com.x_twitter_scraper.api.models.x.tweets.TweetSearchParams
 import java.time.LocalDate
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 @WireMockTest
 @ResourceLock("https://github.com/wiremock/wiremock/issues/169")
@@ -61,6 +65,17 @@ internal class ServiceParamsTest {
                 .withHeader("Secret-Header", equalTo("42"))
                 .withQueryParam("secret_query_param", equalTo("42"))
         )
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["", ".", ".."])
+    fun retrieveRejectsAnEmptyOrDotSegmentId(id: String) {
+        stubFor(get(anyUrl()).willReturn(ok("{}")))
+
+        assertThatThrownBy { client.draws().retrieve(id) }
+            .isInstanceOf(XTwitterScraperInvalidDataException::class.java)
+
+        verify(0, getRequestedFor(anyUrl()))
     }
 
     @Test

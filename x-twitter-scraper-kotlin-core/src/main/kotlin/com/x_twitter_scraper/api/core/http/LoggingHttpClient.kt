@@ -8,15 +8,10 @@ import com.x_twitter_scraper.api.core.LogLevel
 import com.x_twitter_scraper.api.core.RequestOptions
 import com.x_twitter_scraper.api.core.checkRequired
 import com.x_twitter_scraper.api.core.toImmutable
-import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.Charset
-import java.nio.charset.CharsetDecoder
-import java.nio.charset.CodingErrorAction
-import java.nio.charset.StandardCharsets
+import java.net.URI
+import java.net.URISyntaxException
 import java.time.Clock
 import java.time.Duration
 import java.time.OffsetDateTime
@@ -29,9 +24,10 @@ private constructor(
     /** The underlying [HttpClient] for making requests. */
     val httpClient: HttpClient,
     /**
-     * Sensitive headers to redact from logs.
+     * Additional header names whose values are masked as `██` in logs.
      *
-     * Defaults to `Set.of("authorization", "api-key", "x-api-key", "cookie", "set-cookie")`.
+     * By default, only a fixed list of metadata header values is shown, and all other header values
+     * are masked as `██`.
      */
     val redactedHeaders: SortedSet<String>,
     /**
@@ -90,7 +86,7 @@ private constructor(
 
         System.err.println(
             buildString {
-                append("--> ${request.method} ${request.url()}")
+                append("--> ${request.method} ${redactUrl(request.url())}")
                 request.body?.let {
                     val length = it.contentLength()
                     append(if (length >= 0) " ($length-byte body)" else " (unknown-length body)")
@@ -147,7 +143,7 @@ private constructor(
         System.err.println(
             buildString {
                 append("<-- !! ${error.javaClass.simpleName}")
-                error.message?.let { append(": $it") }
+                error.cause?.let { append(": ${it.javaClass.simpleName}") }
                 append(" (${took.format()})")
             }
         )
@@ -156,7 +152,9 @@ private constructor(
     private fun logHeaders(headers: Headers) =
         headers.names().forEach { name ->
             headers.values(name).forEach { value ->
-                System.err.println("$name: ${if (redactedHeaders.contains(name)) "██" else value}")
+                val isLogged =
+                    name.lowercase() in HEADERS_LOGGED_BY_VALUE && name !in redactedHeaders
+                System.err.println("$name: ${if (isLogged) value else REDACTED}")
             }
         }
 
@@ -198,9 +196,10 @@ private constructor(
         fun httpClient(httpClient: HttpClient) = apply { this.httpClient = httpClient }
 
         /**
-         * Sensitive headers to redact from logs.
+         * Additional header names whose values are masked as `██` in logs.
          *
-         * Defaults to `Set.of("authorization", "api-key", "x-api-key", "cookie", "set-cookie")`.
+         * By default, only a fixed list of metadata header values is shown, and all other header
+         * values are masked as `██`.
          */
         fun redactedHeaders(redactedHeaders: Set<String>) = apply {
             this.redactedHeaders = redactedHeaders
@@ -248,14 +247,12 @@ private class LoggingHttpRequestBody(
     private val body: HttpRequestBody,
 ) : HttpRequestBody {
 
-    private val charset by lazy { parseCharset(body.contentType()) }
-
     override fun writeTo(outputStream: OutputStream) {
-        val loggingOutputStream = LoggingOutputStream(outputStream, charset)
-        body.writeTo(loggingOutputStream)
+        val countingOutputStream = CountingOutputStream(outputStream)
+        body.writeTo(countingOutputStream)
 
-        loggingOutputStream.flush()
-        System.err.println("--> END $method (${loggingOutputStream.writeCount()}-byte body)")
+        countingOutputStream.flush()
+        System.err.println("--> END $method (${countingOutputStream.count}-byte body)")
         System.err.println()
     }
 
@@ -268,41 +265,29 @@ private class LoggingHttpRequestBody(
     override fun close() = body.close()
 }
 
-private class LoggingOutputStream(private val outputStream: OutputStream, charset: Charset?) :
-    OutputStream() {
+private class CountingOutputStream(private val outputStream: OutputStream) : OutputStream() {
 
-    private val buffer = LoggingBuffer(charset)
-
-    fun writeCount() = buffer.writeCount()
+    var count = 0
+        private set
 
     override fun write(b: Int) {
         outputStream.write(b)
-        buffer.write(b)
+        count++
     }
 
     override fun write(b: ByteArray, off: Int, len: Int) {
         outputStream.write(b, off, len)
-        for (i in off until off + len) {
-            buffer.write(b[i].toInt() and 0xFF)
-        }
+        count += len
     }
 
-    override fun flush() {
-        buffer.flush()
-        outputStream.flush()
-    }
+    override fun flush() = outputStream.flush()
 
     override fun close() = outputStream.close()
 }
 
 private class LoggingHttpResponse(private val response: HttpResponse) : HttpResponse {
 
-    private val loggingBody: Lazy<InputStream> = lazy {
-        LoggingInputStream(
-            response.body(),
-            parseCharset(response.headers().values("Content-Type").firstOrNull()),
-        )
-    }
+    private val loggingBody: Lazy<InputStream> = lazy { LoggingInputStream(response.body()) }
 
     override fun statusCode(): Int = response.statusCode()
 
@@ -318,11 +303,10 @@ private class LoggingHttpResponse(private val response: HttpResponse) : HttpResp
     }
 }
 
-private class LoggingInputStream(private val inputStream: InputStream, charset: Charset?) :
-    InputStream() {
+private class LoggingInputStream(private val inputStream: InputStream) : InputStream() {
 
     private var isDone = false
-    private val buffer = LoggingBuffer(charset)
+    private var count = 0
 
     override fun read(): Int {
         if (isDone) {
@@ -336,7 +320,7 @@ private class LoggingInputStream(private val inputStream: InputStream, charset: 
             return b
         }
 
-        buffer.write(b)
+        count++
         return b
     }
 
@@ -352,9 +336,7 @@ private class LoggingInputStream(private val inputStream: InputStream, charset: 
             return bytesRead
         }
 
-        for (i in off until off + bytesRead) {
-            buffer.write(b[i].toInt() and 0xFF)
-        }
+        count += bytesRead
         return bytesRead
     }
 
@@ -367,148 +349,52 @@ private class LoggingInputStream(private val inputStream: InputStream, charset: 
 
     private fun markDone(closedEarly: Boolean = false) {
         isDone = true
-        buffer.flush()
         val suffix = if (closedEarly) ", closed early" else ""
-        System.err.println("<-- END HTTP (${buffer.writeCount()}-byte body$suffix)")
+        System.err.println("<-- END HTTP ($count-byte body$suffix)")
         System.err.println()
     }
 }
 
-private class LoggingBuffer(charset: Charset?) {
+private const val REDACTED = "██"
 
-    private val charset = charset ?: StandardCharsets.UTF_8
+private val HEADERS_LOGGED_BY_VALUE =
+    setOf(
+        "accept",
+        "content-length",
+        "content-type",
+        "date",
+        "retry-after",
+        "retry-after-ms",
+        "user-agent",
+        "x-request-id",
+        "x-should-retry",
+        "x-stainless-arch",
+        "x-stainless-kotlin-version",
+        "x-stainless-lang",
+        "x-stainless-os",
+        "x-stainless-os-version",
+        "x-stainless-package-version",
+        "x-stainless-read-timeout",
+        "x-stainless-retry-count",
+        "x-stainless-runtime",
+        "x-stainless-runtime-version",
+        "x-stainless-timeout",
+        "x-xquik-sdk",
+    )
 
-    private val decoder: CharsetDecoder =
-        this.charset
-            .newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-    private var writeCount = 0
-    private val buffer = ByteArrayOutputStream(128)
-
-    private var suppressed = false
-
-    private var prefetchBuffer: ByteArrayOutputStream? =
-        if (charset != null) null else ByteArrayOutputStream(128)
-
-    fun writeCount() = writeCount
-
-    fun write(b: Int) {
-        if (writeCount == 0) {
-            System.err.println()
+private fun redactUrl(url: String): String {
+    val uri =
+        try {
+            URI(url)
+        } catch (e: URISyntaxException) {
+            return REDACTED
         }
-
-        writeCount++
-
-        if (suppressed) {
-            return
-        }
-
-        val prefetch = prefetchBuffer
-        if (prefetch != null) {
-            prefetch.write(b)
-            if (prefetch.size() < PROBABLY_UTF8_BYTE_LIMIT && b != '\n'.code) {
-                return
-            }
-            prefetchBuffer = null
-            val bytes = prefetch.toByteArray()
-            if (!isProbablyUtf8(bytes)) {
-                suppressed = true
-                System.err.println("(binary body omitted)")
-                return
-            }
-            for (byte in bytes) {
-                writeToBuffer(byte.toInt() and 0xFF)
-            }
-            return
-        }
-
-        writeToBuffer(b)
-    }
-
-    private fun writeToBuffer(b: Int) {
-        if (b == '\n'.code) {
-            flush()
-            return
-        }
-
-        buffer.write(b)
-    }
-
-    fun flush() {
-        if (suppressed) {
-            return
-        }
-
-        val prefetch = prefetchBuffer
-        if (prefetch != null) {
-            prefetchBuffer = null
-            val bytes = prefetch.toByteArray()
-            if (bytes.isEmpty()) {
-                return
-            }
-            if (!isProbablyUtf8(bytes)) {
-                suppressed = true
-                System.err.println("(binary body omitted)")
-                return
-            }
-            for (byte in bytes) {
-                writeToBuffer(byte.toInt() and 0xFF)
-            }
-        }
-
-        if (buffer.size() == 0) {
-            return
-        }
-
-        val line =
-            try {
-                decoder.decode(ByteBuffer.wrap(buffer.toByteArray()))
-            } catch (e: CharacterCodingException) {
-                "(omitted line is not valid $charset)"
-            }
-        buffer.reset()
-        System.err.println(line)
-    }
+    val authority = uri.rawAuthority ?: return REDACTED
+    val names = uri.rawQuery?.split("&")?.map { it.substringBefore("=") }?.distinct().orEmpty()
+    val query = names.joinToString("&") { "$it=$REDACTED" }
+    return "${uri.scheme}://${authority.substringAfterLast("@")}${uri.rawPath}" +
+        if (query.isEmpty()) "" else "?$query"
 }
-
-private const val PROBABLY_UTF8_CODE_POINT_LIMIT = 64
-
-private const val PROBABLY_UTF8_BYTE_LIMIT = PROBABLY_UTF8_CODE_POINT_LIMIT * 4
-
-private fun isProbablyUtf8(bytes: ByteArray): Boolean {
-    try {
-        val decoder =
-            StandardCharsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-        val charBuffer = decoder.decode(ByteBuffer.wrap(bytes))
-        var codePointCount = 0
-        var i = 0
-        while (i < charBuffer.length && codePointCount < PROBABLY_UTF8_CODE_POINT_LIMIT) {
-            val codePoint = Character.codePointAt(charBuffer, i)
-            if (Character.isISOControl(codePoint) && !Character.isWhitespace(codePoint)) {
-                return false
-            }
-            i += Character.charCount(codePoint)
-            codePointCount++
-        }
-        return true
-    } catch (e: CharacterCodingException) {
-        return false
-    }
-}
-
-private fun parseCharset(contentType: String?): Charset? =
-    contentType
-        ?.split(";")
-        ?.drop(1)
-        ?.map { it.trim() }
-        ?.firstOrNull { it.startsWith("charset=", ignoreCase = true) }
-        ?.substringAfter("=")
-        ?.trim()
-        ?.removeSurrounding("\"")
-        ?.let { runCatching { charset(it) }.getOrNull() }
 
 private fun Duration.format(): String =
     toKotlinDuration().toComponents { days, hours, minutes, seconds, nanoseconds ->

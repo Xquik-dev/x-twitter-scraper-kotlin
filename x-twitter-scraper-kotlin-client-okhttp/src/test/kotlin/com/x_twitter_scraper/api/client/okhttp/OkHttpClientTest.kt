@@ -5,9 +5,12 @@
 package com.x_twitter_scraper.api.client.okhttp
 
 import com.github.tomakehurst.wiremock.client.WireMock.aResponse
+import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
+import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.ok
+import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.serviceUnavailable
 import com.github.tomakehurst.wiremock.client.WireMock.stubFor
@@ -312,6 +315,28 @@ internal class OkHttpClientTest {
         assertThatThrownBy { runBlocking { httpClient.executeAsync(asyncRequest) } }
             .isInstanceOf(IllegalArgumentException::class.java)
         assertThat(asyncCloses).isEqualTo(1)
+    }
+
+    @Test
+    fun buildRejectsAnApiKeyWithALineBreak() {
+        assertThatThrownBy {
+                XTwitterScraperOkHttpClient.builder().apiKey("synthetic\nmarker").build()
+            }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("apiKey")
+            .hasMessageNotContaining("synthetic")
+    }
+
+    @Test
+    fun requestSendsAnApiKeyWithoutTheLineBreakAtItsEnd() {
+        stubFor(get(anyUrl()).willReturn(okJson("{}")))
+        val client =
+            XTwitterScraperOkHttpClient.builder().baseUrl(baseUrl).apiKey("synthetic-key\n").build()
+
+        client.account().retrieve()
+        client.close()
+
+        verify(getRequestedFor(anyUrl()).withHeader("x-api-key", equalTo("synthetic-key")))
     }
 
     private fun requestBody(onClose: () -> Unit): HttpRequestBody =
