@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* tag to publish when you run this on main. Leave it empty when you run this on a tag.
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -13,15 +18,18 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'Xquik-dev/x-twitter-scraper-kotlin' && github.ref_type == 'tag' && github.event.deleted != true
+    if: github.repository == 'Xquik-dev/x-twitter-scraper-kotlin' && github.event.deleted != true && (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && inputs.tag != ''))
     environment: maven-central
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
+    env:
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -32,7 +40,7 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           version=$(jq -er '."."' .release-please-manifest.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$version" != *-SNAPSHOT ]]
-          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          [[ "$RELEASE_TAG" == "v$version" ]]
           [[ "$(awk -F '"' '/^ *version = "/ { print $2; exit }' build.gradle.kts)" == "$version" ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
           module=x-twitter-scraper-kotlin
@@ -48,6 +56,7 @@ jobs:
         if: steps.release.outputs.publish == 'true'
         with:
           distribution: temurin
+          java-package: jdk+jmods
           java-version: |
             25
             26
