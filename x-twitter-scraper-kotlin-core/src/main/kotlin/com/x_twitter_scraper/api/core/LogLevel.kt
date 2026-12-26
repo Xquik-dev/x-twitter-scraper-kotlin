@@ -13,8 +13,9 @@ enum class LogLevel {
     /** [INFO] logs plus details about request failures. */
     ERROR,
     /**
-     * Full request and response logs. Sensitive headers are redacted, but sensitive data in request
-     * and response bodies may still be visible.
+     * Request and response metadata logs, including method, path, query parameter names, status,
+     * duration, header names, and body size. Values outside the built-in header list and all query
+     * values show as `██`, and bodies are omitted.
      */
     DEBUG;
 
