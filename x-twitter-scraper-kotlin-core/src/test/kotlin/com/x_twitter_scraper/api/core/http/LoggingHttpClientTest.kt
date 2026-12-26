@@ -228,12 +228,12 @@ internal class LoggingHttpClientTest {
             .isEqualTo(
                 """
                 |--> GET https://api.example.com/test
-                |X-Custom: my-value
+                |X-Custom: ██
                 |--> END GET
                 |
                 |<-- 200 (0s)
                 |Content-Type: text/plain
-                |X-Response-Id: abc-123
+                |X-Response-Id: ██
                 |<-- END HTTP (0-byte body)
                 |
                 |"""
@@ -248,7 +248,7 @@ internal class LoggingHttpClientTest {
             loggingClient(
                 fakeHttpClient(),
                 LogLevel.DEBUG,
-                redactedHeaders = setOf("Authorization", "X-Secret"),
+                redactedHeaders = setOf("Authorization", "User-Agent"),
             )
 
         client
@@ -258,8 +258,8 @@ internal class LoggingHttpClientTest {
                     .baseUrl("https://api.example.com")
                     .addPathSegment("test")
                     .putHeader("Authorization", "Bearer token-123")
-                    .putHeader("X-Secret", "secret-value")
-                    .putHeader("X-Public", "public-value")
+                    .putHeader("User-Agent", "secret-value")
+                    .putHeader("X-Request-Id", "public-value")
                     .build(),
                 async,
             )
@@ -271,8 +271,8 @@ internal class LoggingHttpClientTest {
                 """
                 |--> GET https://api.example.com/test
                 |Authorization: ██
-                |X-Public: public-value
-                |X-Secret: ██
+                |User-Agent: ██
+                |X-Request-Id: public-value
                 |--> END GET
                 |
                 |<-- 200 (0s)
@@ -323,7 +323,7 @@ internal class LoggingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun debugLevel_logsRequestBody(async: Boolean) {
+    fun debugLevel_logsRequestBodySizeOnly(async: Boolean) {
         val client = loggingClient(fakeHttpClient(), LogLevel.DEBUG)
         val body = """{"name":"test","value":42}"""
 
@@ -333,8 +333,6 @@ internal class LoggingHttpClientTest {
             .isEqualTo(
                 """
                 |--> POST https://api.example.com/v1/resources (26-byte body)
-                |
-                |{"name":"test","value":42}
                 |--> END POST (26-byte body)
                 |
                 |<-- 200 (0s)
@@ -347,7 +345,7 @@ internal class LoggingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun debugLevel_logsResponseBody(async: Boolean) {
+    fun debugLevel_logsResponseBodySizeOnly(async: Boolean) {
         val responseBody = """{"id":1,"status":"ok"}"""
         val headers = Headers.builder().put("Content-Type", "application/json").build()
         val client =
@@ -371,129 +369,7 @@ internal class LoggingHttpClientTest {
                 |
                 |<-- 200 (0s)
                 |Content-Type: application/json
-                |
-                |{"id":1,"status":"ok"}
                 |<-- END HTTP (22-byte body)
-                |
-                |"""
-                    .trimMargin()
-            )
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun debugLevel_logsBinaryResponseBodyAsOmitted(async: Boolean) {
-        val binaryBody = ByteArray(256) { it.toByte() }
-        val client = loggingClient(fakeHttpClient(responseBody = binaryBody), LogLevel.DEBUG)
-
-        client.execute(simpleGetRequest(), async).body().readBytes()
-
-        assertThat(stderrOutput())
-            .isEqualTo(
-                """
-                |--> GET https://api.example.com/v1/resources
-                |--> END GET
-                |
-                |<-- 200 (0s)
-                |
-                |(binary body omitted)
-                |<-- END HTTP (256-byte body)
-                |
-                |"""
-                    .trimMargin()
-            )
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun debugLevel_logsMultilineResponseBody(async: Boolean) {
-        val multilineBody = "line1\nline2\nline3"
-        val headers = Headers.builder().put("Content-Type", "text/plain; charset=utf-8").build()
-        val client =
-            loggingClient(
-                fakeHttpClient(
-                    responseHeaders = headers,
-                    responseBody = multilineBody.toByteArray(StandardCharsets.UTF_8),
-                ),
-                LogLevel.DEBUG,
-            )
-
-        client.execute(simpleGetRequest(), async).body().readBytes()
-
-        assertThat(stderrOutput())
-            .isEqualTo(
-                """
-                |--> GET https://api.example.com/v1/resources
-                |--> END GET
-                |
-                |<-- 200 (0s)
-                |Content-Type: text/plain; charset=utf-8
-                |
-                |line1
-                |line2
-                |line3
-                |<-- END HTTP (17-byte body)
-                |
-                |"""
-                    .trimMargin()
-            )
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun debugLevel_logsResponseBodyWithExplicitCharset(async: Boolean) {
-        val responseBody = "héllo wörld"
-        val headers = Headers.builder().put("Content-Type", "text/plain; charset=utf-8").build()
-        val client =
-            loggingClient(
-                fakeHttpClient(
-                    responseHeaders = headers,
-                    responseBody = responseBody.toByteArray(StandardCharsets.UTF_8),
-                ),
-                LogLevel.DEBUG,
-            )
-
-        client.execute(simpleGetRequest(), async).body().readBytes()
-
-        assertThat(stderrOutput())
-            .isEqualTo(
-                """
-                |--> GET https://api.example.com/v1/resources
-                |--> END GET
-                |
-                |<-- 200 (0s)
-                |Content-Type: text/plain; charset=utf-8
-                |
-                |héllo wörld
-                |<-- END HTTP (13-byte body)
-                |
-                |"""
-                    .trimMargin()
-            )
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun debugLevel_logsResponseBodyWithNoContentType(async: Boolean) {
-        val responseBody = "plain text body"
-        val client =
-            loggingClient(
-                fakeHttpClient(responseBody = responseBody.toByteArray(StandardCharsets.UTF_8)),
-                LogLevel.DEBUG,
-            )
-
-        client.execute(simpleGetRequest(), async).body().readBytes()
-
-        assertThat(stderrOutput())
-            .isEqualTo(
-                """
-                |--> GET https://api.example.com/v1/resources
-                |--> END GET
-                |
-                |<-- 200 (0s)
-                |
-                |plain text body
-                |<-- END HTTP (15-byte body)
                 |
                 |"""
                     .trimMargin()
@@ -547,8 +423,6 @@ internal class LoggingHttpClientTest {
                 |
                 |<-- 200 (0s)
                 |Content-Type: application/json
-                |
-                |{"id"
                 |<-- END HTTP (5-byte body, closed early)
                 |
                 |"""
@@ -613,8 +487,6 @@ internal class LoggingHttpClientTest {
                 |
                 |<-- 200 (0s)
                 |Content-Type: application/json
-                |
-                |{"id"
                 |<-- END HTTP (5-byte body, closed early)
                 |
                 |"""
@@ -653,6 +525,123 @@ internal class LoggingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
+    fun infoLevel_omitsQueryValuesAndUserInfo(async: Boolean) {
+        val client = loggingClient(fakeHttpClient(), LogLevel.INFO)
+
+        client
+            .execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl("https://user:synthetic-marker-userinfo@api.example.com")
+                    .addPathSegment("v1")
+                    .putQueryParam("token", "synthetic-marker-query")
+                    .putQueryParams("ids", listOf("synthetic-marker-one", "synthetic-marker-two"))
+                    .build(),
+                async,
+            )
+            .body()
+            .readBytes()
+
+        assertThat(stderrOutput())
+            .isEqualTo(
+                """
+                |--> GET https://api.example.com/v1?token=██&ids=██
+                |<-- 200 (0s)
+                |"""
+                    .trimMargin()
+            )
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["https://api.example.com/{synthetic-marker}", "synthetic-marker"])
+    fun infoLevel_omitsAUrlItCannotParse(baseUrl: String) {
+        val client = loggingClient(fakeHttpClient(), LogLevel.INFO)
+
+        client.execute(HttpRequest.builder().method(HttpMethod.GET).baseUrl(baseUrl).build())
+
+        assertThat(stderrOutput()).startsWith("--> GET ██\n")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun debugLevel_logsNamedFieldsOnly(async: Boolean) {
+        val responseBody = """{"api_key":"synthetic-marker-issued-key"}"""
+        val client =
+            LoggingHttpClient.builder()
+                .httpClient(
+                    fakeHttpClient(
+                        responseHeaders =
+                            Headers.builder()
+                                .put("Location", "https://pay.test/synthetic-marker-location")
+                                .put("X-Request-Id", "req_example")
+                                .put("X-Session-Token", "synthetic-marker-session")
+                                .build(),
+                        responseBody = responseBody.toByteArray(StandardCharsets.UTF_8),
+                    )
+                )
+                .level(LogLevel.DEBUG)
+                .build()
+        val request =
+            postRequestWithBody("""{"password":"synthetic-marker-password"}""")
+                .toBuilder()
+                .putHeader("Idempotency-Key", "synthetic-marker-idempotency")
+                .putHeader("Proxy-Authorization", "synthetic-marker-proxy")
+                .putHeader("X-Gateway-Token", "synthetic-marker-gateway")
+                .build()
+
+        val body = client.execute(request, async).body().readBytes()
+
+        assertThat(body.toString(StandardCharsets.UTF_8)).isEqualTo(responseBody)
+        assertThat(stderrOutput())
+            .doesNotContain("synthetic-marker")
+            .contains("Idempotency-Key: ██", "Location: ██", "X-Request-Id: req_example")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun debugLevel_omitsAMalformedStreamEvent(async: Boolean) {
+        val event = "data: {\"secret\":\"synthetic-marker-event\"\n\n"
+        val client =
+            loggingClient(
+                fakeHttpClient(
+                    responseHeaders =
+                        Headers.builder().put("Content-Type", "text/event-stream").build(),
+                    responseBody = event.toByteArray(StandardCharsets.UTF_8),
+                ),
+                LogLevel.DEBUG,
+            )
+
+        client.execute(simpleGetRequest(), async).body().readBytes()
+
+        assertThat(stderrOutput())
+            .doesNotContain("synthetic-marker")
+            .contains("<-- END HTTP (${event.length}-byte body)")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun errorLevel_namesAFailureWithoutItsMessage(async: Boolean) {
+        val error =
+            IOException(
+                "synthetic-marker-message",
+                IllegalArgumentException("synthetic-marker-cause"),
+            )
+        val client = loggingClient(failingHttpClient(error), LogLevel.ERROR)
+
+        assertThatThrownBy { client.execute(simpleGetRequest(), async) }
+
+        assertThat(stderrOutput())
+            .isEqualTo(
+                """
+                |--> GET https://api.example.com/v1/resources
+                |<-- !! IOException: IllegalArgumentException (0s)
+                |"""
+                    .trimMargin()
+            )
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
     fun errorLevel_logsRequestFailure(async: Boolean) {
         val clock =
             clockFrom(
@@ -672,7 +661,7 @@ internal class LoggingHttpClientTest {
             .isEqualTo(
                 """
                 |--> GET https://api.example.com/v1/resources
-                |<-- !! IOException: Connection refused (1s 234ms)
+                |<-- !! IOException (1s 234ms)
                 |"""
                     .trimMargin()
             )
@@ -709,7 +698,7 @@ internal class LoggingHttpClientTest {
                 |--> GET https://api.example.com/v1/resources
                 |--> END GET
                 |
-                |<-- !! IOException: Connection refused (0s)
+                |<-- !! IOException (0s)
                 |"""
                     .trimMargin()
             )
