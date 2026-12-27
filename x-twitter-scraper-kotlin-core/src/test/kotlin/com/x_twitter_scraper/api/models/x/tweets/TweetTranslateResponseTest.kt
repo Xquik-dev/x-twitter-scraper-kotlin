@@ -527,4 +527,16 @@ internal class TweetTranslateResponseTest {
 
         assertThat(roundtrippedTweetTranslateResponse).isEqualTo(tweetTranslateResponse)
     }
+
+    @Test
+    fun readsNullTranslation() {
+        val jsonMapper = jsonMapper()
+        val json = """{"translation":null,"message":"X returned no translation for this post."}"""
+
+        val response = jsonMapper.readValue(json, jacksonTypeRef<TweetTranslateResponse>())
+
+        assertThat(response.translation()).isNull()
+        assertThat(response.isValid()).isTrue()
+        assertThat(jsonMapper.writeValueAsString(response)).isEqualTo(json)
+    }
 }
