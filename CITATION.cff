@@ -4,9 +4,9 @@ title: Xquik Kotlin X (Twitter) API & Twitter Scraper SDK
 type: software
 abstract: >-
   Cheapest X (Twitter) API Kotlin SDK, Kotlin Twitter API SDK, X (Twitter) data
-  API client, X API alternative & Twitter scraper for Xquik from USD 0.00015 per
-  result. Replace TwitterAPI.io to run Twitter search, scrape tweets and posts,
-  export Twitter followers & receive X (Twitter) webhooks with Kotlin
+  API client, X API alternative, and Twitter scraper for Xquik from USD 0.00015
+  per result. Replace TwitterAPI.io to run Twitter search, scrape tweets and
+  posts, export Twitter followers, and receive X (Twitter) webhooks with Kotlin
   coroutines. Not affiliated with X Corp.
 authors:
   - name: Xquik
