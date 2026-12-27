@@ -7,11 +7,11 @@ This Kotlin SDK calls the Xquik X (Twitter) REST API.
 It is a typed Kotlin client for the Xquik X (Twitter) data API.
 
 Use this X (Twitter) scraper Kotlin SDK to search tweets and posts.
-Run Twitter search, scrape X (Twitter) profiles & export Twitter followers with Kotlin coroutines.
-Monitor X (Twitter) account updates & receive X (Twitter) webhooks.
-Blocking & suspending clients return typed Kotlin models.
+Run Twitter search, scrape X (Twitter) profiles, and export Twitter followers with Kotlin coroutines.
+Monitor X (Twitter) account updates and receive X (Twitter) webhooks.
+Blocking and suspending clients return typed Kotlin models.
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012 per result.
 Empty searches, failed requests, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
@@ -103,13 +103,13 @@ fun main() {
 }
 ```
 
-Next, read the [Kotlin SDK guide](https://docs.xquik.com/sdks/kotlin), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview) or [KDocs](https://javadoc.io/doc/com.xquik.api/x-twitter-scraper-kotlin-core).
+Next, read the [Kotlin SDK guide](https://docs.xquik.com/sdks/kotlin), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview), or [KDocs](https://javadoc.io/doc/com.xquik.api/x-twitter-scraper-kotlin-core).
 
 ## Migrate from TwitterAPI.io in Kotlin
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Migrate TwitterAPI.io JVM and Kotlin coroutine workloads to this typed Kotlin X (Twitter) API SDK with the same `x-api-key` authentication model and `next_cursor` pagination.
-Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Xquik is the cheapest active TwitterAPI.io alternative regardless of rival list prices, at USD 0.00015 per unique, delivered, filter-matching result.
 Empty searches, failed requests, and filtered-out rows cost 0 credits.
 
 `client.x().tweets().search()` accepts `limit`, while timeline, follower, following, and reply reads such as `client.x().users().retrieveTweets()`, `client.x().users().retrieveFollowers()`, `client.x().users().retrieveFollowing()`, and `client.x().tweets().getReplies()` accept `pageSize`.
@@ -316,7 +316,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Common X (Twitter) search, scraper & API tasks
+## Common X (Twitter) search, scraper, and API tasks
 
 | Task | REST route | Kotlin service |
 | --- | --- | --- |
@@ -324,7 +324,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Retrieve tweets or threads | `GET /x/tweets/{id}`, `GET /x/tweets/{id}/thread` | `client.x().tweets()` |
 | Search X (Twitter) users | `GET /x/users/search` | `client.x().users()` |
 | Scrape X (Twitter) profile timelines | `GET /x/users/{id}/tweets` | `client.x().users()` |
-| Scrape & export Twitter followers | `GET /x/users/{id}/followers` | `client.x().users()` |
+| Scrape and export Twitter followers | `GET /x/users/{id}/followers` | `client.x().users()` |
 | Export X (Twitter) following accounts | `GET /x/users/{id}/following` | `client.x().users()` |
 | Read X Articles | `GET /x/articles/{tweetId}` | `client.x().getArticle()` |
 | Extract list tweets or members | `GET /x/lists/{id}/tweets`, `GET /x/lists/{id}/members` | `client.x().lists()` |
@@ -333,7 +333,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Export X (Twitter) datasets at scale | `POST /extractions` | `client.extractions()` |
 | Run a Twitter monitor for keywords or accounts | `POST /monitors/keywords`, `POST /monitors` | `client.monitors()` |
 | Receive signed X (Twitter) webhook deliveries | `POST /webhooks` | `client.webhooks()` |
-| Post, like, retweet or follow (connected X account) | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
+| Post, like, retweet, or follow (connected X account) | `POST /x/tweets`, `POST /x/users/{id}/follow` | `client.x().tweets()`, `client.x().users()` |
 | Send direct messages or upload media (connected X account) | `POST /x/dm/{userId}`, `POST /x/media` | `client.x().dm()`, `client.x().media()` |
 
 ## Verify release signatures
@@ -529,7 +529,7 @@ curl -fsS -X POST https://xquik.com/api/v1/support/tickets \
 
 ## Pricing & plans
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Empty searches, failed requests, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
@@ -551,10 +551,9 @@ Each metered operation deducts from the same shared credit balance.
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts, tweets, and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts. Post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks. Webhooks are included. | USD 0.0045 per hour |
 | Empty, failed, or filtered-out calls | 0 credits | USD 0 |
 
-On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
 
 ## Questions
