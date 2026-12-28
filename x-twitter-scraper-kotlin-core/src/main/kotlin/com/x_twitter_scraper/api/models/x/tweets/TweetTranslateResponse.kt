@@ -23,6 +23,7 @@ class TweetTranslateResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val translation: JsonField<Translation>,
+    private val message: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -30,18 +31,23 @@ private constructor(
     private constructor(
         @JsonProperty("translation")
         @ExcludeMissing
-        translation: JsonField<Translation> = JsonMissing.of()
-    ) : this(translation, mutableMapOf())
+        translation: JsonField<Translation> = JsonMissing.of(),
+        @JsonProperty("message") @ExcludeMissing message: JsonField<String> = JsonMissing.of(),
+    ) : this(translation, message, mutableMapOf())
 
     /**
-     * Holds X's translation of 1 tweet into the requested language. `entities` holds the links,
-     * mentions, and tags with their offsets in the translated text, and is empty when the text has
-     * none.
+     * Null when X has no translation for the post or it is already in the requested language.
      *
-     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null.
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
-    fun translation(): Translation = translation.getRequired("translation")
+    fun translation(): Translation? = translation.getNullable("translation")
+
+    /**
+     * Explains why this post returned a null translation.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun message(): String? = message.getNullable("message")
 
     /**
      * Returns the raw JSON value of [translation].
@@ -51,6 +57,13 @@ private constructor(
     @JsonProperty("translation")
     @ExcludeMissing
     fun _translation(): JsonField<Translation> = translation
+
+    /**
+     * Returns the raw JSON value of [message].
+     *
+     * Unlike [message], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("message") @ExcludeMissing fun _message(): JsonField<String> = message
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -81,24 +94,30 @@ private constructor(
     class Builder internal constructor() {
 
         private var translation: JsonField<Translation>? = null
+        private var message: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(tweetTranslateResponse: TweetTranslateResponse) = apply {
             translation = tweetTranslateResponse.translation
+            message = tweetTranslateResponse.message
             additionalProperties = tweetTranslateResponse.additionalProperties.toMutableMap()
         }
 
         /**
-         * Holds X's translation of 1 tweet into the requested language. `entities` holds the links,
-         * mentions, and tags with their offsets in the translated text, and is empty when the text
-         * has none.
+         * Null when X has no translation for the post or it is already in the requested language.
          */
-        fun translation(translation: Translation) = translation(JsonField.of(translation))
+        fun translation(translation: Translation?) = translation(JsonField.ofNullable(translation))
 
         /** Sets [Builder.translation] to an arbitrary JSON value. */
         fun translation(translation: JsonField<Translation>) = apply {
             this.translation = translation
         }
+
+        /** Explains why this post returned a null translation. */
+        fun message(message: String) = message(JsonField.of(message))
+
+        /** Sets [Builder.message] to an arbitrary JSON value. */
+        fun message(message: JsonField<String>) = apply { this.message = message }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -134,6 +153,7 @@ private constructor(
         fun build(): TweetTranslateResponse =
             TweetTranslateResponse(
                 checkRequired("translation", translation),
+                message,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -153,7 +173,8 @@ private constructor(
             return@apply
         }
 
-        translation().validate()
+        translation()?.validate()
+        message()
         validated = true
     }
 
@@ -165,7 +186,8 @@ private constructor(
             false
         }
 
-    internal fun validity(): Int = (translation.asKnown()?.validity() ?: 0)
+    internal fun validity(): Int =
+        (translation.asKnown()?.validity() ?: 0) + (if (message.asKnown() == null) 0 else 1)
 
     /**
      * Holds X's translation of 1 tweet into the requested language. `entities` holds the links,
@@ -4625,15 +4647,16 @@ private constructor(
 
         return other is TweetTranslateResponse &&
             translation == other.translation &&
+            message == other.message &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(translation, additionalProperties)
+        Objects.hash(translation, message, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TweetTranslateResponse{translation=$translation, additionalProperties=$additionalProperties}"
+        "TweetTranslateResponse{translation=$translation, message=$message, additionalProperties=$additionalProperties}"
 }

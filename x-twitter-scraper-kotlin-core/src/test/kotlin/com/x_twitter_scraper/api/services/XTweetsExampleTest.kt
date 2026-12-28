@@ -327,22 +327,22 @@ internal class XTweetsExampleTest {
                 .withQueryParam("language", equalTo("tr")),
         )
         responses.forEach { response ->
-            assertThat(response.translation().entities().urls()!!).hasSize(1)
-            assertThat(response.translation().entities().urls()!![0].displayUrl())
+            val translation = response.translation()!!
+            assertThat(translation.entities().urls()!!).hasSize(1)
+            assertThat(translation.entities().urls()!![0].displayUrl())
                 .isEqualTo("go.nasa.gov/3VcvAQn")
-            assertThat(response.translation().entities().urls()!![0].expandedUrl())
+            assertThat(translation.entities().urls()!![0].expandedUrl())
                 .isEqualTo("https://go.nasa.gov/3VcvAQn")
-            assertThat(response.translation().entities().urls()!![0].indices()!!)
-                .containsExactly(49L, 72L)
-            assertThat(response.translation().entities().urls()!![0].url())
+            assertThat(translation.entities().urls()!![0].indices()!!).containsExactly(49L, 72L)
+            assertThat(translation.entities().urls()!![0].url())
                 .isEqualTo("https://t.co/Xe1nm2pkSX")
-            assertThat(response.translation().language()).isEqualTo("tr")
-            assertThat(response.translation().text())
+            assertThat(translation.language()).isEqualTo("tr")
+            assertThat(translation.text())
                 .isEqualTo(
                     "Artemis Anlaşmaları’na Hoş Geldiniz, Hırvatistan https://t.co/Xe1nm2pkSX"
                 )
-            assertThat(response.translation().tweetId()).isEqualTo("2102882545427714266")
-            assertThat(response.translation().sourceLanguage()).isEqualTo("en")
+            assertThat(translation.tweetId()).isEqualTo("2102882545427714266")
+            assertThat(translation.sourceLanguage()).isEqualTo("en")
         }
     }
 
