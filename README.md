@@ -34,7 +34,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 p
 Add the Gradle dependency from [Maven Central](https://central.sonatype.com/artifact/com.xquik.api/x-twitter-scraper-kotlin).
 
 ```kotlin
-implementation("com.xquik.api:x-twitter-scraper-kotlin:0.9.3")
+implementation("com.xquik.api:x-twitter-scraper-kotlin:0.10.0")
 ```
 
 Or add the Maven dependency.
@@ -43,15 +43,14 @@ Or add the Maven dependency.
 <dependency>
   <groupId>com.xquik.api</groupId>
   <artifactId>x-twitter-scraper-kotlin</artifactId>
-  <version>0.9.3</version>
+  <version>0.10.0</version>
 </dependency>
 ```
 
 ### Pin `jackson-bom` 2.22.3
 
-Version 0.9.3 depends on Jackson 2.22.1.
-Jackson 2.22.1 has [7 known advisories](https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core), including 5 high.
-Jackson 2.22.3 fixes all 7. Import its BOM to use it. Your code stays the same.
+Version 0.10.0 depends on Jackson 2.22.3.
+If another dependency pulls an older Jackson module, import the BOM to keep every module on 2.22.3. Your code stays the same.
 
 ```kotlin
 implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.3"))
@@ -341,7 +340,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 Every Maven Central file has a detached OpenPGP signature. Run these commands to verify the artifact.
 
 ```sh
-version=0.9.3
+version=0.10.0
 artifact="x-twitter-scraper-kotlin-$version.jar"
 base="https://repo.maven.apache.org/maven2/com/xquik/api/x-twitter-scraper-kotlin/$version"
 curl --fail --location --remote-name "$base/$artifact"
@@ -405,7 +404,7 @@ suspend fun main() {
 
 ## Limit the wait for top posts
 
-In the next release, set the page budget in milliseconds. Use `0L` for an immediate answer. The API can return a partial page. Pass its next cursor to the next call.
+Set the page budget in milliseconds. Use `0L` for an immediate answer. The API can return a partial page. Pass its next cursor to the next call.
 
 ```kotlin
 import com.x_twitter_scraper.api.models.x.tweets.TweetListTopParams
