@@ -1,17 +1,12 @@
 # Changelog
 
-## Unreleased
-
-- Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. A line break or another character rejected by HTTP headers inside the value throws `IllegalStateException` from `build()`, before any request is sent.
-- HTTP logs now emit metadata including method, path, query parameter names, status, duration, header names, and body size without bodies, show values for a fixed header list while masking other header and query values as `██` alongside `redactedHeaders`, and log error types without changing thrown exceptions.
-- Path parameters that are empty, `.`, or `..` now throw `XTwitterScraperInvalidDataException` before a request is sent.
-
-## 0.10.0 (2026-12-22)
+## 0.10.0 (2026-12-28)
 
 [Full changelog from v0.9.3 to v0.10.0](https://github.com/Xquik-dev/x-twitter-scraper-kotlin/compare/v0.9.3...v0.10.0)
 
 ### Breaking changes
 
+* `TweetTranslateResponse.translation()` now returns `Translation?` instead of `Translation`. X (Twitter) returns HTTP 200 with a null `translation` and an optional `message` when a post or tweet has no translation or is already in the requested language. The nullable return type is source breaking for callers on unreleased `main`, so update code that calls `translation()` to handle `null`. Version `0.9.3` did not include `x().tweets().translate()`.
 * `Draft.builder()` requires `updatedAt`, which the API always sends. Code that builds a draft by hand must set it.
 * `AccountConnectionAttemptRetrieveResponse.RequiresEmailCode.builder()`, `AccountCreateResponse.XAccountConnectionChallenge.builder()`, and `AccountReauthResponse.XAccountConnectionChallenge.builder()` require `challengeId`, which the API always sends. Code that builds an email challenge variant by hand must set it.
 * `UserRetrieveBatchResponse.builder()` requires `notFoundIds` and `suspendedIds`, and `UserRetrieveBatchTweetsResponse.builder()` requires those and `protectedIds`, which the API always sends. Code that builds either response by hand must set them.
@@ -34,6 +29,8 @@
 
 ### Features
 
+* `TweetTranslateResponse` adds `message()` to read the optional `String?` reason when a post or tweet returns a null `translation`. `TweetTranslateResponse.Builder` adds `message()` and accepts `null` in `translation()`. `TweetTranslateResponse.validate()` accepts a null `translation` without throwing `XTwitterScraperInvalidDataException`.
+* `Error.InnerError.LegacyErrorCode` and `Error.InnerError.StructuredError.Code` add `X_VIDEO_TOO_LONG` for the `x_video_too_long` API error code.
 * `Community.MembersFacepile.CommunityMemberPreview` reads `username()`, the optional X (Twitter) username that X sends on community member previews.
 * `webhooks().replay()` replays webhook deliveries for a time window, status, or event type filter and returns the `queued()` delivery count in `WebhookReplayResponse`.
 * `PaginatedTweets` reads `failedIds()` and `unprocessedIds()` on batch tweet lookups through `x().tweets().list()`. Failed posts stay separate from IDs skipped because credits ran out.
@@ -131,6 +128,9 @@
 
 ### Bug fixes
 
+* Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. An inner line break or another character rejected by HTTP headers throws `IllegalStateException` from `build()` before any request is sent.
+* HTTP logs now emit request and response metadata without bodies, including method, path, query parameter names, status, duration, header names, and body size. Logs show values only for a fixed header list and mask other header and query values as `██` alongside `redactedHeaders`. Error logs record error types without changing thrown exceptions.
+* Path parameters that are empty, `.`, or `..` now throw `XTwitterScraperInvalidDataException` before a request is sent.
 * `Community.MembersFacepile` now deserializes a member preview that carries `username` as `CommunityMemberPreview` instead of an invalid `UserProfile`. Both `isCommunityMemberPreview()` and `validate()` succeed on live community responses.
 * A repeated email challenge in `AccountConnectionChallengeSubmitResponse` now validates without connected account details.
 * A streamed response's `asSequence()` keeps the response open while a reader iterates it, so a garbage collection mid-read no longer closes the stream before its last event. An unread stream still closes after garbage collection.
