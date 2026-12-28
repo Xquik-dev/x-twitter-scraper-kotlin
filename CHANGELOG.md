@@ -18,6 +18,7 @@
 * `AccountBulkRetryParams._body()` returns `AccountBulkRetryParams.Body?` instead of `Map<String, JsonValue>?`. Code that calls `_body()` must change, and compiled callers must rebuild.
 * `UserRetrieveInsightsResponse.Insights.builder()` requires `medianViews`, which the API always sends. Code that builds it by hand must set it.
 * `FootballScheduleGame.builder()` requires `rankings`, which the API always sends. Code that builds a game by hand must set it.
+* 22 client and service interfaces, or 44 counting their `WithRawResponse` variants, gain new abstract methods. Hand-written implementations, such as test doubles, must implement the new methods, while callers that only invoke the SDK are not affected.
 
 ### Security
 
@@ -145,7 +146,7 @@
 
 * `MediaUploadParams.url()`, `ProfileUpdateAvatarParams.url()` and `ProfileUpdateBannerParams.url()` now return `String?` instead of `String`. Their builders no longer require `url` and accept exactly one URL or file.
 * Media uploads now reject `isLongVideo` without a file.
-* `XAccount` and `XAccountDetail` drop a timestamp field the API stopped returning.
+* `XAccount` and `XAccountDetail` replace a retired connection timestamp field with `connectedAt()`. Update code that read or set the removed timestamp field to use `connectedAt`.
 * `accepted-field-differences.json` records the fields, required flags and values kept for existing callers.
 
 ### Documentation
