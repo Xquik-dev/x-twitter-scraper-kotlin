@@ -439,7 +439,7 @@ private constructor(
         fun eventsIncluded(): Boolean = eventsIncluded.getRequired("eventsIncluded")
 
         /**
-         * Active monitors check every 1 second.
+         * Planned seconds between checks of an account monitor. A check can take longer.
          *
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or
          *   is unexpectedly missing or null.
@@ -625,7 +625,7 @@ private constructor(
                 this.eventsIncluded = eventsIncluded
             }
 
-            /** Active monitors check every 1 second. */
+            /** Planned seconds between checks of an account monitor. A check can take longer. */
             fun instantCheckIntervalSeconds(instantCheckIntervalSeconds: Long) =
                 instantCheckIntervalSeconds(JsonField.of(instantCheckIntervalSeconds))
 

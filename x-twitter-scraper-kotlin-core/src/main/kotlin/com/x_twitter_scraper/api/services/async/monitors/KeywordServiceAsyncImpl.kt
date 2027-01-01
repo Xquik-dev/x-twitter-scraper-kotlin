@@ -29,7 +29,7 @@ import com.x_twitter_scraper.api.models.monitors.keywords.KeywordRetrieveRespons
 import com.x_twitter_scraper.api.models.monitors.keywords.KeywordUpdateParams
 import com.x_twitter_scraper.api.models.monitors.keywords.KeywordUpdateResponse
 
-/** X account monitoring with 1-second checks */
+/** X account, keyword and post monitoring */
 class KeywordServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     KeywordServiceAsync {
 

@@ -69,7 +69,7 @@ interface XTwitterScraperClientAsync {
     /** AI tweet composition, drafts, writing styles, and radar */
     fun radar(): RadarServiceAsync
 
-    /** X account monitoring with 1-second checks */
+    /** X account, keyword and post monitoring */
     fun monitors(): MonitorServiceAsync
 
     /** Activity events from monitored accounts */
@@ -136,7 +136,7 @@ interface XTwitterScraperClientAsync {
         /** AI tweet composition, drafts, writing styles, and radar */
         fun radar(): RadarServiceAsync.WithRawResponse
 
-        /** X account monitoring with 1-second checks */
+        /** X account, keyword and post monitoring */
         fun monitors(): MonitorServiceAsync.WithRawResponse
 
         /** Activity events from monitored accounts */
