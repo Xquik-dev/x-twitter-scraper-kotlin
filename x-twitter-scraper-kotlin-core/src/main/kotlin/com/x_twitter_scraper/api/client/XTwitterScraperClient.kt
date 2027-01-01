@@ -69,7 +69,7 @@ interface XTwitterScraperClient {
     /** AI tweet composition, drafts, writing styles, and radar */
     fun radar(): RadarService
 
-    /** X account monitoring with 1-second checks */
+    /** X account, keyword and post monitoring */
     fun monitors(): MonitorService
 
     /** Activity events from monitored accounts */
@@ -135,7 +135,7 @@ interface XTwitterScraperClient {
         /** AI tweet composition, drafts, writing styles, and radar */
         fun radar(): RadarService.WithRawResponse
 
-        /** X account monitoring with 1-second checks */
+        /** X account, keyword and post monitoring */
         fun monitors(): MonitorService.WithRawResponse
 
         /** Activity events from monitored accounts */

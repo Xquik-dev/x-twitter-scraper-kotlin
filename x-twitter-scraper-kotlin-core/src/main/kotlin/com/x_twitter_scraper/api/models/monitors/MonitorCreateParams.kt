@@ -24,9 +24,9 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * Creates an account monitor. Monitors are unlimited. Active monitors check every 1 second and cost
- * 40 credits per hour. Events and webhook deliveries are included. Creation requires available
- * credits for the first hourly charge and username lookup.
+ * Creates an account monitor. Monitors are unlimited. Active monitors cost 40 credits per hour.
+ * Events and webhook deliveries are included. Creation requires available credits for the first
+ * hourly charge and username lookup.
  */
 class MonitorCreateParams
 private constructor(

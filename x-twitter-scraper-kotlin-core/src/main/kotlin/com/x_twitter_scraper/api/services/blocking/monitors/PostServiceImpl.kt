@@ -29,7 +29,7 @@ import com.x_twitter_scraper.api.models.monitors.posts.PostRetrieveMetricsParams
 import com.x_twitter_scraper.api.models.monitors.posts.PostRetrieveParams
 import com.x_twitter_scraper.api.models.monitors.posts.PostUpdateParams
 
-/** X account monitoring with 1-second checks */
+/** X account, keyword and post monitoring */
 class PostServiceImpl internal constructor(private val clientOptions: ClientOptions) : PostService {
 
     private val withRawResponse: PostService.WithRawResponse by lazy {

@@ -34,7 +34,7 @@ import com.x_twitter_scraper.api.services.async.monitors.KeywordServiceAsyncImpl
 import com.x_twitter_scraper.api.services.async.monitors.PostServiceAsync
 import com.x_twitter_scraper.api.services.async.monitors.PostServiceAsyncImpl
 
-/** X account monitoring with 1-second checks */
+/** X account, keyword and post monitoring */
 class MonitorServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     MonitorServiceAsync {
 
@@ -51,10 +51,10 @@ class MonitorServiceAsyncImpl internal constructor(private val clientOptions: Cl
     override fun withOptions(modifier: (ClientOptions.Builder) -> Unit): MonitorServiceAsync =
         MonitorServiceAsyncImpl(clientOptions.toBuilder().apply(modifier).build())
 
-    /** X account monitoring with 1-second checks */
+    /** X account, keyword and post monitoring */
     override fun keywords(): KeywordServiceAsync = keywords
 
-    /** X account monitoring with 1-second checks */
+    /** X account, keyword and post monitoring */
     override fun posts(): PostServiceAsync = posts
 
     override suspend fun create(
@@ -108,10 +108,10 @@ class MonitorServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 clientOptions.toBuilder().apply(modifier).build()
             )
 
-        /** X account monitoring with 1-second checks */
+        /** X account, keyword and post monitoring */
         override fun keywords(): KeywordServiceAsync.WithRawResponse = keywords
 
-        /** X account monitoring with 1-second checks */
+        /** X account, keyword and post monitoring */
         override fun posts(): PostServiceAsync.WithRawResponse = posts
 
         private val createHandler: Handler<MonitorCreateResponse> =

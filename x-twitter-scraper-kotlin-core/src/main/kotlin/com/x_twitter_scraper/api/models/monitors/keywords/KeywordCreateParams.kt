@@ -24,9 +24,9 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * Creates a keyword monitor. Keyword monitors are unlimited. Active monitors check every 1 second
- * and cost 60 credits per hour. Events and webhook deliveries are included. Creation requires
- * available credits for the first hourly charge.
+ * Creates a keyword monitor. Keyword monitors are unlimited. X limits search, so a keyword monitor
+ * can take an hour or more between checks. Active monitors cost 60 credits per hour. Events and
+ * webhook deliveries are included. Creation requires available credits for the first hourly charge.
  */
 class KeywordCreateParams
 private constructor(
