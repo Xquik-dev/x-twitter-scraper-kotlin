@@ -285,15 +285,16 @@ For Claude Code, add this configuration to `.mcp.json`, then run `claude mcp log
 }
 ```
 
-For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
-Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
+Codex CLI 0.147.0 or later connects to `https://xquik.com/mcp` with OAuth 2.1.
 
 ```sh
-export XQUIK_API_KEY="xq_your_api_key_here"
-codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+codex mcp add xquik --url https://xquik.com/mcp
+codex mcp login xquik
 ```
 
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`).
+For headless setups or Codex CLI builds older than 0.147.0, export `XQUIK_API_KEY` and pass `--bearer-token-env-var XQUIK_API_KEY` to `codex mcp add`.
+
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor, Windsurf, and Codex CLI setup (OAuth 2.1 or `XQUIK_API_KEY`).
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
 AI agents can file bugs or feature requests through MCP or `client.support().tickets().create()` (`POST /api/v1/support/tickets`).
