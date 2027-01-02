@@ -85,18 +85,19 @@ internal class ClientOptionsTest {
             }
 
         val clientOptions =
-            ClientOptions.builder()
-                .httpClient(recordingClient)
-                .apiKey("My API Key")
-                .build()
+            ClientOptions.builder().httpClient(recordingClient).apiKey("My API Key").build()
 
-        clientOptions.httpClient.execute(
-            HttpRequest.builder()
-                .method(HttpMethod.GET)
-                .baseUrl("https://api.example.test/v1")
-                .addPathSegment("account")
-                .build()
-        )
+        val safeMethods =
+            listOf(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS, HttpMethod.TRACE)
+        for (method in safeMethods) {
+            clientOptions.httpClient.execute(
+                HttpRequest.builder()
+                    .method(method)
+                    .baseUrl("https://api.example.test/v1")
+                    .addPathSegment("account")
+                    .build()
+            )
+        }
         clientOptions.httpClient.execute(
             HttpRequest.builder()
                 .method(HttpMethod.POST)
@@ -105,9 +106,11 @@ internal class ClientOptionsTest {
                 .build()
         )
 
-        assertThat(captured[0].headers.values("Idempotency-Key")).isEmpty()
-        assertThat(captured[1].headers.values("Idempotency-Key")).hasSize(1)
-        assertThat(captured[1].headers.values("Idempotency-Key")[0])
+        for (index in 0..3) {
+            assertThat(captured[index].headers.values("Idempotency-Key")).isEmpty()
+        }
+        assertThat(captured[4].headers.values("Idempotency-Key")).hasSize(1)
+        assertThat(captured[4].headers.values("Idempotency-Key")[0])
             .matches("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
     }
 }

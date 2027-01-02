@@ -178,15 +178,11 @@ internal class RetryingHttpClientTest {
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun execute_withIdempotencyHeader_omitsSafeMethodsAndPreservesCallerHeader(async: Boolean) {
+        val uuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         stubFor(get(urlPathEqualTo("/read")).willReturn(ok()))
         stubFor(
             delete(urlPathEqualTo("/item"))
-                .withHeader(
-                    "Idempotency-Key",
-                    matching(
-                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-                    ),
-                )
+                .withHeader("Idempotency-Key", matching(uuidV4))
                 .willReturn(ok())
         )
         stubFor(
@@ -233,6 +229,8 @@ internal class RetryingHttpClientTest {
         assertThat(getResp.statusCode()).isEqualTo(200)
         assertThat(deleteResp.statusCode()).isEqualTo(200)
         assertThat(postResp.statusCode()).isEqualTo(200)
+        getResp.close()
+        deleteResp.close()
         verify(1, getRequestedFor(urlPathEqualTo("/read")).withoutHeader("Idempotency-Key"))
         verify(1, deleteRequestedFor(urlPathEqualTo("/item")))
         verify(1, postRequestedFor(urlPathEqualTo("/explicit")))
