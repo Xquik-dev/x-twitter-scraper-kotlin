@@ -121,14 +121,19 @@ jq -r \
         | $item | to_entries[] | select(.key as $key | operation_methods | index($key) != null)
         | ((.value.servers // $item.servers // $root_servers)[0].url // "" | url_path) as $server
         | "\(.key | ascii_upcase) \($server)\($path)" as $operation
-        | {operation: $operation, shape: ($operation | path_shape), id: .value.operationId}] as $api
+        | {
+            operation: $operation,
+            shape: ($operation | path_shape),
+            id: .value.operationId,
+            spec_excluded: ((.value["x-sdk-exclusion-reason"] | type == "string") and (.value["x-sdk-exclusion-reason"] | test("\\S")))
+          }] as $api
     | ($api | map(.shape) | INDEX(.)) as $api_shapes
     | [$exclusions[0][].operations[]] as $excluded
     | ($excluded | map(path_shape) | INDEX(.)) as $excluded_shapes
     | [$referenced_paths[] | "The API spec path \(.) uses $ref, which this check cannot read."] as $unread
     | ([($blocking - $async)[] | "\(.) is in the blocking client but not in the async client."]
         + [($async - $blocking)[] | "\(.) is in the async client but not in the blocking client."]) as $gaps
-    | [$api | sort_by(.operation)[] | select($sdk[.shape] == null and $excluded_shapes[.shape] == null)
+    | [$api | sort_by(.operation)[] | select($sdk[.shape] == null and $excluded_shapes[.shape] == null and (.spec_excluded | not))
         | "\(.operation)\(if .id then " (\(.id))" else "" end) is in the API but not in the SDK."] as $missing
     | [$excluded | sort[] | select($api_shapes[path_shape] == null)
         | "\($exclusions_name) lists \(.), which the API no longer has. Remove it."] as $gone
@@ -136,9 +141,16 @@ jq -r \
         | "\($exclusions_name) lists \(.), which the SDK already implements. Remove it."] as $implemented
     | ($unread + $gaps + $missing + $gone + $implemented) as $failures
     | ($api | map(select($sdk[.shape] != null)) | length) as $covered
+    | ($excluded | length) as $listed
+    | ($api | map(select($sdk[.shape] == null and $excluded_shapes[.shape] == null and .spec_excluded)) | length) as $spec_excluded
     | if ($failures | length) == 0 then
         "The SDK covers \($covered) of \($api | length) API operations"
-        + (if $covered < ($api | length) then ", and \($exclusions_name) lists the other \(($api | length) - $covered)" else "" end)
+        + (if $spec_excluded > 0 then
+            (if $listed > 0 then ", \($exclusions_name) lists \($listed)" else "" end)
+            + ", and the spec excludes \($spec_excluded)"
+          elif $listed > 0 then ", and \($exclusions_name) lists the other \($listed)"
+          else ""
+          end)
         + "."
       else
         $failures
