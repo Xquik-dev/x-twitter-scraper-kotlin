@@ -4,7 +4,12 @@
 
 package com.x_twitter_scraper.api.core.http
 
+import com.github.tomakehurst.wiremock.client.WireMock.delete
+import com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
+import com.github.tomakehurst.wiremock.client.WireMock.findAll
+import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.matching
 import com.github.tomakehurst.wiremock.client.WireMock.ok
 import com.github.tomakehurst.wiremock.client.WireMock.post
@@ -127,9 +132,20 @@ internal class RetryingHttpClientTest {
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun execute_withIdempotencyHeader(async: Boolean) {
+        val uuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         stubFor(
             post(urlPathEqualTo("/something"))
-                .withHeader("X-Some-Header", matching("xquik-kotlin-retry-.+"))
+                .withHeader("X-Some-Header", matching(uuidV4))
+                .inScenario("idempotency-retry")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(serviceUnavailable().withHeader("Retry-After-Ms", "1"))
+                .willSetStateTo("Retried")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .withHeader("X-Some-Header", matching(uuidV4))
+                .inScenario("idempotency-retry")
+                .whenScenarioStateIs("Retried")
                 .willReturn(ok())
         )
         val sleeper = RecordingSleeper()
@@ -150,8 +166,74 @@ internal class RetryingHttpClientTest {
             )
 
         assertThat(response.statusCode()).isEqualTo(200)
-        verify(1, postRequestedFor(urlPathEqualTo("/something")))
-        assertThat(sleeper.durations).isEmpty()
+        verify(2, postRequestedFor(urlPathEqualTo("/something")))
+        val requests = findAll(postRequestedFor(urlPathEqualTo("/something")))
+        val firstKey = requests[0].getHeader("X-Some-Header")
+        val secondKey = requests[1].getHeader("X-Some-Header")
+        assertThat(firstKey).matches(uuidV4)
+        assertThat(secondKey).isEqualTo(firstKey)
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_withIdempotencyHeader_omitsSafeMethodsAndPreservesCallerHeader(async: Boolean) {
+        val uuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        stubFor(get(urlPathEqualTo("/read")).willReturn(ok()))
+        stubFor(
+            delete(urlPathEqualTo("/item"))
+                .withHeader("Idempotency-Key", matching(uuidV4))
+                .willReturn(ok())
+        )
+        stubFor(
+            post(urlPathEqualTo("/explicit"))
+                .withHeader("Idempotency-Key", equalTo("caller-key-1"))
+                .willReturn(ok())
+        )
+        val sleeper = RecordingSleeper()
+        val retryingClient =
+            retryingHttpClientBuilder(sleeper)
+                .maxRetries(2)
+                .idempotencyHeader("Idempotency-Key")
+                .build()
+
+        val getResp =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("read")
+                    .build(),
+                async,
+            )
+        val deleteResp =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("item")
+                    .build(),
+                async,
+            )
+        val postResp =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("explicit")
+                    .putHeader("idempotency-key", "caller-key-1")
+                    .build(),
+                async,
+            )
+
+        assertThat(getResp.statusCode()).isEqualTo(200)
+        assertThat(deleteResp.statusCode()).isEqualTo(200)
+        assertThat(postResp.statusCode()).isEqualTo(200)
+        getResp.close()
+        deleteResp.close()
+        verify(1, getRequestedFor(urlPathEqualTo("/read")).withoutHeader("Idempotency-Key"))
+        verify(1, deleteRequestedFor(urlPathEqualTo("/item")))
+        verify(1, postRequestedFor(urlPathEqualTo("/explicit")))
         assertNoResponseLeaks()
     }
 
