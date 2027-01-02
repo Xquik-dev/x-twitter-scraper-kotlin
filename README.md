@@ -15,7 +15,7 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of 
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012 per result.
 Empty searches, failed requests, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
-Public reads need no X developer account and no connected X account.
+Reads need no X developer account and no connected X account.
 Posting and other writes need a connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -188,7 +188,7 @@ Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twi
 ### Prepaid guest wallets
 
 Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund USD 10 to USD 250 with no signup or Xquik account.
-A guest wallet covers eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
+A guest wallet covers eligible reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
 Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
 
 Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` before calling `POST /api/v1/guest-wallets`.
@@ -295,7 +295,7 @@ codex mcp login xquik
 For headless setups or Codex CLI builds older than 0.147.0, export `XQUIK_API_KEY` and pass `--bearer-token-env-var XQUIK_API_KEY` to `codex mcp add`.
 
 Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor, Windsurf, and Codex CLI setup (OAuth 2.1 or `XQUIK_API_KEY`).
-Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
 AI agents can file bugs or feature requests through MCP or `client.support().tickets().create()` (`POST /api/v1/support/tickets`).
 See [Create a support ticket](#create-a-support-ticket).
@@ -561,7 +561,7 @@ Compare X (Twitter) API cost in the [X (Twitter) API pricing guide](https://docs
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key or a prepaid guest wallet.
+No. Reads need only an Xquik API key or a prepaid guest wallet.
 Posting and other writes need a connected X account.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
