@@ -201,6 +201,100 @@ GET /api/v1/x/trends/locations is in the API but not in the SDK.
 $missing_next_step" "$run_stderr" "stderr"
 }
 
+test_a_spec_exclusion_reason_skips_an_unlisted_operation() {
+    prepare_coverage
+    write_spec <<'EOF'
+{
+  "servers": [{"url": "https://xquik.com"}],
+  "paths": {
+    "/api/v1/x/tweets/{id}": {"get": {}},
+    "/api/v1/x/tweets/{id}/like": {"post": {}},
+    "/api/v1/account": {"get": {}},
+    "/api/v1/api-keys": {"get": {"operationId": "listApiKeys", "x-sdk-exclusion-reason": "Needs a dashboard sign-in cookie."}},
+    "/ask": {"get": {}, "post": {}}
+  }
+}
+EOF
+
+    run_in_repo scripts/api-coverage
+
+    assert_equal "" "$run_stderr" "stderr"
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "The SDK covers 3 of 6 API operations, excluded-operations.json lists 2, and the spec excludes 1." \
+        "$run_stdout" "stdout"
+}
+
+test_a_spec_exclusion_reason_with_no_listed_exclusions_omits_the_file_count() {
+    prepare_coverage
+    write_spec <<'EOF'
+{
+  "servers": [{"url": "https://xquik.com/api/v1"}],
+  "paths": {
+    "/account": {"get": {}},
+    "/api-keys": {"get": {"x-sdk-exclusion-reason": "Needs a dashboard sign-in cookie."}}
+  }
+}
+EOF
+    write_exclusions <<<'[]'
+
+    run_in_repo scripts/api-coverage
+
+    assert_equal "" "$run_stderr" "stderr"
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "The SDK covers 1 of 2 API operations, and the spec excludes 1." "$run_stdout" "stdout"
+}
+
+test_a_spec_exclusion_reason_keeps_a_listed_operation_passing() {
+    prepare_coverage
+    write_spec <<'EOF'
+{
+  "servers": [{"url": "https://xquik.com"}],
+  "paths": {
+    "/api/v1/x/tweets/{id}": {"get": {}},
+    "/api/v1/x/tweets/{id}/like": {"post": {}},
+    "/api/v1/account": {"get": {}},
+    "/ask": {
+      "get": {"operationId": "searchXquikDocumentationWithQuery", "x-sdk-exclusion-reason": "Outside the SDK base URL."},
+      "post": {"operationId": "searchXquikDocumentation"}
+    }
+  }
+}
+EOF
+
+    run_in_repo scripts/api-coverage
+
+    assert_equal "" "$run_stderr" "stderr"
+    assert_equal 0 "$run_status" "the exit code"
+    assert_equal "The SDK covers 3 of 5 API operations, and excluded-operations.json lists the other 2." \
+        "$run_stdout" "stdout"
+}
+
+test_an_empty_or_non_string_spec_exclusion_reason_still_fails() {
+    local reason
+    for reason in '""' '"   "' 'null' 'true'; do
+        prepare_coverage
+        write_spec <<EOF
+{
+  "servers": [{"url": "https://xquik.com"}],
+  "paths": {
+    "/api/v1/x/tweets/{id}": {"get": {}},
+    "/api/v1/x/tweets/{id}/like": {"post": {}},
+    "/api/v1/account": {"get": {}},
+    "/api/v1/x/trends/history": {"get": {"operationId": "getXTrendsHistory", "x-sdk-exclusion-reason": $reason}},
+    "/ask": {"get": {}, "post": {}}
+  }
+}
+EOF
+
+        run_in_repo scripts/api-coverage
+
+        assert_equal 1 "$run_status" "the exit code for $reason"
+        assert_equal "" "$run_stdout" "stdout for $reason"
+        assert_equal "GET /api/v1/x/trends/history (getXTrendsHistory) is in the API but not in the SDK.
+$missing_next_step" "$run_stderr" "stderr for $reason"
+    done
+}
+
 test_an_exclusion_the_api_no_longer_has_fails() {
     prepare_coverage
     write_exclusions <<'EOF'
