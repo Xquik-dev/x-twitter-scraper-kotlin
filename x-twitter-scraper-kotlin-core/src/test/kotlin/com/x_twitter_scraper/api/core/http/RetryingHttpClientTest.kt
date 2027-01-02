@@ -132,8 +132,7 @@ internal class RetryingHttpClientTest {
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun execute_withIdempotencyHeader(async: Boolean) {
-        val uuidV4 =
-            "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        val uuidV4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         stubFor(
             post(urlPathEqualTo("/something"))
                 .withHeader("X-Some-Header", matching(uuidV4))
