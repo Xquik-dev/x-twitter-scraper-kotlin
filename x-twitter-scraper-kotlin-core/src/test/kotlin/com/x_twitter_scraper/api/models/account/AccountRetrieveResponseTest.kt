@@ -23,6 +23,13 @@ internal class AccountRetrieveResponseTest {
                         .activeHourlyBurn("activeHourlyBurn")
                         .creditsPerActiveMonitorDay("creditsPerActiveMonitorDay")
                         .creditsPerActiveMonitorHour("creditsPerActiveMonitorHour")
+                        .creditsPerMonitorHour(
+                            AccountRetrieveResponse.MonitorBilling.CreditsPerMonitorHour.builder()
+                                .account("40")
+                                .keyword("60")
+                                .post("40")
+                                .build()
+                        )
                         .eventsIncluded(true)
                         .instantCheckIntervalSeconds(0L)
                         .unlimitedSlots(true)
@@ -60,6 +67,13 @@ internal class AccountRetrieveResponseTest {
                     .activeHourlyBurn("activeHourlyBurn")
                     .creditsPerActiveMonitorDay("creditsPerActiveMonitorDay")
                     .creditsPerActiveMonitorHour("creditsPerActiveMonitorHour")
+                    .creditsPerMonitorHour(
+                        AccountRetrieveResponse.MonitorBilling.CreditsPerMonitorHour.builder()
+                            .account("40")
+                            .keyword("60")
+                            .post("40")
+                            .build()
+                    )
                     .eventsIncluded(true)
                     .instantCheckIntervalSeconds(0L)
                     .unlimitedSlots(true)
@@ -103,6 +117,13 @@ internal class AccountRetrieveResponseTest {
                         .activeHourlyBurn("activeHourlyBurn")
                         .creditsPerActiveMonitorDay("creditsPerActiveMonitorDay")
                         .creditsPerActiveMonitorHour("creditsPerActiveMonitorHour")
+                        .creditsPerMonitorHour(
+                            AccountRetrieveResponse.MonitorBilling.CreditsPerMonitorHour.builder()
+                                .account("40")
+                                .keyword("60")
+                                .post("40")
+                                .build()
+                        )
                         .eventsIncluded(true)
                         .instantCheckIntervalSeconds(0L)
                         .unlimitedSlots(true)
@@ -163,6 +184,15 @@ internal class AccountRetrieveResponseTest {
         assertThat(accountRetrieveResponse1.subscription()).isNotNull()
         assertThat(jsonMapper.readTree(jsonMapper.writeValueAsString(accountRetrieveResponse1)))
             .isEqualTo(jsonMapper.readTree("""{"subscription":{}}"""))
+
+        val monitorBilling2 =
+            jsonMapper.readValue(
+                """{"creditsPerMonitorHour":{"account":"40","keyword":"60","post":"40"}}""",
+                jacksonTypeRef<AccountRetrieveResponse.MonitorBilling>(),
+            )
+        assertThat(monitorBilling2.creditsPerMonitorHour()?.account()).isEqualTo("40")
+        assertThat(monitorBilling2.creditsPerMonitorHour()?.keyword()).isEqualTo("60")
+        assertThat(monitorBilling2.creditsPerMonitorHour()?.post()).isEqualTo("40")
     }
 
     @Test
@@ -177,6 +207,17 @@ internal class AccountRetrieveResponseTest {
                 .lifetimeUsed(JsonMissing.of())
                 .build()
         assertThat(creditInfo0.autoTopupStopped()).isNull()
+        val monitorBilling1 =
+            AccountRetrieveResponse.MonitorBilling.builder()
+                .activeDailyEstimate(JsonMissing.of())
+                .activeHourlyBurn(JsonMissing.of())
+                .creditsPerActiveMonitorDay(JsonMissing.of())
+                .creditsPerActiveMonitorHour(JsonMissing.of())
+                .eventsIncluded(JsonMissing.of())
+                .instantCheckIntervalSeconds(JsonMissing.of())
+                .unlimitedSlots(JsonMissing.of())
+                .build()
+        assertThat(monitorBilling1.creditsPerMonitorHour()).isNull()
         val accountRetrieveResponse1 =
             AccountRetrieveResponse.builder()
                 .monitorBilling(JsonMissing.of())

@@ -1127,6 +1127,8 @@ private constructor(
 
                 val WEBHOOK_INACTIVE = of("webhook_inactive")
 
+                val WINDOW_UNREAD = of("window_unread")
+
                 val WRITE_TRACKING_UNAVAILABLE = of("write_tracking_unavailable")
 
                 val X_WRITE_UNCONFIRMED = of("x_write_unconfirmed")
@@ -1161,11 +1163,15 @@ private constructor(
 
                 val X_DAILY_LIMIT = of("x_daily_limit")
 
+                val X_DM_ENCRYPTION_REQUIRED = of("x_dm_encryption_required")
+
                 val X_DM_NOT_ALLOWED = of("x_dm_not_allowed")
 
                 val X_DM_NOT_DELETED = of("x_dm_not_deleted")
 
                 val X_DM_NOT_SENT = of("x_dm_not_sent")
+
+                val X_DM_PASSCODE_REQUIRED = of("x_dm_passcode_required")
 
                 val X_DUPLICATE_ACTION = of("x_duplicate_action")
 
@@ -1186,6 +1192,8 @@ private constructor(
                 val X_IMAGE_INVALID = of("x_image_invalid")
 
                 val X_MEDIA_REJECTED = of("x_media_rejected")
+
+                val X_NO_FREE_CONNECTION = of("x_no_free_connection")
 
                 val X_POST_NOT_SENT = of("x_post_not_sent")
 
@@ -1350,6 +1358,7 @@ private constructor(
                 UNSUPPORTED_MEDIA_COMBINATION,
                 UNSUPPORTED_MEDIA_TYPE,
                 WEBHOOK_INACTIVE,
+                WINDOW_UNREAD,
                 WRITE_TRACKING_UNAVAILABLE,
                 X_WRITE_UNCONFIRMED,
                 X_ACCOUNT_FEATURE_REQUIRED,
@@ -1367,9 +1376,11 @@ private constructor(
                 X_COMMUNITY_POST_REMOVED,
                 X_CONTENT_TOO_LONG,
                 X_DAILY_LIMIT,
+                X_DM_ENCRYPTION_REQUIRED,
                 X_DM_NOT_ALLOWED,
                 X_DM_NOT_DELETED,
                 X_DM_NOT_SENT,
+                X_DM_PASSCODE_REQUIRED,
                 X_DUPLICATE_ACTION,
                 X_LOGIN_AUTH_FAILED,
                 X_LOGIN_CHALLENGE,
@@ -1380,6 +1391,7 @@ private constructor(
                 X_LOGIN_SUSPENDED,
                 X_IMAGE_INVALID,
                 X_MEDIA_REJECTED,
+                X_NO_FREE_CONNECTION,
                 X_POST_NOT_SENT,
                 X_RATE_LIMITED,
                 X_REJECTED,
@@ -1538,6 +1550,7 @@ private constructor(
                 UNSUPPORTED_MEDIA_COMBINATION,
                 UNSUPPORTED_MEDIA_TYPE,
                 WEBHOOK_INACTIVE,
+                WINDOW_UNREAD,
                 WRITE_TRACKING_UNAVAILABLE,
                 X_WRITE_UNCONFIRMED,
                 X_ACCOUNT_FEATURE_REQUIRED,
@@ -1555,9 +1568,11 @@ private constructor(
                 X_COMMUNITY_POST_REMOVED,
                 X_CONTENT_TOO_LONG,
                 X_DAILY_LIMIT,
+                X_DM_ENCRYPTION_REQUIRED,
                 X_DM_NOT_ALLOWED,
                 X_DM_NOT_DELETED,
                 X_DM_NOT_SENT,
+                X_DM_PASSCODE_REQUIRED,
                 X_DUPLICATE_ACTION,
                 X_LOGIN_AUTH_FAILED,
                 X_LOGIN_CHALLENGE,
@@ -1568,6 +1583,7 @@ private constructor(
                 X_LOGIN_SUSPENDED,
                 X_IMAGE_INVALID,
                 X_MEDIA_REJECTED,
+                X_NO_FREE_CONNECTION,
                 X_POST_NOT_SENT,
                 X_RATE_LIMITED,
                 X_REJECTED,
@@ -1728,6 +1744,7 @@ private constructor(
                     UNSUPPORTED_MEDIA_COMBINATION -> Value.UNSUPPORTED_MEDIA_COMBINATION
                     UNSUPPORTED_MEDIA_TYPE -> Value.UNSUPPORTED_MEDIA_TYPE
                     WEBHOOK_INACTIVE -> Value.WEBHOOK_INACTIVE
+                    WINDOW_UNREAD -> Value.WINDOW_UNREAD
                     WRITE_TRACKING_UNAVAILABLE -> Value.WRITE_TRACKING_UNAVAILABLE
                     X_WRITE_UNCONFIRMED -> Value.X_WRITE_UNCONFIRMED
                     X_ACCOUNT_FEATURE_REQUIRED -> Value.X_ACCOUNT_FEATURE_REQUIRED
@@ -1745,9 +1762,11 @@ private constructor(
                     X_COMMUNITY_POST_REMOVED -> Value.X_COMMUNITY_POST_REMOVED
                     X_CONTENT_TOO_LONG -> Value.X_CONTENT_TOO_LONG
                     X_DAILY_LIMIT -> Value.X_DAILY_LIMIT
+                    X_DM_ENCRYPTION_REQUIRED -> Value.X_DM_ENCRYPTION_REQUIRED
                     X_DM_NOT_ALLOWED -> Value.X_DM_NOT_ALLOWED
                     X_DM_NOT_DELETED -> Value.X_DM_NOT_DELETED
                     X_DM_NOT_SENT -> Value.X_DM_NOT_SENT
+                    X_DM_PASSCODE_REQUIRED -> Value.X_DM_PASSCODE_REQUIRED
                     X_DUPLICATE_ACTION -> Value.X_DUPLICATE_ACTION
                     X_LOGIN_AUTH_FAILED -> Value.X_LOGIN_AUTH_FAILED
                     X_LOGIN_CHALLENGE -> Value.X_LOGIN_CHALLENGE
@@ -1758,6 +1777,7 @@ private constructor(
                     X_LOGIN_SUSPENDED -> Value.X_LOGIN_SUSPENDED
                     X_IMAGE_INVALID -> Value.X_IMAGE_INVALID
                     X_MEDIA_REJECTED -> Value.X_MEDIA_REJECTED
+                    X_NO_FREE_CONNECTION -> Value.X_NO_FREE_CONNECTION
                     X_POST_NOT_SENT -> Value.X_POST_NOT_SENT
                     X_RATE_LIMITED -> Value.X_RATE_LIMITED
                     X_REJECTED -> Value.X_REJECTED
@@ -1916,6 +1936,7 @@ private constructor(
                     UNSUPPORTED_MEDIA_COMBINATION -> Known.UNSUPPORTED_MEDIA_COMBINATION
                     UNSUPPORTED_MEDIA_TYPE -> Known.UNSUPPORTED_MEDIA_TYPE
                     WEBHOOK_INACTIVE -> Known.WEBHOOK_INACTIVE
+                    WINDOW_UNREAD -> Known.WINDOW_UNREAD
                     WRITE_TRACKING_UNAVAILABLE -> Known.WRITE_TRACKING_UNAVAILABLE
                     X_WRITE_UNCONFIRMED -> Known.X_WRITE_UNCONFIRMED
                     X_ACCOUNT_FEATURE_REQUIRED -> Known.X_ACCOUNT_FEATURE_REQUIRED
@@ -1933,9 +1954,11 @@ private constructor(
                     X_COMMUNITY_POST_REMOVED -> Known.X_COMMUNITY_POST_REMOVED
                     X_CONTENT_TOO_LONG -> Known.X_CONTENT_TOO_LONG
                     X_DAILY_LIMIT -> Known.X_DAILY_LIMIT
+                    X_DM_ENCRYPTION_REQUIRED -> Known.X_DM_ENCRYPTION_REQUIRED
                     X_DM_NOT_ALLOWED -> Known.X_DM_NOT_ALLOWED
                     X_DM_NOT_DELETED -> Known.X_DM_NOT_DELETED
                     X_DM_NOT_SENT -> Known.X_DM_NOT_SENT
+                    X_DM_PASSCODE_REQUIRED -> Known.X_DM_PASSCODE_REQUIRED
                     X_DUPLICATE_ACTION -> Known.X_DUPLICATE_ACTION
                     X_LOGIN_AUTH_FAILED -> Known.X_LOGIN_AUTH_FAILED
                     X_LOGIN_CHALLENGE -> Known.X_LOGIN_CHALLENGE
@@ -1946,6 +1969,7 @@ private constructor(
                     X_LOGIN_SUSPENDED -> Known.X_LOGIN_SUSPENDED
                     X_IMAGE_INVALID -> Known.X_IMAGE_INVALID
                     X_MEDIA_REJECTED -> Known.X_MEDIA_REJECTED
+                    X_NO_FREE_CONNECTION -> Known.X_NO_FREE_CONNECTION
                     X_POST_NOT_SENT -> Known.X_POST_NOT_SENT
                     X_RATE_LIMITED -> Known.X_RATE_LIMITED
                     X_REJECTED -> Known.X_REJECTED
@@ -2024,6 +2048,7 @@ private constructor(
             private val type: JsonField<Type>,
             private val reason: JsonField<String>,
             private val nextStep: JsonField<String>,
+            private val retryAfter: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -2040,7 +2065,10 @@ private constructor(
                 @JsonProperty("next_step")
                 @ExcludeMissing
                 nextStep: JsonField<String> = JsonMissing.of(),
-            ) : this(code, message, type, reason, nextStep, mutableMapOf())
+                @JsonProperty("retry_after")
+                @ExcludeMissing
+                retryAfter: JsonField<Long> = JsonMissing.of(),
+            ) : this(code, message, type, reason, nextStep, retryAfter, mutableMapOf())
 
             /**
              * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
@@ -2091,6 +2119,13 @@ private constructor(
 
             @JsonProperty("next_step") @ExcludeMissing fun _nextStep(): JsonField<String> = nextStep
 
+            /** Whole seconds to wait before retrying. */
+            fun retryAfter(): Long? = retryAfter.getNullable("retry_after")
+
+            @JsonProperty("retry_after")
+            @ExcludeMissing
+            fun _retryAfter(): JsonField<Long> = retryAfter
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -2126,6 +2161,7 @@ private constructor(
                 private var type: JsonField<Type>? = null
                 private var reason: JsonField<String> = JsonMissing.of()
                 private var nextStep: JsonField<String> = JsonMissing.of()
+                private var retryAfter: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(structuredError: StructuredError) = apply {
@@ -2134,6 +2170,7 @@ private constructor(
                     type = structuredError.type
                     reason = structuredError.reason
                     nextStep = structuredError.nextStep
+                    retryAfter = structuredError.retryAfter
                     additionalProperties = structuredError.additionalProperties.toMutableMap()
                 }
 
@@ -2159,6 +2196,11 @@ private constructor(
                 fun nextStep(nextStep: String) = nextStep(JsonField.of(nextStep))
 
                 fun nextStep(nextStep: JsonField<String>) = apply { this.nextStep = nextStep }
+
+                /** Whole seconds to wait before retrying. */
+                fun retryAfter(retryAfter: Long) = retryAfter(JsonField.of(retryAfter))
+
+                fun retryAfter(retryAfter: JsonField<Long>) = apply { this.retryAfter = retryAfter }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -2203,6 +2245,7 @@ private constructor(
                         checkRequired("type", type),
                         reason,
                         nextStep,
+                        retryAfter,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -2229,6 +2272,7 @@ private constructor(
                 type().validate()
                 reason()
                 nextStep()
+                retryAfter()
                 validated = true
             }
 
@@ -2241,7 +2285,8 @@ private constructor(
                 }
 
             internal fun validity(): Int =
-                (if (nextStep.asKnown() == null) 0 else 1) +
+                (if (retryAfter.asKnown() == null) 0 else 1) +
+                    (if (nextStep.asKnown() == null) 0 else 1) +
                     (if (reason.asKnown() == null) 0 else 1) +
                     (code.asKnown()?.validity() ?: 0) +
                     (if (message.asKnown() == null) 0 else 1) +
@@ -2522,6 +2567,8 @@ private constructor(
 
                     val WEBHOOK_INACTIVE = of("webhook_inactive")
 
+                    val WINDOW_UNREAD = of("window_unread")
+
                     val WRITE_TRACKING_UNAVAILABLE = of("write_tracking_unavailable")
 
                     val X_WRITE_UNCONFIRMED = of("x_write_unconfirmed")
@@ -2556,11 +2603,15 @@ private constructor(
 
                     val X_DAILY_LIMIT = of("x_daily_limit")
 
+                    val X_DM_ENCRYPTION_REQUIRED = of("x_dm_encryption_required")
+
                     val X_DM_NOT_ALLOWED = of("x_dm_not_allowed")
 
                     val X_DM_NOT_DELETED = of("x_dm_not_deleted")
 
                     val X_DM_NOT_SENT = of("x_dm_not_sent")
+
+                    val X_DM_PASSCODE_REQUIRED = of("x_dm_passcode_required")
 
                     val X_DUPLICATE_ACTION = of("x_duplicate_action")
 
@@ -2581,6 +2632,8 @@ private constructor(
                     val X_IMAGE_INVALID = of("x_image_invalid")
 
                     val X_MEDIA_REJECTED = of("x_media_rejected")
+
+                    val X_NO_FREE_CONNECTION = of("x_no_free_connection")
 
                     val X_POST_NOT_SENT = of("x_post_not_sent")
 
@@ -2745,6 +2798,7 @@ private constructor(
                     UNSUPPORTED_MEDIA_COMBINATION,
                     UNSUPPORTED_MEDIA_TYPE,
                     WEBHOOK_INACTIVE,
+                    WINDOW_UNREAD,
                     WRITE_TRACKING_UNAVAILABLE,
                     X_WRITE_UNCONFIRMED,
                     X_ACCOUNT_FEATURE_REQUIRED,
@@ -2762,9 +2816,11 @@ private constructor(
                     X_COMMUNITY_POST_REMOVED,
                     X_CONTENT_TOO_LONG,
                     X_DAILY_LIMIT,
+                    X_DM_ENCRYPTION_REQUIRED,
                     X_DM_NOT_ALLOWED,
                     X_DM_NOT_DELETED,
                     X_DM_NOT_SENT,
+                    X_DM_PASSCODE_REQUIRED,
                     X_DUPLICATE_ACTION,
                     X_LOGIN_AUTH_FAILED,
                     X_LOGIN_CHALLENGE,
@@ -2775,6 +2831,7 @@ private constructor(
                     X_LOGIN_SUSPENDED,
                     X_IMAGE_INVALID,
                     X_MEDIA_REJECTED,
+                    X_NO_FREE_CONNECTION,
                     X_POST_NOT_SENT,
                     X_RATE_LIMITED,
                     X_REJECTED,
@@ -2933,6 +2990,7 @@ private constructor(
                     UNSUPPORTED_MEDIA_COMBINATION,
                     UNSUPPORTED_MEDIA_TYPE,
                     WEBHOOK_INACTIVE,
+                    WINDOW_UNREAD,
                     WRITE_TRACKING_UNAVAILABLE,
                     X_WRITE_UNCONFIRMED,
                     X_ACCOUNT_FEATURE_REQUIRED,
@@ -2950,9 +3008,11 @@ private constructor(
                     X_COMMUNITY_POST_REMOVED,
                     X_CONTENT_TOO_LONG,
                     X_DAILY_LIMIT,
+                    X_DM_ENCRYPTION_REQUIRED,
                     X_DM_NOT_ALLOWED,
                     X_DM_NOT_DELETED,
                     X_DM_NOT_SENT,
+                    X_DM_PASSCODE_REQUIRED,
                     X_DUPLICATE_ACTION,
                     X_LOGIN_AUTH_FAILED,
                     X_LOGIN_CHALLENGE,
@@ -2963,6 +3023,7 @@ private constructor(
                     X_LOGIN_SUSPENDED,
                     X_IMAGE_INVALID,
                     X_MEDIA_REJECTED,
+                    X_NO_FREE_CONNECTION,
                     X_POST_NOT_SENT,
                     X_RATE_LIMITED,
                     X_REJECTED,
@@ -3122,6 +3183,7 @@ private constructor(
                         UNSUPPORTED_MEDIA_COMBINATION -> Value.UNSUPPORTED_MEDIA_COMBINATION
                         UNSUPPORTED_MEDIA_TYPE -> Value.UNSUPPORTED_MEDIA_TYPE
                         WEBHOOK_INACTIVE -> Value.WEBHOOK_INACTIVE
+                        WINDOW_UNREAD -> Value.WINDOW_UNREAD
                         WRITE_TRACKING_UNAVAILABLE -> Value.WRITE_TRACKING_UNAVAILABLE
                         X_WRITE_UNCONFIRMED -> Value.X_WRITE_UNCONFIRMED
                         X_ACCOUNT_FEATURE_REQUIRED -> Value.X_ACCOUNT_FEATURE_REQUIRED
@@ -3139,9 +3201,11 @@ private constructor(
                         X_COMMUNITY_POST_REMOVED -> Value.X_COMMUNITY_POST_REMOVED
                         X_CONTENT_TOO_LONG -> Value.X_CONTENT_TOO_LONG
                         X_DAILY_LIMIT -> Value.X_DAILY_LIMIT
+                        X_DM_ENCRYPTION_REQUIRED -> Value.X_DM_ENCRYPTION_REQUIRED
                         X_DM_NOT_ALLOWED -> Value.X_DM_NOT_ALLOWED
                         X_DM_NOT_DELETED -> Value.X_DM_NOT_DELETED
                         X_DM_NOT_SENT -> Value.X_DM_NOT_SENT
+                        X_DM_PASSCODE_REQUIRED -> Value.X_DM_PASSCODE_REQUIRED
                         X_DUPLICATE_ACTION -> Value.X_DUPLICATE_ACTION
                         X_LOGIN_AUTH_FAILED -> Value.X_LOGIN_AUTH_FAILED
                         X_LOGIN_CHALLENGE -> Value.X_LOGIN_CHALLENGE
@@ -3152,6 +3216,7 @@ private constructor(
                         X_LOGIN_SUSPENDED -> Value.X_LOGIN_SUSPENDED
                         X_IMAGE_INVALID -> Value.X_IMAGE_INVALID
                         X_MEDIA_REJECTED -> Value.X_MEDIA_REJECTED
+                        X_NO_FREE_CONNECTION -> Value.X_NO_FREE_CONNECTION
                         X_POST_NOT_SENT -> Value.X_POST_NOT_SENT
                         X_RATE_LIMITED -> Value.X_RATE_LIMITED
                         X_REJECTED -> Value.X_REJECTED
@@ -3310,6 +3375,7 @@ private constructor(
                         UNSUPPORTED_MEDIA_COMBINATION -> Known.UNSUPPORTED_MEDIA_COMBINATION
                         UNSUPPORTED_MEDIA_TYPE -> Known.UNSUPPORTED_MEDIA_TYPE
                         WEBHOOK_INACTIVE -> Known.WEBHOOK_INACTIVE
+                        WINDOW_UNREAD -> Known.WINDOW_UNREAD
                         WRITE_TRACKING_UNAVAILABLE -> Known.WRITE_TRACKING_UNAVAILABLE
                         X_WRITE_UNCONFIRMED -> Known.X_WRITE_UNCONFIRMED
                         X_ACCOUNT_FEATURE_REQUIRED -> Known.X_ACCOUNT_FEATURE_REQUIRED
@@ -3327,9 +3393,11 @@ private constructor(
                         X_COMMUNITY_POST_REMOVED -> Known.X_COMMUNITY_POST_REMOVED
                         X_CONTENT_TOO_LONG -> Known.X_CONTENT_TOO_LONG
                         X_DAILY_LIMIT -> Known.X_DAILY_LIMIT
+                        X_DM_ENCRYPTION_REQUIRED -> Known.X_DM_ENCRYPTION_REQUIRED
                         X_DM_NOT_ALLOWED -> Known.X_DM_NOT_ALLOWED
                         X_DM_NOT_DELETED -> Known.X_DM_NOT_DELETED
                         X_DM_NOT_SENT -> Known.X_DM_NOT_SENT
+                        X_DM_PASSCODE_REQUIRED -> Known.X_DM_PASSCODE_REQUIRED
                         X_DUPLICATE_ACTION -> Known.X_DUPLICATE_ACTION
                         X_LOGIN_AUTH_FAILED -> Known.X_LOGIN_AUTH_FAILED
                         X_LOGIN_CHALLENGE -> Known.X_LOGIN_CHALLENGE
@@ -3340,6 +3408,7 @@ private constructor(
                         X_LOGIN_SUSPENDED -> Known.X_LOGIN_SUSPENDED
                         X_IMAGE_INVALID -> Known.X_IMAGE_INVALID
                         X_MEDIA_REJECTED -> Known.X_MEDIA_REJECTED
+                        X_NO_FREE_CONNECTION -> Known.X_NO_FREE_CONNECTION
                         X_POST_NOT_SENT -> Known.X_POST_NOT_SENT
                         X_RATE_LIMITED -> Known.X_RATE_LIMITED
                         X_REJECTED -> Known.X_REJECTED
@@ -3567,17 +3636,26 @@ private constructor(
                     type == other.type &&
                     reason == other.reason &&
                     nextStep == other.nextStep &&
+                    retryAfter == other.retryAfter &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(code, message, type, reason, nextStep, additionalProperties)
+                Objects.hash(
+                    code,
+                    message,
+                    type,
+                    reason,
+                    nextStep,
+                    retryAfter,
+                    additionalProperties,
+                )
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "StructuredError{code=$code, message=$message, type=$type, reason=$reason, nextStep=$nextStep, additionalProperties=$additionalProperties}"
+                "StructuredError{code=$code, message=$message, type=$type, reason=$reason, nextStep=$nextStep, retryAfter=$retryAfter, additionalProperties=$additionalProperties}"
         }
     }
 

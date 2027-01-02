@@ -287,12 +287,11 @@ private constructor(
         fun engagementRate(): Double? = engagementRate.getNullable("engagementRate")
 
         /**
-         * Likes, replies, reposts and quotes.
+         * Likes, replies, reposts and quotes. Null when any engagement count is unavailable.
          *
-         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or
-         *   is unexpectedly missing or null.
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
          */
-        fun engagements(): Double = engagements.getRequired("engagements")
+        fun engagements(): Double? = engagements.getNullable("engagements")
 
         /**
          * Engagements per hour since the tweet went up.
@@ -574,7 +573,10 @@ private constructor(
             }
 
             /** Likes, replies, reposts and quotes. */
-            fun engagements(engagements: Double) = engagements(JsonField.of(engagements))
+            fun engagements(engagements: Double?) = engagements(JsonField.ofNullable(engagements))
+
+            /** Alias for [Builder.engagements]. */
+            fun engagements(engagements: Double) = engagements(engagements as Double?)
 
             /** Sets [Builder.engagements] to an arbitrary JSON value. */
             fun engagements(engagements: JsonField<Double>) = apply {
@@ -753,50 +755,44 @@ private constructor(
             /**
              * Bookmarks.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun bookmarks(): Double = bookmarks.getRequired("bookmarks")
+            fun bookmarks(): Double? = bookmarks.getNullable("bookmarks")
 
             /**
              * Likes.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun likes(): Double = likes.getRequired("likes")
+            fun likes(): Double? = likes.getNullable("likes")
 
             /**
              * Quotes.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun quotes(): Double = quotes.getRequired("quotes")
+            fun quotes(): Double? = quotes.getNullable("quotes")
 
             /**
              * Replies.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun replies(): Double = replies.getRequired("replies")
+            fun replies(): Double? = replies.getNullable("replies")
 
             /**
              * Reposts.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun reposts(): Double = reposts.getRequired("reposts")
+            fun reposts(): Double? = reposts.getNullable("reposts")
 
             /**
              * Views.
              *
-             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
-             *   or is unexpectedly missing or null.
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
              */
-            fun views(): Double = views.getRequired("views")
+            fun views(): Double? = views.getNullable("views")
 
             /**
              * Returns the raw JSON value of [bookmarks].
@@ -895,37 +891,55 @@ private constructor(
                 }
 
                 /** Bookmarks. */
-                fun bookmarks(bookmarks: Double) = bookmarks(JsonField.of(bookmarks))
+                fun bookmarks(bookmarks: Double?) = bookmarks(JsonField.ofNullable(bookmarks))
+
+                /** Alias for [Builder.bookmarks]. */
+                fun bookmarks(bookmarks: Double) = bookmarks(bookmarks as Double?)
 
                 /** Sets [Builder.bookmarks] to an arbitrary JSON value. */
                 fun bookmarks(bookmarks: JsonField<Double>) = apply { this.bookmarks = bookmarks }
 
                 /** Likes. */
-                fun likes(likes: Double) = likes(JsonField.of(likes))
+                fun likes(likes: Double?) = likes(JsonField.ofNullable(likes))
+
+                /** Alias for [Builder.likes]. */
+                fun likes(likes: Double) = likes(likes as Double?)
 
                 /** Sets [Builder.likes] to an arbitrary JSON value. */
                 fun likes(likes: JsonField<Double>) = apply { this.likes = likes }
 
                 /** Quotes. */
-                fun quotes(quotes: Double) = quotes(JsonField.of(quotes))
+                fun quotes(quotes: Double?) = quotes(JsonField.ofNullable(quotes))
+
+                /** Alias for [Builder.quotes]. */
+                fun quotes(quotes: Double) = quotes(quotes as Double?)
 
                 /** Sets [Builder.quotes] to an arbitrary JSON value. */
                 fun quotes(quotes: JsonField<Double>) = apply { this.quotes = quotes }
 
                 /** Replies. */
-                fun replies(replies: Double) = replies(JsonField.of(replies))
+                fun replies(replies: Double?) = replies(JsonField.ofNullable(replies))
+
+                /** Alias for [Builder.replies]. */
+                fun replies(replies: Double) = replies(replies as Double?)
 
                 /** Sets [Builder.replies] to an arbitrary JSON value. */
                 fun replies(replies: JsonField<Double>) = apply { this.replies = replies }
 
                 /** Reposts. */
-                fun reposts(reposts: Double) = reposts(JsonField.of(reposts))
+                fun reposts(reposts: Double?) = reposts(JsonField.ofNullable(reposts))
+
+                /** Alias for [Builder.reposts]. */
+                fun reposts(reposts: Double) = reposts(reposts as Double?)
 
                 /** Sets [Builder.reposts] to an arbitrary JSON value. */
                 fun reposts(reposts: JsonField<Double>) = apply { this.reposts = reposts }
 
                 /** Views. */
-                fun views(views: Double) = views(JsonField.of(views))
+                fun views(views: Double?) = views(JsonField.ofNullable(views))
+
+                /** Alias for [Builder.views]. */
+                fun views(views: Double) = views(views as Double?)
 
                 /** Sets [Builder.views] to an arbitrary JSON value. */
                 fun views(views: JsonField<Double>) = apply { this.views = views }

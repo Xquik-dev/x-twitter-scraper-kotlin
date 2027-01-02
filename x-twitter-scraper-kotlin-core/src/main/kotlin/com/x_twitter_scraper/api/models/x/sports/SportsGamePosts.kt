@@ -37,6 +37,7 @@ private constructor(
     private val hiddenTimeline: JsonField<Boolean>,
     private val endReason: JsonField<CoverageEndReason>,
     private val windowComplete: JsonField<Boolean>,
+    private val complete: JsonField<Boolean>,
     private val searchedQuery: JsonField<String>,
     private val searchContext: JsonField<SearchContext>,
     private val query: JsonField<String>,
@@ -70,6 +71,7 @@ private constructor(
         @JsonProperty("windowComplete")
         @ExcludeMissing
         windowComplete: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("complete") @ExcludeMissing complete: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("searchedQuery")
         @ExcludeMissing
         searchedQuery: JsonField<String> = JsonMissing.of(),
@@ -87,6 +89,7 @@ private constructor(
         hiddenTimeline,
         endReason,
         windowComplete,
+        complete,
         searchedQuery,
         searchContext,
         query,
@@ -128,6 +131,9 @@ private constructor(
 
     /** Present on a last page whose sources all read past its start time. */
     fun windowComplete(): Boolean? = windowComplete.getNullable("windowComplete")
+
+    /** False when X cut the read short before returning every matching post. */
+    fun complete(): Boolean? = complete.getNullable("complete")
 
     /** The query that ran, when it differs from your q. */
     fun searchedQuery(): String? = searchedQuery.getNullable("searchedQuery")
@@ -188,6 +194,9 @@ private constructor(
     @ExcludeMissing
     fun _windowComplete(): JsonField<Boolean> = windowComplete
 
+    /** Returns the raw JSON value of [complete]. */
+    @JsonProperty("complete") @ExcludeMissing fun _complete(): JsonField<Boolean> = complete
+
     /** Returns the raw JSON value of [searchedQuery]. */
     @JsonProperty("searchedQuery")
     @ExcludeMissing
@@ -231,6 +240,7 @@ private constructor(
         private var hiddenTimeline: JsonField<Boolean> = JsonMissing.of()
         private var endReason: JsonField<CoverageEndReason> = JsonMissing.of()
         private var windowComplete: JsonField<Boolean> = JsonMissing.of()
+        private var complete: JsonField<Boolean> = JsonMissing.of()
         private var searchedQuery: JsonField<String> = JsonMissing.of()
         private var searchContext: JsonField<SearchContext> = JsonMissing.of()
         private var query: JsonField<String>? = null
@@ -246,6 +256,7 @@ private constructor(
             hiddenTimeline = sportsGamePosts.hiddenTimeline
             endReason = sportsGamePosts.endReason
             windowComplete = sportsGamePosts.windowComplete
+            complete = sportsGamePosts.complete
             searchedQuery = sportsGamePosts.searchedQuery
             searchContext = sportsGamePosts.searchContext
             query = sportsGamePosts.query
@@ -331,6 +342,12 @@ private constructor(
             this.windowComplete = windowComplete
         }
 
+        /** False when X cut the read short before returning every matching post. */
+        fun complete(complete: Boolean) = complete(JsonField.of(complete))
+
+        /** Sets [Builder.complete] to an arbitrary JSON value. */
+        fun complete(complete: JsonField<Boolean>) = apply { this.complete = complete }
+
         /** The query that ran, when it differs from your q. */
         fun searchedQuery(searchedQuery: String) = searchedQuery(JsonField.of(searchedQuery))
 
@@ -397,6 +414,7 @@ private constructor(
                 hiddenTimeline,
                 endReason,
                 windowComplete,
+                complete,
                 searchedQuery,
                 searchContext,
                 checkRequired("query", query),
@@ -426,6 +444,7 @@ private constructor(
         hiddenTimeline()
         endReason()?.validate()
         windowComplete()
+        complete()
         searchedQuery()
         searchContext()?.validate()
         query()
@@ -450,6 +469,7 @@ private constructor(
             (if (hiddenTimeline.asKnown() == null) 0 else 1) +
             (endReason.asKnown()?.validity() ?: 0) +
             (if (windowComplete.asKnown() == null) 0 else 1) +
+            (if (complete.asKnown() == null) 0 else 1) +
             (if (searchedQuery.asKnown() == null) 0 else 1) +
             (searchContext.asKnown()?.validity() ?: 0) +
             (if (query.asKnown() == null) 0 else 1)
@@ -795,6 +815,7 @@ private constructor(
             hiddenTimeline == other.hiddenTimeline &&
             endReason == other.endReason &&
             windowComplete == other.windowComplete &&
+            complete == other.complete &&
             searchedQuery == other.searchedQuery &&
             searchContext == other.searchContext &&
             query == other.query &&
@@ -812,6 +833,7 @@ private constructor(
             hiddenTimeline,
             endReason,
             windowComplete,
+            complete,
             searchedQuery,
             searchContext,
             query,
@@ -822,5 +844,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SportsGamePosts{filteredCount=$filteredCount, tweets=$tweets, hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, readBackTo=$readBackTo, hiddenTimeline=$hiddenTimeline, endReason=$endReason, windowComplete=$windowComplete, searchedQuery=$searchedQuery, searchContext=$searchContext, query=$query, additionalProperties=$additionalProperties}"
+        "SportsGamePosts{filteredCount=$filteredCount, tweets=$tweets, hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, readBackTo=$readBackTo, hiddenTimeline=$hiddenTimeline, endReason=$endReason, windowComplete=$windowComplete, complete=$complete, searchedQuery=$searchedQuery, searchContext=$searchContext, query=$query, additionalProperties=$additionalProperties}"
 }

@@ -43,12 +43,11 @@ private constructor(
     fun changePercent(): Double = changePercent.getRequired("changePercent")
 
     /**
-     * Total for this metric during X's latest period.
+     * Total for this metric during X's latest period. Null when X sends no count.
      *
-     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null.
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
-    fun count(): Long = count.getRequired("count")
+    fun count(): Long? = count.getNullable("count")
 
     /**
      * Returns the raw JSON value of [changePercent].
@@ -114,7 +113,10 @@ private constructor(
         }
 
         /** Total for this metric during X's latest period. */
-        fun count(count: Long) = count(JsonField.of(count))
+        fun count(count: Long?) = count(JsonField.ofNullable(count))
+
+        /** Alias for [Builder.count]. */
+        fun count(count: Long) = count(count as Long?)
 
         /** Sets [Builder.count] to an arbitrary JSON value. */
         fun count(count: JsonField<Long>) = apply { this.count = count }

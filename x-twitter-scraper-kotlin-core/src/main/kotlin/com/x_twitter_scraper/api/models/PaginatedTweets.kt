@@ -40,6 +40,7 @@ private constructor(
     private val hiddenTimeline: JsonField<Boolean>,
     private val endReason: JsonField<CoverageEndReason>,
     private val windowComplete: JsonField<Boolean>,
+    private val complete: JsonField<Boolean>,
     private val skipped: JsonField<List<Skipped>>,
     private val topicFilter: JsonField<TopicFilterSummary>,
     private val imageFilter: JsonField<ImageFilterSummary>,
@@ -79,6 +80,7 @@ private constructor(
         @JsonProperty("windowComplete")
         @ExcludeMissing
         windowComplete: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("complete") @ExcludeMissing complete: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("skipped")
         @ExcludeMissing
         skipped: JsonField<List<Skipped>> = JsonMissing.of(),
@@ -100,6 +102,7 @@ private constructor(
         hiddenTimeline,
         endReason,
         windowComplete,
+        complete,
         skipped,
         topicFilter,
         imageFilter,
@@ -184,6 +187,13 @@ private constructor(
      * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
      */
     fun windowComplete(): Boolean? = windowComplete.getNullable("windowComplete")
+
+    /**
+     * False when X cut the read short before returning every matching post.
+     *
+     * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+     */
+    fun complete(): Boolean? = complete.getNullable("complete")
 
     /**
      * Returns the raw JSON value of [hasNextPage].
@@ -278,6 +288,13 @@ private constructor(
     @ExcludeMissing
     fun _windowComplete(): JsonField<Boolean> = windowComplete
 
+    /**
+     * Returns the raw JSON value of [complete].
+     *
+     * Unlike [complete], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("complete") @ExcludeMissing fun _complete(): JsonField<Boolean> = complete
+
     /** @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type. */
     fun skipped(): List<Skipped>? = skipped.getNullable("skipped")
 
@@ -354,6 +371,7 @@ private constructor(
             page.hiddenTimeline,
             page.endReason,
             page.windowComplete,
+            page.complete,
             page.skipped,
             page.topicFilter,
             page.imageFilter,
@@ -432,6 +450,7 @@ private constructor(
         private var hiddenTimeline: JsonField<Boolean> = JsonMissing.of()
         private var endReason: JsonField<CoverageEndReason> = JsonMissing.of()
         private var windowComplete: JsonField<Boolean> = JsonMissing.of()
+        private var complete: JsonField<Boolean> = JsonMissing.of()
         private var skipped: JsonField<MutableList<Skipped>>? = null
         private var topicFilter: JsonField<TopicFilterSummary> = JsonMissing.of()
         private var imageFilter: JsonField<ImageFilterSummary> = JsonMissing.of()
@@ -454,6 +473,7 @@ private constructor(
             hiddenTimeline = paginatedTweets.hiddenTimeline
             endReason = paginatedTweets.endReason
             windowComplete = paginatedTweets.windowComplete
+            complete = paginatedTweets.complete
             skipped = paginatedTweets.skipped.map { it.toMutableList() }
             topicFilter = paginatedTweets.topicFilter
             imageFilter = paginatedTweets.imageFilter
@@ -569,6 +589,12 @@ private constructor(
             this.windowComplete = windowComplete
         }
 
+        /** False when X cut the read short before returning every matching post. */
+        fun complete(complete: Boolean) = complete(JsonField.of(complete))
+
+        /** Sets [Builder.complete] to an arbitrary JSON value. */
+        fun complete(complete: JsonField<Boolean>) = apply { this.complete = complete }
+
         fun skipped(skipped: List<Skipped>) = skipped(JsonField.of(skipped))
 
         /** Sets [Builder.skipped] to an arbitrary JSON value. */
@@ -667,6 +693,7 @@ private constructor(
                     hiddenTimeline,
                     endReason,
                     windowComplete,
+                    complete,
                     (skipped ?: JsonMissing.of()).map { it.toImmutable() },
                     topicFilter,
                     imageFilter,
@@ -704,6 +731,7 @@ private constructor(
         hiddenTimeline()
         endReason()?.validate()
         windowComplete()
+        complete()
         skipped()?.forEach { it.validate() }
         if (this is Batch) {
             failedIds()
@@ -736,7 +764,8 @@ private constructor(
             (if (searchedQuery.asKnown() == null) 0 else 1) +
             (if (hiddenTimeline.asKnown() == null) 0 else 1) +
             (endReason.asKnown()?.validity() ?: 0) +
-            (if (windowComplete.asKnown() == null) 0 else 1)
+            (if (windowComplete.asKnown() == null) 0 else 1) +
+            (if (complete.asKnown() == null) 0 else 1)
 
     /**
      * What X shows beside a search's posts that is the same for every reader. Present on a search
@@ -1278,6 +1307,7 @@ private constructor(
             hiddenTimeline == other.hiddenTimeline &&
             endReason == other.endReason &&
             windowComplete == other.windowComplete &&
+            complete == other.complete &&
             skipped == other.skipped &&
             topicFilter == other.topicFilter &&
             imageFilter == other.imageFilter &&
@@ -1297,6 +1327,7 @@ private constructor(
             hiddenTimeline,
             endReason,
             windowComplete,
+            complete,
             skipped,
             topicFilter,
             imageFilter,
@@ -1307,5 +1338,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PaginatedTweets{hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, tweets=$tweets, filteredCount=$filteredCount, readBackTo=$readBackTo, searchContext=$searchContext, searchedQuery=$searchedQuery, hiddenTimeline=$hiddenTimeline, endReason=$endReason, windowComplete=$windowComplete, skipped=$skipped, topicFilter=$topicFilter, imageFilter=$imageFilter, additionalProperties=$additionalProperties}"
+        "PaginatedTweets{hasNextPage=$hasNextPage, nextCursor=$nextCursor, nextStep=$nextStep, tweets=$tweets, filteredCount=$filteredCount, readBackTo=$readBackTo, searchContext=$searchContext, searchedQuery=$searchedQuery, hiddenTimeline=$hiddenTimeline, endReason=$endReason, windowComplete=$windowComplete, complete=$complete, skipped=$skipped, topicFilter=$topicFilter, imageFilter=$imageFilter, additionalProperties=$additionalProperties}"
 }

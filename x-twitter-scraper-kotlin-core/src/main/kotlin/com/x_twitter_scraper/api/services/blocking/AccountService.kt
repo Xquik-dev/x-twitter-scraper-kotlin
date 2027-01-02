@@ -8,6 +8,8 @@ import com.google.errorprone.annotations.MustBeClosed
 import com.x_twitter_scraper.api.core.ClientOptions
 import com.x_twitter_scraper.api.core.RequestOptions
 import com.x_twitter_scraper.api.core.http.HttpResponseFor
+import com.x_twitter_scraper.api.models.account.AccountClearXIdentityParams
+import com.x_twitter_scraper.api.models.account.AccountClearXIdentityResponse
 import com.x_twitter_scraper.api.models.account.AccountRetrieveParams
 import com.x_twitter_scraper.api.models.account.AccountRetrieveResponse
 import com.x_twitter_scraper.api.models.account.AccountSetXUsernameParams
@@ -39,6 +41,16 @@ interface AccountService {
     /** @see retrieve */
     fun retrieve(requestOptions: RequestOptions): AccountRetrieveResponse =
         retrieve(AccountRetrieveParams.none(), requestOptions)
+
+    /** Clear linked X username */
+    fun clearXIdentity(
+        params: AccountClearXIdentityParams = AccountClearXIdentityParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): AccountClearXIdentityResponse
+
+    /** @see clearXIdentity */
+    fun clearXIdentity(requestOptions: RequestOptions): AccountClearXIdentityResponse =
+        clearXIdentity(AccountClearXIdentityParams.none(), requestOptions)
 
     /** Set linked X username */
     fun setXUsername(
@@ -76,6 +88,23 @@ interface AccountService {
         @MustBeClosed
         fun retrieve(requestOptions: RequestOptions): HttpResponseFor<AccountRetrieveResponse> =
             retrieve(AccountRetrieveParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `delete /account/x-identity`, but is otherwise the same
+         * as [AccountService.clearXIdentity].
+         */
+        @MustBeClosed
+        fun clearXIdentity(
+            params: AccountClearXIdentityParams = AccountClearXIdentityParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<AccountClearXIdentityResponse>
+
+        /** @see clearXIdentity */
+        @MustBeClosed
+        fun clearXIdentity(
+            requestOptions: RequestOptions
+        ): HttpResponseFor<AccountClearXIdentityResponse> =
+            clearXIdentity(AccountClearXIdentityParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `put /account/x-identity`, but is otherwise the same as

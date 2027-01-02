@@ -38,8 +38,8 @@ internal class SdkShapesTest {
 
     @Test
     fun recordsTheMethodAndPathEachOperationSends() {
-        assertThat(operations).hasSize(214)
-        assertThat(operations.map { it.label }.distinct()).hasSize(211)
+        assertThat(operations).hasSize(215)
+        assertThat(operations.map { it.label }.distinct()).hasSize(212)
         assertThat(
                 operations.map {
                     val contentType = it.contentType?.substringBefore(';')

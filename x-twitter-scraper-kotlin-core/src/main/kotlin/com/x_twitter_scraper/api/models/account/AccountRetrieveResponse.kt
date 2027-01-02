@@ -356,6 +356,7 @@ private constructor(
         private val activeHourlyBurn: JsonField<String>,
         private val creditsPerActiveMonitorDay: JsonField<String>,
         private val creditsPerActiveMonitorHour: JsonField<String>,
+        private val creditsPerMonitorHour: JsonField<CreditsPerMonitorHour>,
         private val eventsIncluded: JsonField<Boolean>,
         private val instantCheckIntervalSeconds: JsonField<Long>,
         private val unlimitedSlots: JsonField<Boolean>,
@@ -376,6 +377,9 @@ private constructor(
             @JsonProperty("creditsPerActiveMonitorHour")
             @ExcludeMissing
             creditsPerActiveMonitorHour: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("creditsPerMonitorHour")
+            @ExcludeMissing
+            creditsPerMonitorHour: JsonField<CreditsPerMonitorHour> = JsonMissing.of(),
             @JsonProperty("eventsIncluded")
             @ExcludeMissing
             eventsIncluded: JsonField<Boolean> = JsonMissing.of(),
@@ -390,6 +394,7 @@ private constructor(
             activeHourlyBurn,
             creditsPerActiveMonitorDay,
             creditsPerActiveMonitorHour,
+            creditsPerMonitorHour,
             eventsIncluded,
             instantCheckIntervalSeconds,
             unlimitedSlots,
@@ -429,6 +434,14 @@ private constructor(
          */
         fun creditsPerActiveMonitorHour(): String =
             creditsPerActiveMonitorHour.getRequired("creditsPerActiveMonitorHour")
+
+        /**
+         * Hourly credit rates per monitor type.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun creditsPerMonitorHour(): CreditsPerMonitorHour? =
+            creditsPerMonitorHour.getNullable("creditsPerMonitorHour")
 
         /**
          * Webhook and event deliveries are included in monitor billing.
@@ -494,6 +507,16 @@ private constructor(
         @JsonProperty("creditsPerActiveMonitorHour")
         @ExcludeMissing
         fun _creditsPerActiveMonitorHour(): JsonField<String> = creditsPerActiveMonitorHour
+
+        /**
+         * Returns the raw JSON value of [creditsPerMonitorHour].
+         *
+         * Unlike [creditsPerMonitorHour], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("creditsPerMonitorHour")
+        @ExcludeMissing
+        fun _creditsPerMonitorHour(): JsonField<CreditsPerMonitorHour> = creditsPerMonitorHour
 
         /**
          * Returns the raw JSON value of [eventsIncluded].
@@ -563,6 +586,7 @@ private constructor(
             private var activeHourlyBurn: JsonField<String>? = null
             private var creditsPerActiveMonitorDay: JsonField<String>? = null
             private var creditsPerActiveMonitorHour: JsonField<String>? = null
+            private var creditsPerMonitorHour: JsonField<CreditsPerMonitorHour> = JsonMissing.of()
             private var eventsIncluded: JsonField<Boolean>? = null
             private var instantCheckIntervalSeconds: JsonField<Long>? = null
             private var unlimitedSlots: JsonField<Boolean>? = null
@@ -573,6 +597,7 @@ private constructor(
                 activeHourlyBurn = monitorBilling.activeHourlyBurn
                 creditsPerActiveMonitorDay = monitorBilling.creditsPerActiveMonitorDay
                 creditsPerActiveMonitorHour = monitorBilling.creditsPerActiveMonitorHour
+                creditsPerMonitorHour = monitorBilling.creditsPerMonitorHour
                 eventsIncluded = monitorBilling.eventsIncluded
                 instantCheckIntervalSeconds = monitorBilling.instantCheckIntervalSeconds
                 unlimitedSlots = monitorBilling.unlimitedSlots
@@ -614,6 +639,16 @@ private constructor(
             fun creditsPerActiveMonitorHour(creditsPerActiveMonitorHour: JsonField<String>) =
                 apply {
                     this.creditsPerActiveMonitorHour = creditsPerActiveMonitorHour
+                }
+
+            /** Hourly credit rates per monitor type. */
+            fun creditsPerMonitorHour(creditsPerMonitorHour: CreditsPerMonitorHour) =
+                creditsPerMonitorHour(JsonField.of(creditsPerMonitorHour))
+
+            /** Sets [Builder.creditsPerMonitorHour] to an arbitrary JSON value. */
+            fun creditsPerMonitorHour(creditsPerMonitorHour: JsonField<CreditsPerMonitorHour>) =
+                apply {
+                    this.creditsPerMonitorHour = creditsPerMonitorHour
                 }
 
             /** Webhook and event deliveries are included in monitor billing. */
@@ -686,6 +721,7 @@ private constructor(
                     checkRequired("activeHourlyBurn", activeHourlyBurn),
                     checkRequired("creditsPerActiveMonitorDay", creditsPerActiveMonitorDay),
                     checkRequired("creditsPerActiveMonitorHour", creditsPerActiveMonitorHour),
+                    creditsPerMonitorHour,
                     checkRequired("eventsIncluded", eventsIncluded),
                     checkRequired("instantCheckIntervalSeconds", instantCheckIntervalSeconds),
                     checkRequired("unlimitedSlots", unlimitedSlots),
@@ -713,6 +749,7 @@ private constructor(
             activeHourlyBurn()
             creditsPerActiveMonitorDay()
             creditsPerActiveMonitorHour()
+            creditsPerMonitorHour()?.validate()
             eventsIncluded()
             instantCheckIntervalSeconds()
             unlimitedSlots()
@@ -732,9 +769,240 @@ private constructor(
                 (if (activeHourlyBurn.asKnown() == null) 0 else 1) +
                 (if (creditsPerActiveMonitorDay.asKnown() == null) 0 else 1) +
                 (if (creditsPerActiveMonitorHour.asKnown() == null) 0 else 1) +
+                (creditsPerMonitorHour.asKnown()?.validity() ?: 0) +
                 (if (eventsIncluded.asKnown() == null) 0 else 1) +
                 (if (instantCheckIntervalSeconds.asKnown() == null) 0 else 1) +
                 (if (unlimitedSlots.asKnown() == null) 0 else 1)
+
+        /** Hourly credit rates per monitor type. */
+        class CreditsPerMonitorHour
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val account: JsonField<String>,
+            private val keyword: JsonField<String>,
+            private val post: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("account")
+                @ExcludeMissing
+                account: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("keyword")
+                @ExcludeMissing
+                keyword: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("post") @ExcludeMissing post: JsonField<String> = JsonMissing.of(),
+            ) : this(account, keyword, post, mutableMapOf())
+
+            /**
+             * Hourly credits charged for 1 active account monitor.
+             *
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
+             *   or is unexpectedly missing or null.
+             */
+            fun account(): String = account.getRequired("account")
+
+            /**
+             * Hourly credits charged for 1 active keyword monitor.
+             *
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
+             *   or is unexpectedly missing or null.
+             */
+            fun keyword(): String = keyword.getRequired("keyword")
+
+            /**
+             * Hourly credits charged for 1 active post monitor.
+             *
+             * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type
+             *   or is unexpectedly missing or null.
+             */
+            fun post(): String = post.getRequired("post")
+
+            /**
+             * Returns the raw JSON value of [account].
+             *
+             * Unlike [account], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("account") @ExcludeMissing fun _account(): JsonField<String> = account
+
+            /**
+             * Returns the raw JSON value of [keyword].
+             *
+             * Unlike [keyword], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("keyword") @ExcludeMissing fun _keyword(): JsonField<String> = keyword
+
+            /**
+             * Returns the raw JSON value of [post].
+             *
+             * Unlike [post], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("post") @ExcludeMissing fun _post(): JsonField<String> = post
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of
+                 * [CreditsPerMonitorHour].
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .account()
+                 * .keyword()
+                 * .post()
+                 * ```
+                 */
+                fun builder() = Builder()
+            }
+
+            /** A builder for [CreditsPerMonitorHour]. */
+            class Builder internal constructor() {
+
+                private var account: JsonField<String>? = null
+                private var keyword: JsonField<String>? = null
+                private var post: JsonField<String>? = null
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(creditsPerMonitorHour: CreditsPerMonitorHour) = apply {
+                    account = creditsPerMonitorHour.account
+                    keyword = creditsPerMonitorHour.keyword
+                    post = creditsPerMonitorHour.post
+                    additionalProperties = creditsPerMonitorHour.additionalProperties.toMutableMap()
+                }
+
+                /** Hourly credits charged for 1 active account monitor. */
+                fun account(account: String) = account(JsonField.of(account))
+
+                /** Sets [Builder.account] to an arbitrary JSON value. */
+                fun account(account: JsonField<String>) = apply { this.account = account }
+
+                /** Hourly credits charged for 1 active keyword monitor. */
+                fun keyword(keyword: String) = keyword(JsonField.of(keyword))
+
+                /** Sets [Builder.keyword] to an arbitrary JSON value. */
+                fun keyword(keyword: JsonField<String>) = apply { this.keyword = keyword }
+
+                /** Hourly credits charged for 1 active post monitor. */
+                fun post(post: String) = post(JsonField.of(post))
+
+                /** Sets [Builder.post] to an arbitrary JSON value. */
+                fun post(post: JsonField<String>) = apply { this.post = post }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [CreditsPerMonitorHour].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .account()
+                 * .keyword()
+                 * .post()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): CreditsPerMonitorHour =
+                    CreditsPerMonitorHour(
+                        checkRequired("account", account),
+                        checkRequired("keyword", keyword),
+                        checkRequired("post", post),
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws XTwitterScraperInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): CreditsPerMonitorHour = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                account()
+                keyword()
+                post()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int =
+                (if (account.asKnown() == null) 0 else 1) +
+                    (if (keyword.asKnown() == null) 0 else 1) +
+                    (if (post.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is CreditsPerMonitorHour &&
+                    account == other.account &&
+                    keyword == other.keyword &&
+                    post == other.post &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(account, keyword, post, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "CreditsPerMonitorHour{account=$account, keyword=$keyword, post=$post, additionalProperties=$additionalProperties}"
+        }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -746,6 +1014,7 @@ private constructor(
                 activeHourlyBurn == other.activeHourlyBurn &&
                 creditsPerActiveMonitorDay == other.creditsPerActiveMonitorDay &&
                 creditsPerActiveMonitorHour == other.creditsPerActiveMonitorHour &&
+                creditsPerMonitorHour == other.creditsPerMonitorHour &&
                 eventsIncluded == other.eventsIncluded &&
                 instantCheckIntervalSeconds == other.instantCheckIntervalSeconds &&
                 unlimitedSlots == other.unlimitedSlots &&
@@ -758,6 +1027,7 @@ private constructor(
                 activeHourlyBurn,
                 creditsPerActiveMonitorDay,
                 creditsPerActiveMonitorHour,
+                creditsPerMonitorHour,
                 eventsIncluded,
                 instantCheckIntervalSeconds,
                 unlimitedSlots,
@@ -768,7 +1038,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "MonitorBilling{activeDailyEstimate=$activeDailyEstimate, activeHourlyBurn=$activeHourlyBurn, creditsPerActiveMonitorDay=$creditsPerActiveMonitorDay, creditsPerActiveMonitorHour=$creditsPerActiveMonitorHour, eventsIncluded=$eventsIncluded, instantCheckIntervalSeconds=$instantCheckIntervalSeconds, unlimitedSlots=$unlimitedSlots, additionalProperties=$additionalProperties}"
+            "MonitorBilling{activeDailyEstimate=$activeDailyEstimate, activeHourlyBurn=$activeHourlyBurn, creditsPerActiveMonitorDay=$creditsPerActiveMonitorDay, creditsPerActiveMonitorHour=$creditsPerActiveMonitorHour, creditsPerMonitorHour=$creditsPerMonitorHour, eventsIncluded=$eventsIncluded, instantCheckIntervalSeconds=$instantCheckIntervalSeconds, unlimitedSlots=$unlimitedSlots, additionalProperties=$additionalProperties}"
     }
 
     class Plan @JsonCreator private constructor(private val value: JsonField<String>) : Enum {

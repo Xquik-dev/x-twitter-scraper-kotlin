@@ -111,4 +111,48 @@ internal class TweetGetInsightsResponseTest {
 
         assertThat(roundtrippedTweetGetInsightsResponse).isEqualTo(tweetGetInsightsResponse)
     }
+
+    @Test
+    fun readsNullEngagementsAndMetrics() {
+        val jsonMapper = jsonMapper()
+        val response =
+            TweetGetInsightsResponse.builder()
+                .insights(
+                    TweetGetInsightsResponse.Insights.builder()
+                        .ageHours(null)
+                        .amplification(null)
+                        .authorId(null)
+                        .authorUserName(null)
+                        .conversation(null)
+                        .createdAt(null)
+                        .engagementPerView(null)
+                        .engagementRate(null)
+                        .engagements(null)
+                        .engagementsPerHour(null)
+                        .metrics(
+                            TweetGetInsightsResponse.Insights.Metrics.builder()
+                                .bookmarks(null)
+                                .likes(null)
+                                .quotes(null)
+                                .replies(null)
+                                .reposts(null)
+                                .views(null)
+                                .build()
+                        )
+                        .tweetId("2102882545427714266")
+                        .build()
+                )
+                .build()
+
+        val roundtripped =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(response),
+                jacksonTypeRef<TweetGetInsightsResponse>(),
+            )
+
+        assertThat(roundtripped.insights().engagements()).isNull()
+        assertThat(roundtripped.insights().metrics().likes()).isNull()
+        assertThat(roundtripped.insights().metrics().views()).isNull()
+        assertThat(roundtripped.validate()).isSameAs(roundtripped)
+    }
 }

@@ -1147,6 +1147,7 @@ private constructor(
         private val id: JsonField<String>,
         private val percent: JsonField<Double>,
         private val points: JsonField<Long>,
+        private val unknownCounts: JsonField<List<UnknownCount>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -1156,7 +1157,10 @@ private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("percent") @ExcludeMissing percent: JsonField<Double> = JsonMissing.of(),
             @JsonProperty("points") @ExcludeMissing points: JsonField<Long> = JsonMissing.of(),
-        ) : this(count, id, percent, points, mutableMapOf())
+            @JsonProperty("unknownCounts")
+            @ExcludeMissing
+            unknownCounts: JsonField<List<UnknownCount>> = JsonMissing.of(),
+        ) : this(count, id, percent, points, unknownCounts, mutableMapOf())
 
         fun count(): Long = count.getRequired("count")
 
@@ -1165,6 +1169,9 @@ private constructor(
         fun percent(): Double = percent.getRequired("percent")
 
         fun points(): Long = points.getRequired("points")
+
+        /** Counts that X omitted when evaluating this signal. */
+        fun unknownCounts(): List<UnknownCount>? = unknownCounts.getNullable("unknownCounts")
 
         /** Returns the raw JSON value of [count]. */
         @JsonProperty("count") @ExcludeMissing fun _count(): JsonField<Long> = count
@@ -1177,6 +1184,11 @@ private constructor(
 
         /** Returns the raw JSON value of [points]. */
         @JsonProperty("points") @ExcludeMissing fun _points(): JsonField<Long> = points
+
+        /** Returns the raw JSON value of [unknownCounts]. */
+        @JsonProperty("unknownCounts")
+        @ExcludeMissing
+        fun _unknownCounts(): JsonField<List<UnknownCount>> = unknownCounts
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -1213,6 +1225,7 @@ private constructor(
             private var id: JsonField<String>? = null
             private var percent: JsonField<Double>? = null
             private var points: JsonField<Long>? = null
+            private var unknownCounts: JsonField<MutableList<UnknownCount>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(signal: Signal) = apply {
@@ -1220,6 +1233,7 @@ private constructor(
                 id = signal.id
                 percent = signal.percent
                 points = signal.points
+                unknownCounts = signal.unknownCounts.map { it.toMutableList() }
                 additionalProperties = signal.additionalProperties.toMutableMap()
             }
 
@@ -1242,6 +1256,23 @@ private constructor(
 
             /** Sets [Builder.points] to an arbitrary JSON value. */
             fun points(points: JsonField<Long>) = apply { this.points = points }
+
+            /** Counts that X omitted when evaluating this signal. */
+            fun unknownCounts(unknownCounts: List<UnknownCount>) =
+                unknownCounts(JsonField.of(unknownCounts))
+
+            /** Sets [Builder.unknownCounts] to an arbitrary JSON value. */
+            fun unknownCounts(unknownCounts: JsonField<List<UnknownCount>>) = apply {
+                this.unknownCounts = unknownCounts.map { it.toMutableList() }
+            }
+
+            /** Adds a single [UnknownCount] to [unknownCounts]. */
+            fun addUnknownCount(unknownCount: UnknownCount) = apply {
+                unknownCounts =
+                    (unknownCounts ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("unknownCounts", it).add(unknownCount)
+                    }
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -1283,6 +1314,7 @@ private constructor(
                     checkRequired("id", id),
                     checkRequired("percent", percent),
                     checkRequired("points", points),
+                    (unknownCounts ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1305,6 +1337,7 @@ private constructor(
             id()
             percent()
             points()
+            unknownCounts()?.forEach { it.validate() }
             validated = true
         }
 
@@ -1320,7 +1353,142 @@ private constructor(
             (if (count.asKnown() == null) 0 else 1) +
                 (if (id.asKnown() == null) 0 else 1) +
                 (if (percent.asKnown() == null) 0 else 1) +
-                (if (points.asKnown() == null) 0 else 1)
+                (if (points.asKnown() == null) 0 else 1) +
+                (unknownCounts.asKnown()?.sumOf { it.validity() } ?: 0)
+
+        class UnknownCount @JsonCreator private constructor(private val value: JsonField<String>) :
+            Enum {
+
+            /** Returns this class instance's raw value. */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                val FOLLOWERS = of("followers")
+
+                val FOLLOWING = of("following")
+
+                val LIKES = of("likes")
+
+                val LISTED = of("listed")
+
+                val POSTS = of("posts")
+
+                fun of(value: String) = UnknownCount(JsonField.of(value))
+            }
+
+            /** An enum containing [UnknownCount]'s known values. */
+            enum class Known {
+                FOLLOWERS,
+                FOLLOWING,
+                LIKES,
+                LISTED,
+                POSTS,
+            }
+
+            /**
+             * An enum containing [UnknownCount]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [UnknownCount] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                FOLLOWERS,
+                FOLLOWING,
+                LIKES,
+                LISTED,
+                POSTS,
+                /**
+                 * An enum member indicating that [UnknownCount] was instantiated with an unknown
+                 * value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             */
+            fun value(): Value =
+                when (this) {
+                    FOLLOWERS -> Value.FOLLOWERS
+                    FOLLOWING -> Value.FOLLOWING
+                    LIKES -> Value.LIKES
+                    LISTED -> Value.LISTED
+                    POSTS -> Value.POSTS
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * @throws XTwitterScraperInvalidDataException if this class instance's value is a not a
+             *   known member.
+             */
+            fun known(): Known =
+                when (this) {
+                    FOLLOWERS -> Known.FOLLOWERS
+                    FOLLOWING -> Known.FOLLOWING
+                    LIKES -> Known.LIKES
+                    LISTED -> Known.LISTED
+                    POSTS -> Known.POSTS
+                    else ->
+                        throw XTwitterScraperInvalidDataException("Unknown UnknownCount: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * @throws XTwitterScraperInvalidDataException if this class instance's value does not
+             *   have the expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString()
+                    ?: throw XTwitterScraperInvalidDataException("Value is not a String")
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * @throws XTwitterScraperInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): UnknownCount = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: XTwitterScraperInvalidDataException) {
+                    false
+                }
+
+            internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is UnknownCount && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1332,17 +1500,18 @@ private constructor(
                 id == other.id &&
                 percent == other.percent &&
                 points == other.points &&
+                unknownCounts == other.unknownCounts &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(count, id, percent, points, additionalProperties)
+            Objects.hash(count, id, percent, points, unknownCounts, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Signal{count=$count, id=$id, percent=$percent, points=$points, additionalProperties=$additionalProperties}"
+            "Signal{count=$count, id=$id, percent=$percent, points=$points, unknownCounts=$unknownCounts, additionalProperties=$additionalProperties}"
     }
 
     /** Likely fake share in 1 band of positions in the newest-first list. */

@@ -61,6 +61,24 @@ internal class CommunityAnalyticsMetricTest {
     }
 
     @Test
+    fun readsNullCount() {
+        val jsonMapper = jsonMapper()
+        val metric =
+            jsonMapper.readValue(
+                """{"count":null,"changePercent":0.0}""",
+                jacksonTypeRef<CommunityAnalyticsMetric>(),
+            )
+
+        assertThat(metric.count()).isNull()
+        assertThat(metric.changePercent()).isEqualTo(0.0)
+        assertThat(metric.validate()).isSameAs(metric)
+        assertThat(metric.isValid()).isTrue()
+
+        val built = CommunityAnalyticsMetric.builder().count(null).changePercent(0.0).build()
+        assertThat(built.count()).isNull()
+    }
+
+    @Test
     fun validateInvalidCount() {
         val communityAnalyticsMetric =
             CommunityAnalyticsMetric.builder()

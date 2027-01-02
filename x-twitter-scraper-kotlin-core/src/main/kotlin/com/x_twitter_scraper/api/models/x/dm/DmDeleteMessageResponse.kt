@@ -16,6 +16,7 @@ import com.x_twitter_scraper.api.core.JsonValue
 import com.x_twitter_scraper.api.core.checkRequired
 import com.x_twitter_scraper.api.core.toImmutable
 import com.x_twitter_scraper.api.errors.XTwitterScraperInvalidDataException
+import com.x_twitter_scraper.api.models.UserProfile
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -1850,6 +1851,7 @@ private constructor(
         private val chargedCredits: JsonField<String>,
         private val plannedCredits: JsonField<String>,
         private val status: JsonField<Status>,
+        private val signInCredits: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -1863,7 +1865,10 @@ private constructor(
             @ExcludeMissing
             plannedCredits: JsonField<String> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-        ) : this(charged, chargedCredits, plannedCredits, status, mutableMapOf())
+            @JsonProperty("signInCredits")
+            @ExcludeMissing
+            signInCredits: JsonField<String> = JsonMissing.of(),
+        ) : this(charged, chargedCredits, plannedCredits, status, signInCredits, mutableMapOf())
 
         /**
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or
@@ -1888,6 +1893,13 @@ private constructor(
          *   is unexpectedly missing or null.
          */
         fun status(): Status = status.getRequired("status")
+
+        /**
+         * Credits charged for automatic sign-in recovery when needed.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun signInCredits(): String? = signInCredits.getNullable("signInCredits")
 
         /**
          * Returns the raw JSON value of [charged].
@@ -1922,6 +1934,16 @@ private constructor(
          * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
+
+        /**
+         * Returns the raw JSON value of [signInCredits].
+         *
+         * Unlike [signInCredits], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("signInCredits")
+        @ExcludeMissing
+        fun _signInCredits(): JsonField<String> = signInCredits
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -1958,6 +1980,7 @@ private constructor(
             private var chargedCredits: JsonField<String>? = null
             private var plannedCredits: JsonField<String>? = null
             private var status: JsonField<Status>? = null
+            private var signInCredits: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(billing: Billing) = apply {
@@ -1965,6 +1988,7 @@ private constructor(
                 chargedCredits = billing.chargedCredits
                 plannedCredits = billing.plannedCredits
                 status = billing.status
+                signInCredits = billing.signInCredits
                 additionalProperties = billing.additionalProperties.toMutableMap()
             }
 
@@ -1993,6 +2017,14 @@ private constructor(
 
             /** Sets [Builder.status] to an arbitrary JSON value. */
             fun status(status: JsonField<Status>) = apply { this.status = status }
+
+            /** Credits charged for automatic sign-in recovery when needed. */
+            fun signInCredits(signInCredits: String) = signInCredits(JsonField.of(signInCredits))
+
+            /** Sets [Builder.signInCredits] to an arbitrary JSON value. */
+            fun signInCredits(signInCredits: JsonField<String>) = apply {
+                this.signInCredits = signInCredits
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -2034,6 +2066,7 @@ private constructor(
                     checkRequired("chargedCredits", chargedCredits),
                     checkRequired("plannedCredits", plannedCredits),
                     checkRequired("status", status),
+                    signInCredits,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -2058,6 +2091,7 @@ private constructor(
             chargedCredits()
             plannedCredits()
             status().validate()
+            signInCredits()
             validated = true
         }
 
@@ -2073,7 +2107,8 @@ private constructor(
             (if (charged.asKnown() == null) 0 else 1) +
                 (if (chargedCredits.asKnown() == null) 0 else 1) +
                 (if (plannedCredits.asKnown() == null) 0 else 1) +
-                (status.asKnown()?.validity() ?: 0)
+                (status.asKnown()?.validity() ?: 0) +
+                (if (signInCredits.asKnown() == null) 0 else 1)
 
         class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -2219,17 +2254,25 @@ private constructor(
                 chargedCredits == other.chargedCredits &&
                 plannedCredits == other.plannedCredits &&
                 status == other.status &&
+                signInCredits == other.signInCredits &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(charged, chargedCredits, plannedCredits, status, additionalProperties)
+            Objects.hash(
+                charged,
+                chargedCredits,
+                plannedCredits,
+                status,
+                signInCredits,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Billing{charged=$charged, chargedCredits=$chargedCredits, plannedCredits=$plannedCredits, status=$status, additionalProperties=$additionalProperties}"
+            "Billing{charged=$charged, chargedCredits=$chargedCredits, plannedCredits=$plannedCredits, status=$status, signInCredits=$signInCredits, additionalProperties=$additionalProperties}"
     }
 
     /** Exact follow-up an API client or agent should perform. */
@@ -3344,6 +3387,12 @@ private constructor(
     private constructor(
         private val id: JsonField<String>,
         private val type: JsonField<Type>,
+        private val affiliatesHighlightedLabel: JsonField<UserProfile.AffiliatesHighlightedLabel>,
+        private val isBlueVerified: JsonField<Boolean>,
+        private val name: JsonField<String>,
+        private val profilePicture: JsonField<String>,
+        private val username: JsonField<String>,
+        private val verifiedType: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -3351,7 +3400,34 @@ private constructor(
         private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(id, type, mutableMapOf())
+            @JsonProperty("affiliatesHighlightedLabel")
+            @ExcludeMissing
+            affiliatesHighlightedLabel: JsonField<UserProfile.AffiliatesHighlightedLabel> =
+                JsonMissing.of(),
+            @JsonProperty("isBlueVerified")
+            @ExcludeMissing
+            isBlueVerified: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("profilePicture")
+            @ExcludeMissing
+            profilePicture: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("username")
+            @ExcludeMissing
+            username: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("verifiedType")
+            @ExcludeMissing
+            verifiedType: JsonField<String> = JsonMissing.of(),
+        ) : this(
+            id,
+            type,
+            affiliatesHighlightedLabel,
+            isBlueVerified,
+            name,
+            profilePicture,
+            username,
+            verifiedType,
+            mutableMapOf(),
+        )
 
         /**
          * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type or
@@ -3366,6 +3442,49 @@ private constructor(
         fun type(): Type = type.getRequired("type")
 
         /**
+         * Organization affiliation label shown on an X profile.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun affiliatesHighlightedLabel(): UserProfile.AffiliatesHighlightedLabel? =
+            affiliatesHighlightedLabel.getNullable("affiliatesHighlightedLabel")
+
+        /**
+         * Whether X shows a blue verification badge on the target user.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun isBlueVerified(): Boolean? = isBlueVerified.getNullable("isBlueVerified")
+
+        /**
+         * Display name of the target user.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun name(): String? = name.getNullable("name")
+
+        /**
+         * Profile picture URL of the target user.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun profilePicture(): String? = profilePicture.getNullable("profilePicture")
+
+        /**
+         * Handle of the target user.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun username(): String? = username.getNullable("username")
+
+        /**
+         * Verification badge type of the target user.
+         *
+         * @throws XTwitterScraperInvalidDataException if the JSON field has an unexpected type.
+         */
+        fun verifiedType(): String? = verifiedType.getNullable("verifiedType")
+
+        /**
          * Returns the raw JSON value of [id].
          *
          * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -3378,6 +3497,61 @@ private constructor(
          * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+        /**
+         * Returns the raw JSON value of [affiliatesHighlightedLabel].
+         *
+         * Unlike [affiliatesHighlightedLabel], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("affiliatesHighlightedLabel")
+        @ExcludeMissing
+        fun _affiliatesHighlightedLabel(): JsonField<UserProfile.AffiliatesHighlightedLabel> =
+            affiliatesHighlightedLabel
+
+        /**
+         * Returns the raw JSON value of [isBlueVerified].
+         *
+         * Unlike [isBlueVerified], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("isBlueVerified")
+        @ExcludeMissing
+        fun _isBlueVerified(): JsonField<Boolean> = isBlueVerified
+
+        /**
+         * Returns the raw JSON value of [name].
+         *
+         * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+        /**
+         * Returns the raw JSON value of [profilePicture].
+         *
+         * Unlike [profilePicture], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("profilePicture")
+        @ExcludeMissing
+        fun _profilePicture(): JsonField<String> = profilePicture
+
+        /**
+         * Returns the raw JSON value of [username].
+         *
+         * Unlike [username], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("username") @ExcludeMissing fun _username(): JsonField<String> = username
+
+        /**
+         * Returns the raw JSON value of [verifiedType].
+         *
+         * Unlike [verifiedType], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("verifiedType")
+        @ExcludeMissing
+        fun _verifiedType(): JsonField<String> = verifiedType
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -3410,11 +3584,25 @@ private constructor(
 
             private var id: JsonField<String>? = null
             private var type: JsonField<Type>? = null
+            private var affiliatesHighlightedLabel:
+                JsonField<UserProfile.AffiliatesHighlightedLabel> =
+                JsonMissing.of()
+            private var isBlueVerified: JsonField<Boolean> = JsonMissing.of()
+            private var name: JsonField<String> = JsonMissing.of()
+            private var profilePicture: JsonField<String> = JsonMissing.of()
+            private var username: JsonField<String> = JsonMissing.of()
+            private var verifiedType: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(target: Target) = apply {
                 id = target.id
                 type = target.type
+                affiliatesHighlightedLabel = target.affiliatesHighlightedLabel
+                isBlueVerified = target.isBlueVerified
+                name = target.name
+                profilePicture = target.profilePicture
+                username = target.username
+                verifiedType = target.verifiedType
                 additionalProperties = target.additionalProperties.toMutableMap()
             }
 
@@ -3427,6 +3615,54 @@ private constructor(
 
             /** Sets [Builder.type] to an arbitrary JSON value. */
             fun type(type: JsonField<Type>) = apply { this.type = type }
+
+            /** Organization affiliation label shown on an X profile. */
+            fun affiliatesHighlightedLabel(
+                affiliatesHighlightedLabel: UserProfile.AffiliatesHighlightedLabel
+            ) = affiliatesHighlightedLabel(JsonField.of(affiliatesHighlightedLabel))
+
+            /** Sets [Builder.affiliatesHighlightedLabel] to an arbitrary JSON value. */
+            fun affiliatesHighlightedLabel(
+                affiliatesHighlightedLabel: JsonField<UserProfile.AffiliatesHighlightedLabel>
+            ) = apply { this.affiliatesHighlightedLabel = affiliatesHighlightedLabel }
+
+            /** Whether X shows a blue verification badge on the target user. */
+            fun isBlueVerified(isBlueVerified: Boolean) =
+                isBlueVerified(JsonField.of(isBlueVerified))
+
+            /** Sets [Builder.isBlueVerified] to an arbitrary JSON value. */
+            fun isBlueVerified(isBlueVerified: JsonField<Boolean>) = apply {
+                this.isBlueVerified = isBlueVerified
+            }
+
+            /** Display name of the target user. */
+            fun name(name: String) = name(JsonField.of(name))
+
+            /** Sets [Builder.name] to an arbitrary JSON value. */
+            fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /** Profile picture URL of the target user. */
+            fun profilePicture(profilePicture: String) =
+                profilePicture(JsonField.of(profilePicture))
+
+            /** Sets [Builder.profilePicture] to an arbitrary JSON value. */
+            fun profilePicture(profilePicture: JsonField<String>) = apply {
+                this.profilePicture = profilePicture
+            }
+
+            /** Handle of the target user. */
+            fun username(username: String) = username(JsonField.of(username))
+
+            /** Sets [Builder.username] to an arbitrary JSON value. */
+            fun username(username: JsonField<String>) = apply { this.username = username }
+
+            /** Verification badge type of the target user. */
+            fun verifiedType(verifiedType: String) = verifiedType(JsonField.of(verifiedType))
+
+            /** Sets [Builder.verifiedType] to an arbitrary JSON value. */
+            fun verifiedType(verifiedType: JsonField<String>) = apply {
+                this.verifiedType = verifiedType
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -3464,6 +3700,12 @@ private constructor(
                 Target(
                     checkRequired("id", id),
                     checkRequired("type", type),
+                    affiliatesHighlightedLabel,
+                    isBlueVerified,
+                    name,
+                    profilePicture,
+                    username,
+                    verifiedType,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -3486,6 +3728,12 @@ private constructor(
 
             id()
             type().validate()
+            affiliatesHighlightedLabel()?.validate()
+            isBlueVerified()
+            name()
+            profilePicture()
+            username()
+            verifiedType()
             validated = true
         }
 
@@ -3498,7 +3746,14 @@ private constructor(
             }
 
         internal fun validity(): Int =
-            (if (id.asKnown() == null) 0 else 1) + (type.asKnown()?.validity() ?: 0)
+            (if (id.asKnown() == null) 0 else 1) +
+                (type.asKnown()?.validity() ?: 0) +
+                (affiliatesHighlightedLabel.asKnown()?.validity() ?: 0) +
+                (if (isBlueVerified.asKnown() == null) 0 else 1) +
+                (if (name.asKnown() == null) 0 else 1) +
+                (if (profilePicture.asKnown() == null) 0 else 1) +
+                (if (username.asKnown() == null) 0 else 1) +
+                (if (verifiedType.asKnown() == null) 0 else 1)
 
         class Type @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -3628,17 +3883,33 @@ private constructor(
             return other is Target &&
                 id == other.id &&
                 type == other.type &&
+                affiliatesHighlightedLabel == other.affiliatesHighlightedLabel &&
+                isBlueVerified == other.isBlueVerified &&
+                name == other.name &&
+                profilePicture == other.profilePicture &&
+                username == other.username &&
+                verifiedType == other.verifiedType &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(id, type, additionalProperties)
+            Objects.hash(
+                id,
+                type,
+                affiliatesHighlightedLabel,
+                isBlueVerified,
+                name,
+                profilePicture,
+                username,
+                verifiedType,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Target{id=$id, type=$type, additionalProperties=$additionalProperties}"
+            "Target{id=$id, type=$type, affiliatesHighlightedLabel=$affiliatesHighlightedLabel, isBlueVerified=$isBlueVerified, name=$name, profilePicture=$profilePicture, username=$username, verifiedType=$verifiedType, additionalProperties=$additionalProperties}"
     }
 
     /** Structured recovery context for a failed write. */
