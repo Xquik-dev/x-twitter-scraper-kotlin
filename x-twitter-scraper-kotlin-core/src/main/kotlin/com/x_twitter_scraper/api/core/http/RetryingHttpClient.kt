@@ -122,10 +122,20 @@ private constructor(
     private fun setRetryCountHeader(request: HttpRequest, retries: Int): HttpRequest =
         request.toBuilder().replaceHeaders("X-Stainless-Retry-Count", retries.toString()).build()
 
-    private fun idempotencyKey(): String = "xquik-kotlin-retry-${UUID.randomUUID()}"
+    private fun idempotencyKey(): String = UUID.randomUUID().toString()
+
+    private fun isIdempotentSafeMethod(method: HttpMethod): Boolean =
+        method == HttpMethod.GET ||
+            method == HttpMethod.HEAD ||
+            method == HttpMethod.OPTIONS ||
+            method == HttpMethod.TRACE
 
     private fun maybeAddIdempotencyHeader(request: HttpRequest): HttpRequest {
-        if (idempotencyHeader == null || request.headers.names().contains(idempotencyHeader)) {
+        if (
+            idempotencyHeader == null ||
+                isIdempotentSafeMethod(request.method) ||
+                request.headers.names().any { it.equals(idempotencyHeader, ignoreCase = true) }
+        ) {
             return request
         }
 
